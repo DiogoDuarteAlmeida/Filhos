@@ -468,7 +468,7 @@ function back() {
 function tab(id) { S.stack = [{ id, p: {} }]; render('v-fade'); }
 
 /* ---- navegação ---- */
-const NAVI = [['home', 'Início', 'home'], ['spirit', 'Oração', 'spirit'], ['mid', '', 'plus'], ['comm', 'Comunidade', 'people'], ['me', 'Perfil', 'user']];
+const NAVI = [['home', 'Início', 'home'], ['spirit', 'Espiritual', 'spirit'], ['mid', '', 'plus'], ['comm', 'Comunidade', 'people'], ['me', 'Perfil', 'user']];
 function curTab() { const id = S.stack[0]?.id || 'home'; return ['home', 'spirit', 'comm', 'me', 'agenda'].includes(id) ? id : 'home'; }
 function renderNav(def) {
   const app = $('#app');
@@ -1741,11 +1741,11 @@ const loadPh = (root) => $$('img[data-ph]', root).forEach(async (im) => { if (im
 const PR = [
   ['missa', 'Santa Missa', 'church', 30, 'foto'], ['confissao', 'Confissão', 'hands', 40, 'conf'], ['adoracao', 'Adoração', 'sun', 20, 'foto'],
   ['terco', 'Santo Terço', 'rosary', 15, 'app'], ['evangelho', 'Evangelho do dia', 'bible', 10, 'texto'], ['lectio', 'Lectio Divina', 'book', 15, 'app'],
-  ['encontro', 'Encontro de sábado', 'people', 25, 'foto'], ['leitura', 'Leitura espiritual', 'book', 10, 'conf'], ['caridade', 'Obra de caridade', 'heart', 15, 'foto?'],
+  ['encontro', 'Check-in do sábado', 'people', 50, 'checkin'], ['leitura', 'Leitura espiritual', 'book', 10, 'conf'], ['caridade', 'Obra de caridade', 'heart', 15, 'foto?'],
   ['jejum', 'Jejum ou sacrifício', 'leaf', 15, 'conf'], ['tempo', 'Tempo com Deus', 'timer', 0, 'app'], ['novena', 'Dia de novena', 'star', 10, 'app'],
   ['jornada', 'Dia de jornada', 'route', 10, 'app'], ['formacao', 'Formação', 'bulb', 10, 'app'], ['nota', 'Anotação da formação', 'pen', 10, 'app']
 ];
-PR.push(['curio', 'Curiosidade aprendida', 'bulb', 2, 'app'], ['acesso', 'Presença do dia', 'fire2', 2, 'app'], ['quiz', 'Desafio do dia', 'bulb', 0, 'app'], ['quem', 'Quem disse?', 'chat', 5, 'app'], ['bencao', 'Bênção do dia', 'sparkle', 15, 'app']);
+PR.push(['santo', 'Leu a vida de um santo', 'crown', 5, 'app'], ['niver', 'Presente de aniversário', 'gift', 30, 'app'], ['curio', 'Curiosidade aprendida', 'bulb', 2, 'app'], ['acesso', 'Presença do dia', 'fire2', 2, 'app'], ['quiz', 'Desafio do dia', 'bulb', 0, 'app'], ['quem', 'Quem disse?', 'chat', 5, 'app'], ['bencao', 'Bênção do dia', 'sparkle', 15, 'app']);
 const PRM = Object.fromEntries(PR.map((p) => [p[0], p]));
 PRM.volta = ['volta', 'Bem-vindo de volta', 'fire2', 20]; PRM.semana = ['semana', 'Semana completa', 'fire2', 50];
 PRM.frat = ['frat', 'Fraternidade', 'people', 5]; PRM.convite = ['convite', 'Convidado veio ao encontro', 'fish', 15];
@@ -1931,10 +1931,10 @@ function evangelhoSheet() {
   if (doneToday('evangelho')) { openLit(); return; }
   D.pendEv = dkey(); save();
   sheet(`<div class="h2">Evangelho do dia</div><p class="sm">1. Abra a liturgia e leia com calma. 2. Volte aqui e escreva o que tocou você. Isso vale +10 e vai para o seu diário.</p>
-  <button class="btn b-cream w" id="evo">${ic('bible', 16)}Abrir a liturgia de hoje</button>
+  <div class="stack"><button class="btn b-cream w" id="evo">${ic('bible', 16)}Abrir a liturgia de hoje</button><button class="btn b-ghost w" id="evv">${ic('play', 16, 2, 'currentColor')}Ver vídeos sobre o Evangelho de hoje</button></div>
   <textarea class="inp mt" id="evt" placeholder="Uma palavra ou frase que ficou em você…"></textarea>
   <button class="btn b-gold w mt" id="evr">${ic('check', 16, 2.4)}Li e registrei</button>`, (s) => {
-    $('#evo', s).onclick = openLit;
+    $('#evo', s).onclick = openLit; $('#evv', s).onclick = () => { closeSheet(true); FE.APP.videoSheet(); };
     $('#evr', s).onclick = () => { const t = $('#evt', s).value.trim(); if (t.length < 8) { toast('Escreva uma frase sobre o que leu', 'pen'); return; } D.diary.unshift({ id: uid(), ts: Date.now(), type: 'Evangelho', text: t }); delete D.pendEv; save(); closeSheet(true); registrar('evangelho', { txt: t }); render('v-fade'); };
   });
 }
@@ -1943,13 +1943,13 @@ function evangelhoSheet() {
 function provaFoto(k) {
   const p = PRM[k]; const optional = p[4] === 'foto?';
   if (doneToday(k)) { toast('Já registrado hoje', 'check'); return; }
-  sheet(`<div class="h2">${p[1]}</div><p class="sm">Tire uma foto agora: da igreja, do folheto, ou uma selfie com quem foi junto. ${k === 'missa' || k === 'adoracao' ? 'Antes ou depois, para não tirar ninguém do momento.' : ''}</p>
+  sheet(`<div class="xs" style="color:var(--gold2)">Comprovação · atividade extra</div><div class="h2">${p[1]}</div><p class="sm">Para comprovar, tire uma foto agora: da igreja, do folheto, ou uma selfie com quem foi junto. ${k === 'missa' || k === 'adoracao' ? 'Antes ou depois, para não tirar ninguém do momento.' : ''}</p>
   <div id="pfv"></div>
   <label class="btn b-gold w" style="cursor:pointer">${ic('grid', 16)}Abrir câmera<input type="file" accept="image/*" capture="environment" id="pfi" style="display:none"></label>
   <span class="lbl">Com quem você foi? (opcional · +5 de fraternidade)</span><input class="inp" id="pfc" placeholder="Ex.: Ana e Pedro">
   <div class="between" style="padding:10px 0"><div><b style="font-size:14px">Publicar no feed</b><div class="xs">Sempre sua escolha</div></div><button class="sw ${D.ask ? 'on' : ''}" id="pfp" aria-label="Publicar no feed"></button></div>
   <label class="chk" id="pfok" style="display:none;cursor:pointer"><input type="checkbox" id="pfk" style="width:20px;height:20px;accent-color:#2FA36F"> Quem aparece na foto topou ser publicado</label>
-  <button class="btn b-cream w mt" id="pfr" ${optional ? '' : 'disabled style="opacity:.5"'}>Registrar ${p[3] ? '+' + p[3] : ''}</button>
+  <button class="btn b-cream w mt" id="pfr" ${optional ? '' : 'disabled style="opacity:.5"'}>Comprovar ${p[3] ? '+' + p[3] : ''}</button>
   ${optional ? '<p class="xs mt" style="text-align:center">A foto é opcional nesta prática.</p>' : ''}`, (s) => {
     let photo = null; const pub = $('#pfp', s), btn = $('#pfr', s);
     const upd = () => { const show = pub.classList.contains('on') && $('#pfc', s).value.trim() && photo; $('#pfok', s).style.display = show ? 'flex' : 'none'; };
@@ -1969,14 +1969,15 @@ function provaFoto(k) {
 
 /* ---------- registrar ---------- */
 function registrarSheet(onClose) {
-  const tag = { foto: 'com foto', 'foto?': 'foto opcional', app: 'pelo app', texto: 'com reflexão', conf: 'confiança' };
-  sheet(`<div class="h2">O que você viveu hoje?</div><p class="sm" style="margin-top:-4px">Cada prática acende sua chama.</p>
-  <div class="pr">${PR.filter((p) => !['tempo', 'novena', 'jornada', 'formacao', 'quiz', 'quem', 'bencao', 'nota', 'acesso', 'curio'].includes(p[0])).map(([k, n, i, pts, pv]) => `<button data-r="${k}" class="${doneToday(k) ? 'done' : ''}">${ic(i, 22)}<span>${n}</span><small>+${pts} · ${tag[pv]}</small></button>`).join('')}</div>
+  const tag = { foto: 'comprovar com foto', 'foto?': 'foto opcional', app: 'pelo app', texto: 'com reflexão', conf: 'confiança', checkin: 'presença principal' };
+  sheet(`<div class="h2">O que você viveu hoje?</div><p class="sm" style="margin-top:-4px">O check-in do sábado é a presença principal. O resto são atividades extras: comprove e acenda sua chama.</p>
+  <div class="pr">${PR.filter((p) => !['tempo', 'novena', 'jornada', 'formacao', 'quiz', 'quem', 'bencao', 'nota', 'acesso', 'curio', 'niver', 'santo'].includes(p[0])).map(([k, n, i, pts, pv]) => `<button data-r="${k}" class="${doneToday(k) ? 'done' : ''}">${ic(i, 22)}<span>${n}</span><small>+${pts} · ${tag[pv]}</small></button>`).join('')}</div>
   <div class="stack mt"><button class="btn b-ghost w" data-x="tempo">${ic('timer', 16)}Tempo com Deus · 1 pt por minuto</button><button class="btn b-ghost w" data-x="novenas">${ic('star', 16)}Novenas do momento</button><button class="btn b-ghost w" data-x="jornada">${ic('route', 16)}Jornada do tempo litúrgico</button></div>
   <p class="xs mt" style="text-align:center">Confissão e jejum são por confiança: são entre você e Deus.</p>`, (el) => {
     $$('[data-r]', el).forEach((b) => b.onclick = () => {
       const k = b.dataset.r, pv = PRM[k][4]; if (doneToday(k)) { toast('Já registrado hoje', 'check'); return; }
-      if (pv === 'foto' || pv === 'foto?') { closeSheet(true); provaFoto(k); }
+      if (pv === 'checkin') { closeSheet(true); go('checkin'); }
+      else if (pv === 'foto' || pv === 'foto?') { closeSheet(true); provaFoto(k); }
       else if (pv === 'app') { closeSheet(true); go(k); }
       else if (pv === 'texto') { closeSheet(true); evangelhoSheet(); }
       else { if (registrar(k)) { b.classList.add('done'); setTimeout(() => { closeSheet(); render('v-fade'); }, 450); } }
@@ -2096,7 +2097,7 @@ route('home', {
         <div style="position:relative;padding:16px;display:flex;flex-direction:column;justify-content:flex-end;height:100%;min-height:214px">
           <div class="sm">${hello()},</div><div class="ital goldtx" style="font-size:38px;line-height:1">${esc((D.name || 'filho da esperança').split(' ')[0])}</div>
           <div class="between mt"><div><div class="xs">Próximo encontro · sábado, 19h</div>${countdown()}</div><button class="btn b-gold b-sm" id="hck">${ic('qr', 17, 2.2)}Check-in</button></div></div></div>
-    </div>${FE.APP.curCard ? FE.APP.curCard() : ''}${FE.APP.dailyCard ? FE.APP.dailyCard() : ''}<div class="sec"><b>Sua caminhada</b></div><div class="bento">
+    </div>${FE.APP.anivCard ? FE.APP.anivCard() : ''}${FE.APP.curCard ? FE.APP.curCard() : ''}${FE.APP.dailyCard ? FE.APP.dailyCard() : ''}<div class="sec"><b>Sua caminhada</b></div><div class="bento">
       <button class="c3 r2 tile dark" data-go="chama" id="hch" style="padding:12px;justify-content:space-between"><span class="between" style="width:100%"><span class="xs">Minha chama</span>${ic('next', 14)}</span><span style="display:grid;place-items:center;width:100%">${fogo(130)}</span><span><b>${stateTxt}</b><small>${t} pts · segure para 1 min de oração</small></span></button>
       <button class="c3 tile" data-go="tempo" data-morph><span class="ti">${ic('timer', 18)}</span><span><b>Tempo com Deus</b><small>${tempoHoje()} min hoje · privado</small></span></button>
       ${nOpen.length ? `<button class="c3 tile" data-go="novena" data-p='${JSON.stringify({ id: nOpen[0][0][0] })}'><span class="ti">${ic('star', 18)}</span><span><b>Novena</b><small>${esc(nOpen[0][0][1])} · dia ${Math.min(9, nOpen[0][1].day)}</small><span class="bar" style="margin-top:6px;display:block"><i style="width:${((D.nov.prog[nOpen[0][1].key]?.day || 0) / 9) * 100}%"></i></span></span></button>`
@@ -2114,7 +2115,7 @@ route('home', {
     <button class="btn b-gold w mt" id="hreg">${ic('plus', 18, 2.4)}Registrar o que vivi hoje</button>`;
   },
   m: (v) => {
-    $('#hck', v).onclick = (e) => { e.stopPropagation(); provaFoto('encontro'); };
+    $('#hck', v).onclick = (e) => { e.stopPropagation(); go('checkin'); };
     $('#hev', v).onclick = evangelhoSheet;
     $('#hreg', v).onclick = () => registrarSheet();
     FE.APP.dailyMount && FE.APP.dailyMount(v); FE.APP.curMount && FE.APP.curMount(v);
@@ -2156,7 +2157,7 @@ route('atelie', {
 route('spirit', {
   tabroot: true, amb: '#163a2a',
   r: () => { const J = jornadaAtual(); const nOpen = NOV.filter((n) => novWin(n)?.open);
-    return `<div class="h1">Oração</div><p class="lede">Seu espaço com Deus. Privado por padrão.</p>
+    return `<div class="h1">Vida Espiritual</div><p class="lede">Seu espaço com Deus. Privado por padrão.</p>
   <div class="bento">
     <button class="c6 tile hero" data-go="tempo" data-morph style="min-height:150px;flex-direction:row;align-items:center;gap:12px"><span style="flex:1"><span class="xs">Mais usado</span><b style="display:block;font:600 24px/1.1 var(--ed);margin:6px 0">Tempo com Deus</b><small>Oração, silêncio, intercessão · 1 pt por minuto</small><span class="btn b-gold b-sm" style="margin-top:12px">${ic('play', 14, 2, 'currentColor')}Começar</span></span><span>${fogo(100)}</span></button>
     <button class="c3 tile" data-go="lectio" data-morph><span class="ti">${ic('bible', 18)}</span><span><b>Lectio Divina</b><small>Guiada em 6 passos</small></span></button>
@@ -2173,11 +2174,15 @@ route('spirit', {
     <button class="c3 tile" data-go="capsula"><span class="ti">${ic('capsule', 18)}</span><span><b>Cápsula do tempo</b><small>Carta para o futuro</small></span></button>
     <button class="c3 tile" data-go="promessas"><span class="ti">${ic('heart', 18)}</span><span><b>Promessas</b><small>Íntimas</small></span></button>
     <button class="c3 tile" data-go="baluartes"><span class="ti">${ic('crown', 18)}</span><span><b>Baluartes</b><small>e o Paráclito</small></span></button>
+    <button class="c6 tile" data-go="santos" style="flex-direction:row;align-items:center;gap:12px;background:linear-gradient(160deg,#3a2f12,#141005)"><span class="ti">${ic('crown', 18)}</span><span style="flex:1"><b>Vida dos Santos</b><small>Biografias para conhecer e se inspirar · +5 por dia</small></span>${ic('next', 16)}</button>
+    <button class="c6 tile" id="svid" style="flex-direction:row;align-items:center;gap:12px;background:linear-gradient(160deg,#3a1414,#140707)"><span class="ti">${ic('play', 18, 2, 'currentColor')}</span><span style="flex:1"><b>Vídeos do Evangelho de hoje</b><small>Reflexões no YouTube</small></span>${ic('next', 16)}</button>
     <button class="c6 tile" data-go="formacao" style="flex-direction:row;align-items:center;gap:12px;background:linear-gradient(160deg,#1d2f3f,#0b141d)"><span class="ti">${ic('bulb', 18)}</span><span style="flex:1"><b>Escola da Fé</b><small>Trilha de formação, Escola de Oração, Espírito Santo e virtudes</small></span>${ic('next', 16)}</button>
     <button class="c6 tile dark" data-go="mapa" style="min-height:70px;flex-direction:row;align-items:center;gap:12px"><span class="ti">${ic('map', 18)}</span><span style="flex:1"><b>Onde encontrar</b><small>Missas, confissões e adoração</small></span>${ic('next', 16)}</button>
   </div>
-  <p class="dep">${ic('shield', 14)} Diário, rotina, promessas e Ében-Ézer ficam só no seu aparelho.</p>`; }
+  <p class="dep">${ic('shield', 14)} Diário, rotina, promessas e Ében-Ézer ficam só no seu aparelho.</p>`; },
+  m: (v) => { const b = $('#svid', v); if (b) b.onclick = () => FE.APP.videoSheet(); }
 });
+FE._svid = 1;
 route('oracao', { r: () => '', m: () => { S.stack = [{ id: 'spirit', p: {} }]; render('v-fade'); } });
 
 /* ---------- Tempo com Deus ---------- */
@@ -2492,7 +2497,7 @@ const SEED = [
   { id: 's3', ts: Date.now() - 30 * 36e5, ex: 1, type: 'pratica', k: 'missa', pts: 30, com: 'Rafael e Júlia' },
   { id: 's4', ts: Date.now() - 50 * 36e5, ex: 3, type: 'conquista', tro: 'sem1' }
 ];
-const VERB = { missa: 'foi à Santa Missa', confissao: 'se confessou', adoracao: 'fez adoração', terco: 'rezou o terço', evangelho: 'meditou o Evangelho do dia', lectio: 'fez a Lectio Divina', encontro: 'foi ao encontro de sábado', leitura: 'fez leitura espiritual', caridade: 'fez uma obra de caridade', jejum: 'ofereceu um jejum', tempo: 'passou um tempo com Deus', novena: 'rezou um dia de novena', jornada: 'viveu um dia da jornada', formacao: 'concluiu uma formação', nota: 'anotou a formação de sábado', quiz: 'fez o Desafio do dia', quem: 'descobriu quem disse a frase do dia', bencao: 'cumpriu as missões do dia', acesso: 'marcou presença hoje', curio: 'aprendeu uma curiosidade da fé' };
+const VERB = { missa: 'foi à Santa Missa', confissao: 'se confessou', adoracao: 'fez adoração', terco: 'rezou o terço', evangelho: 'meditou o Evangelho do dia', lectio: 'fez a Lectio Divina', encontro: 'fez check-in no encontro de sábado', leitura: 'fez leitura espiritual', caridade: 'fez uma obra de caridade', jejum: 'ofereceu um jejum', tempo: 'passou um tempo com Deus', novena: 'rezou um dia de novena', jornada: 'viveu um dia da jornada', formacao: 'concluiu uma formação', nota: 'anotou a formação de sábado', quiz: 'fez o Desafio do dia', quem: 'descobriu quem disse a frase do dia', bencao: 'cumpriu as missões do dia', acesso: 'marcou presença hoje', curio: 'aprendeu uma curiosidade da fé', niver: 'fez aniversário 🎉', santo: 'leu a vida de um santo' };
 const postWho = (p) => p.ex !== undefined ? EXM[p.ex].n : (D.name || 'Eu').split(' ')[0];
 function postTitle(p) { if (p.type === 'quiz') return `Fez ${p.score}/10 no Desafio do dia`; if (p.type === 'quem') return 'Quem disse a frase de hoje?'; if (p.type === 'pratica') return `${postWho(p)} ${VERB[p.k] || 'rezou'}`; if (p.type === 'conquista') return 'Nova conquista: ' + ((TRO.find((x) => x[0] === p.tro) || [])[1] || ''); if (p.type === 'pedra') return 'Testemunho: ' + p.text.split('\n')[0]; if (p.type === 'skin') return 'Fogo de cara nova'; return p.text || 'Foto'; }
 function postBody(p) {
@@ -2573,6 +2578,8 @@ route('comm', {
     <button class="c2 tile" data-go="dons"><span class="ti">${ic('gift', 17)}</span><b>Dons</b></button>
     <button class="c3 tile" data-go="acolh"><span class="ti">${ic('heart', 17)}</span><span><b>Acolhimento</b><small>Ninguém fica órfão</small></span></button>
     <button class="c3 tile" data-go="agenda"><span class="ti">${ic('cal', 17)}</span><span><b>Agenda</b><small>Próximos dias</small></span></button>
+    <button class="c3 tile" data-go="aniversarios"><span class="ti">${ic('gift', 17)}</span><span><b>Aniversariantes</b><small>Do mês e do ano</small></span></button>
+    <button class="c3 tile" data-go="mapa"><span class="ti">${ic('map', 17)}</span><span><b>Missas e confissões</b><small>Celebre · Fortaleza</small></span></button>
     <button class="c3 tile" data-go="caridade"><span class="ti">${ic('wheat', 17)}</span><span><b>Caridade</b><small>Filhos em campo</small></span></button>
     <button class="c3 tile" data-go="evento"><span class="ti">${ic('cal', 17)}</span><span><b>Eventos</b><small>Retiros e vigílias</small></span></button>
     <button class="c6 tile dark" data-go="sobrecp" style="flex-direction:row;align-items:center;gap:12px;min-height:84px"><img src="${IMG.cp}" alt="" style="height:52px"><span style="flex:1"><b>Comunidade Católica Paráclito</b><small>História, carisma e baluartes</small></span>${ic('next', 16)}</button>
@@ -2634,10 +2641,21 @@ route('nota', {
 });
 
 /* ---------- check-in ---------- */
+const ckOpen = () => { const n = new Date(); return n.getDay() === 6 && (n.getHours() * 60 + n.getMinutes()) >= 18 * 60 && n.getHours() < 23; };
 route('checkin', {
   amb: '#123d2a',
-  r: () => `${hd('Check-in', 'Encontro de sábado')}<div style="text-align:center;padding:20px 0">${fogo(160)}<div class="h2 mt">${doneToday('encontro') ? 'Presença confirmada 🙏' : 'Chegou ao encontro?'}</div><p class="sm">${doneToday('encontro') ? 'Bom encontro!' : 'Tire uma foto do lugar ou uma selfie com o grupo. Na versão do grupo, será o QR code da entrada.'}</p>${doneToday('encontro') ? '' : `<button class="btn b-gold w" id="cki">${ic('qr', 16)}Fazer check-in · +25</button>`}</div>`,
-  m: (v) => { const b = $('#cki', v); if (b) b.onclick = () => provaFoto('encontro'); }
+  r: () => { const done = doneToday('encontro'); const open = ckOpen(); const c = cd();
+    return `${hd('Check-in do sábado', 'A presença principal do grupo')}<div style="text-align:center;padding:14px 0">${fogo(170)}
+    <div class="h2 mt">${done ? 'Presença confirmada 🙏' : open ? 'Bem-vindo ao encontro!' : 'O check-in abre no sábado'}</div>
+    <p class="sm">${done ? 'Bom encontro! Sua chama agradece.' : open ? 'Confirme sua presença no encontro de hoje. É o registro mais importante da semana: vale +50 e conta para a Semana completa.' : `Ele fica aberto aos sábados, das 18h às 23h. Faltam ${c.dd} dia(s), ${c.hh} h e ${c.mm} min para o próximo encontro.`}</p>
+    ${!done && open ? `<button class="btn b-gold w" id="cki">${ic('qr', 16)}Fazer check-in · +50</button><label class="btn b-ghost w mt" style="cursor:pointer">${ic('grid', 16)}Check-in com selfie do grupo<input type="file" accept="image/*" capture="user" id="ckf" style="display:none"></label>` : ''}
+    ${done ? `<button class="btn b-ghost w" data-go="nota">${ic('pen', 16)}Anotar a formação de hoje · +10</button>` : ''}</div>
+    <div class="glass card"><div class="sm" style="margin:0">Missa, adoração e caridade não são check-in: são atividades extras, que você comprova com uma foto no botão +.</div></div>
+    <p class="dep">${ic('qr', 14)} Na versão do grupo, o check-in será pelo QR code na entrada, confirmando que a pessoa está no encontro.</p>`; },
+  m: (v) => {
+    const b = $('#cki', v); if (b) b.onclick = () => { if (registrar('encontro', { noToast: true })) { buzz(60); toast('Presença no encontro confirmada! +50', 'fire2'); } render('v-fade'); };
+    const f = $('#ckf', v); if (f) f.onchange = async (e) => { const fl = e.target.files[0]; if (!fl) return; let ph = null; try { const img = await shrink(fl); ph = 'ph_' + uid(); await phPut(ph, img); } catch (er) { ph = null; } if (registrar('encontro', { ph, noToast: true })) { toast('Presença confirmada! +50', 'fire2'); if (ph) novoPost({ type: 'pratica', k: 'encontro', pts: 50, ph }); } render('v-fade'); };
+  }
 });
 
 /* ---------- agenda real ---------- */
@@ -2670,8 +2688,8 @@ route('me', {
     <div class="glass card mt" style="padding:4px 14px">${[['card', 'Cartão de pertença', 'cartao'], ['cal', 'Meu progresso', 'progresso'], ['trophy', `Conquistas · ${got.length} de ${TRO.length}`, 'conquistas'], ['hands', 'Meus ministérios', 'ministerios'], ['compass', 'Caminho vocacional', 'vocacao'], ['grid', 'Meus posts', 'meusposts'], ['eye', 'Como outros me veem', 'perfilpub'], ['fire2', 'Presença diária', 'presenca'], ['send', 'Convidar para o grupo', 'convidar'], ['bulb', 'Ideias para o app', 'ideias'], ['music', 'Música e playlist', 'musica'], ['bulb', 'Minhas curiosidades', 'curiosidades']].map(([i, a, r]) => `<button class="li" data-go="${r}"><span class="ico">${ic(i, 16)}</span><span class="lx"><b>${a}</b></span>${ic('next', 15)}</button>`).join('')}</div>`; },
   m: (v) => {
     $('#mfoto', v).onclick = fotoEditor;
-    $('#pedit', v).onclick = () => sheet(`<div class="h2">Editar perfil</div><span class="lbl">Nome</span><input class="inp" id="en" value="${esc(D.name)}"><span class="lbl">Biografia</span><textarea class="inp" id="eb" placeholder="Quem é você na caminhada?">${esc(D.bio)}</textarea><span class="lbl">Versículo ou frase</span><input class="inp" id="ev" value="${esc(D.verse)}"><span class="lbl">Santo de devoção</span><input class="inp" id="es" value="${esc(D.saint)}" placeholder="Ex.: Santo Agostinho"><button class="btn b-cream w mt" id="esv">Salvar</button>`, (s) => {
-      $('#esv', s).onclick = () => { D.name = $('#en', s).value.trim() || D.name; D.bio = $('#eb', s).value.trim(); D.verse = $('#ev', s).value.trim(); D.saint = $('#es', s).value.trim(); save(); closeSheet(true); render('v-fade'); };
+    $('#pedit', v).onclick = () => sheet(`<div class="h2">Editar perfil</div><span class="lbl">Nome</span><input class="inp" id="en" value="${esc(D.name)}"><span class="lbl">Biografia</span><textarea class="inp" id="eb" placeholder="Quem é você na caminhada?">${esc(D.bio)}</textarea><span class="lbl">Versículo ou frase</span><input class="inp" id="ev" value="${esc(D.verse)}"><span class="lbl">Santo de devoção</span><input class="inp" id="es" value="${esc(D.saint)}" placeholder="Ex.: Santo Agostinho"><span class="lbl">Seu aniversário (dd/mm)</span><input class="inp" id="eni" value="${esc(D.nasc || '')}" placeholder="dd/mm" inputmode="numeric"><button class="btn b-cream w mt" id="esv">Salvar</button>`, (s) => {
+      $('#esv', s).onclick = () => { const nz = $('#eni', s).value.trim(); if (/^\d{1,2}\/\d{1,2}$/.test(nz)) { const [a, b] = nz.split('/').map(Number); D.nasc = `${String(a).padStart(2, '0')}/${String(b).padStart(2, '0')}`; } D.name = $('#en', s).value.trim() || D.name; D.bio = $('#eb', s).value.trim(); D.verse = $('#ev', s).value.trim(); D.saint = $('#es', s).value.trim(); save(); closeSheet(true); render('v-fade'); };
     });
     $('#pvit', v).onclick = () => { const got = TRO.filter((x) => D.tro[x[0]]); if (!got.length) { toast('Conquiste troféus para mostrar aqui', 'trophy'); return; } sheet(`<div class="h2">Vitrine</div><p class="sm">Escolha até 3 conquistas.</p><div class="wrap">${got.map((x) => `<button class="ac ${D.vitrine.includes(x[0]) ? 'on' : ''}" data-v="${x[0]}">${esc(x[1])}</button>`).join('')}</div><button class="btn b-cream w mt" id="vsv">Salvar</button>`, (s) => {
       $$('[data-v]', s).forEach((b) => b.onclick = () => { if (!b.classList.contains('on') && $$('[data-v].on', s).length >= 3) return; b.classList.toggle('on'); });
@@ -2778,7 +2796,7 @@ if (R.quiz) { const om = R.quiz.m; R.quiz.m = (v, p) => { om && om(v, p); if ((p
 /* perfilpub e outros usam a foto */
 FE.avatar = (p, big = true) => avatarHTML(big ? 86 : 40);
 
-FE.APP = { D, save, registrar, doneToday, dkey, hd, EX, novoPost, count, tempoHoje, evangelhoSheet, weekStart, uid, setP };
+FE.APP = { novInfo: (id) => { const n = NOVM[id]; if (!n) return null; const w = novWin(n); return w ? (w.open ? 'aberta agora' : `em ${w.inDays} dias`) : null; }, D, save, registrar, doneToday, dkey, hd, EX, novoPost, count, tempoHoje, evangelhoSheet, weekStart, uid, setP };
 /* ---------- início ---------- */
 (async () => {
   await new Promise((r) => setTimeout(r, 0));
@@ -2786,7 +2804,7 @@ FE.APP = { D, save, registrar, doneToday, dkey, hd, EX, novoPost, count, tempoHo
   const h0 = (location.hash || '').slice(1);
   S.stack = [{ id: D.onb ? (R[h0] && R[h0].tabroot ? h0 : 'home') : 'boas', p: {} }];
   render('v-fade');
-  if (D.onb) setTimeout(() => FE.APP.presenca && FE.APP.presenca(), 900);
+  if (D.onb) setTimeout(() => { FE.APP.birthday && FE.APP.birthday(); if (!document.querySelector('.unlock')) FE.APP.presenca && FE.APP.presenca(); }, 900);
   document.addEventListener('visibilitychange', () => { if (document.hidden) return; if (D.onb && !(D.acc || {})[dkey()] && !$('.sheet')) { FE.APP.presenca(); return; } if (['home', 'me'].includes(cur().id) && !$('.sheet')) render('v-fade'); });
 })();
 }
@@ -2969,7 +2987,7 @@ A.dailyCard = () => {
 A.dailyMount = (v) => {
   const ms = missoes();
   $$('[data-mi]', v).forEach((b) => b.onclick = () => { const m = ms[+b.dataset.mi]; if (missaoOk(m)) return; missaoGo(m); });
-  const s = $('#dsant', v); if (s) s.onclick = () => { const st = santoHoje(); sheet(`<div class="xs">Santo do dia</div><div class="h2 mt">${esc(st)}</div><p class="ital" style="font-size:18px">${esc(st)}, rogai por nós.</p><p class="sm">Que tal pedir a intercessão por uma intenção sua hoje?</p><textarea class="inp" id="sint" placeholder="Minha intenção (vai para o diário)"></textarea><button class="btn b-cream w mt" id="ssv">Amém</button>`, (sh) => { $('#ssv', sh).onclick = () => { const t = $('#sint', sh).value.trim(); if (t) { D.diary.unshift({ id: A.uid(), ts: Date.now(), type: 'Oração', text: `${st}, rogai por nós: ${t}` }); save(); } closeSheet(); toast('Intercessão pedida 🙏', 'hands'); }; }); };
+  const s = $('#dsant', v); if (s) s.onclick = () => { const st = santoHoje(); sheet(`<div class="xs">Santo do dia</div><div class="h2 mt">${esc(st)}</div><p class="ital" style="font-size:18px">${esc(st)}, rogai por nós.</p><p class="sm">Que tal pedir a intercessão por uma intenção sua hoje?</p><textarea class="inp" id="sint" placeholder="Minha intenção (vai para o diário)"></textarea><button class="btn b-cream w mt" id="ssv">Amém</button>${A.santoBio && A.santoBio(st) ? `<button class="btn b-ghost w mt" data-go="santo" data-p='${JSON.stringify({ id: A.santoBio(st)[0] })}'>${ic('book', 16)}Ler a biografia</button>` : ''}`, (sh) => { $('#ssv', sh).onclick = () => { const t = $('#sint', sh).value.trim(); if (t) { D.diary.unshift({ id: A.uid(), ts: Date.now(), type: 'Oração', text: `${st}, rogai por nós: ${t}` }); save(); } closeSheet(); toast('Intercessão pedida 🙏', 'hands'); }; }); };
 };
 
 /* ---- Desafio do dia (10 perguntas) ---- */
@@ -3182,6 +3200,229 @@ route('convidar', {
     const share = async (text) => { try { if (navigator.share) await navigator.share({ text }); else window.open('https://wa.me/?text=' + encodeURIComponent(text), '_blank'); } catch (e) {} };
     $('#cwpp', v).onclick = () => { if (!D.wpp) { toast('Cole o link do grupo abaixo', 'chat'); $('#wl', v).focus(); return; } share(`Oi! Entra no grupo do Filhos da Esperança 💚🔥\n${D.wpp}\nA gente se encontra todo sábado às 19h. Você é esperado!`); };
     $('#cmsg', v).onclick = () => share(`Oi! Queria te convidar para o Filhos da Esperança, um grupo de oração da Comunidade Católica Paráclito. É todo sábado às 19h, na Rua Julio Cesar, 901, Jardim América. Vem comigo? 🕊️💚🔥`);
+  }
+});
+}
+/* ===== links por cima do app, vídeos e aniversariantes ===== */
+{
+const { $, $$, esc, ic, route, R, S, go, render, sheet, closeSheet, toast } = FE;
+const A = FE.APP; const { D, save, dkey, hd, uid } = A;
+const openURL = (url) => { try { if (navigator.standalone) location.href = url; else window.open(url, '_blank', 'noopener'); } catch (e) { location.href = url; } };
+A.openURL = openURL;
+const CELEBRE = 'https://celebre.org.br';
+route('mapa', {
+  r: () => `${hd('Onde encontrar', 'Missas, confissões e adoração em Fortaleza')}
+  <div class="glass card" style="text-align:center;padding:22px;background:linear-gradient(160deg,#1E6E48,#0b2a1c)"><div class="ico" style="margin:0 auto 10px;width:54px;height:54px">${ic('map', 26)}</div><div class="h2">Celebre</div><p class="sm">O portal da Arquidiocese de Fortaleza com horários de Missas, confissões e adoração nas paróquias e capelas cadastradas.</p><button class="btn b-gold w" id="mcel">${ic('search', 16)}Abrir o Celebre</button></div>
+  <div class="glass card mt" style="padding:4px 14px">${[['church', 'Missa hoje', 'Veja onde há Missa perto de você'], ['hands', 'Confissão', 'Horários de atendimento'], ['sun', 'Adoração', 'Onde o Santíssimo está exposto']].map(([i, a, b]) => `<button class="li" data-cel><span class="ico">${ic(i, 16)}</span><span class="lx"><b>${a}</b><span>${b}</span></span>${ic('next', 15)}</button>`).join('')}</div>
+  <p class="dep">${ic('shield', 14)} Os horários são do Celebre, mantidos pelas próprias paróquias. Abre por cima do app; para voltar, toque em OK ou Concluído.</p>`,
+  m: (v) => { $('#mcel', v).onclick = () => openURL(CELEBRE); $$('[data-cel]', v).forEach((b) => b.onclick = () => openURL(CELEBRE)); }
+});
+/* vídeos do Evangelho */
+const ytBusca = () => { const d = new Date(); return 'https://www.youtube.com/results?search_query=' + encodeURIComponent(`evangelho do dia ${d.getDate()} de ${d.toLocaleDateString('pt-BR', { month: 'long' })} ${d.getFullYear()}`); };
+A.videoSheet = () => sheet(`<div class="h2">Vídeos do Evangelho de hoje</div><p class="sm">Reflexões em vídeo sobre o Evangelho do dia.</p>
+  <div class="stack"><button class="btn b-cream w" id="vyt">${ic('play', 16, 2, 'currentColor')}Buscar vídeos de hoje no YouTube</button>${D.ytCanal ? `<button class="btn b-gold w" id="vch">${ic('star', 16)}Abrir meu canal favorito</button>` : ''}</div>
+  <span class="lbl">Canal favorito (opcional)</span><input class="inp" id="vci" value="${esc(D.ytCanal || '')}" placeholder="Cole o link do canal no YouTube"><button class="btn b-ghost b-sm mt" id="vcs">Salvar canal</button>`, (s) => {
+  $('#vyt', s).onclick = () => openURL(ytBusca());
+  const ch = $('#vch', s); if (ch) ch.onclick = () => openURL(D.ytCanal);
+  $('#vcs', s).onclick = () => { D.ytCanal = $('#vci', s).value.trim(); save(); closeSheet(true); toast('Canal salvo'); A.videoSheet(); };
+});
+
+/* aniversariantes */
+D.anivs = D.anivs || [];
+const MESES = ['janeiro', 'fevereiro', 'março', 'abril', 'maio', 'junho', 'julho', 'agosto', 'setembro', 'outubro', 'novembro', 'dezembro'];
+const allAniv = () => [...(D.nasc ? [{ id: 'eu', n: (D.name || 'Eu') + ' (você)', d: D.nasc, t: 'Aniversário', eu: 1 }] : []), ...D.anivs];
+const dm = (s) => { const [d, m] = s.split('/').map(Number); return { d, m }; };
+const isToday = (s) => { const x = dm(s), t = new Date(); return x.d === t.getDate() && x.m === t.getMonth() + 1; };
+const daysTo = (s) => { const x = dm(s), t = new Date(); t.setHours(0, 0, 0, 0); let n = new Date(t.getFullYear(), x.m - 1, x.d); if (n < t) n = new Date(t.getFullYear() + 1, x.m - 1, x.d); return Math.round((n - t) / 864e5); };
+A.anivCard = () => { const L = allAniv().filter((a) => daysTo(a.d) <= 7).sort((a, b) => daysTo(a.d) - daysTo(b.d)); if (!L.length) return '';
+  const hoje = L.filter((a) => isToday(a.d));
+  return `<button class="glass card mt" data-go="aniversarios" style="width:100%;text-align:left;cursor:pointer;${hoje.length ? 'background:linear-gradient(160deg,#4a3a12,#1a1405);border-color:rgba(243,219,152,.4)' : ''}"><div class="between"><span class="xs" style="color:var(--gold2)">${ic('gift', 12)} ${hoje.length ? 'Aniversário hoje!' : 'Aniversariantes da semana'}</span>${ic('next', 14)}</div><div style="font-size:15px;margin-top:6px">${L.slice(0, 3).map((a) => `<b>${esc(a.n)}</b> <span class="xs">${isToday(a.d) ? '· hoje 🎉' : `· ${a.d}`}${a.t !== 'Aniversário' ? ' · ' + esc(a.t) : ''}</span>`).join('<br>')}</div></button>`; };
+route('aniversarios', {
+  r: (p) => { const tab = p.t || 'mes'; const m = new Date().getMonth() + 1; const L = allAniv();
+    const list = (arr) => arr.map((a) => `<div class="li" style="cursor:default;${isToday(a.d) ? 'background:rgba(243,219,152,.08);border-radius:12px;padding-left:8px' : ''}"><span class="ico" style="${isToday(a.d) ? 'background:var(--gold2);color:#2a1d05' : ''}">${ic(a.t === 'Aniversário' ? 'gift' : 'drop', 16)}</span><span class="lx"><b>${esc(a.n)}</b><span>${a.d} · ${esc(a.t)}${isToday(a.d) ? ' · hoje!' : ` · em ${daysTo(a.d)} dias`}</span></span>${a.eu ? '' : `<button class="ac" data-pb="${a.id}">Parabéns</button><button class="ib" data-del="${a.id}" aria-label="Apagar" style="width:30px;height:30px">${ic('x', 12)}</button>`}</div>`).join('');
+    const byMonth = MESES.map((mn, i) => [mn, L.filter((a) => dm(a.d).m === i + 1).sort((a, b) => dm(a.d).d - dm(b.d).d)]);
+    return `${hd('Aniversariantes', 'Ninguém fica esquecido')}
+    <div class="seg mb"><button class="${tab === 'mes' ? 'on' : ''}" data-t="mes">Este mês</button><button class="${tab === 'ano' ? 'on' : ''}" data-t="ano">Ano todo</button></div>
+    ${tab === 'mes' ? `<div class="glass card" style="padding:4px 14px">${list(byMonth[m - 1][1]) || '<p class="sm">Ninguém faz aniversário este mês.</p>'}</div>` : byMonth.filter(([, a]) => a.length).map(([mn, a]) => `<div class="sec"><b style="text-transform:capitalize">${mn}</b><span class="xs">${a.length}</span></div><div class="glass card" style="padding:4px 14px">${list(a)}</div>`).join('') || '<p class="sm">Nenhum aniversário cadastrado.</p>'}
+    <div class="sec"><b>Adicionar</b></div><div class="glass card"><input class="inp" id="an" placeholder="Nome"><div style="display:flex;gap:8px;margin-top:8px"><input class="inp" id="ad" placeholder="dd/mm" inputmode="numeric" style="max-width:110px"><select class="inp" id="at"><option>Aniversário</option><option>Aniversário de Batismo</option><option>Entrada no grupo</option></select></div><button class="btn b-cream w mt" id="asv">Adicionar</button></div>
+    ${D.nasc ? '' : `<div class="glass card mt"><b>E o seu aniversário?</b><div style="display:flex;gap:8px;margin-top:8px"><input class="inp" id="mn" placeholder="dd/mm" inputmode="numeric"><button class="btn b-gold b-sm" id="mns">Salvar</button></div></div>`}
+    <p class="dep">${ic('shield', 14)} Nesta versão de teste você cadastra os aniversários. Na versão do grupo, eles vêm do perfil de cada pessoa.</p>`; },
+  m: (v, p) => {
+    const ok = (s) => /^\d{1,2}\/\d{1,2}$/.test(s) && dm(s).d <= 31 && dm(s).m >= 1 && dm(s).m <= 12;
+    const norm = (s) => { const x = dm(s); return `${String(x.d).padStart(2, '0')}/${String(x.m).padStart(2, '0')}`; };
+    $$('[data-t]', v).forEach((b) => b.onclick = () => A.setP({ t: b.dataset.t }));
+    $('#asv', v).onclick = () => { const n = $('#an', v).value.trim(), d = $('#ad', v).value.trim(); if (!n || !ok(d)) { toast('Preencha nome e data (dd/mm)', 'pen'); return; } D.anivs.push({ id: uid(), n, d: norm(d), t: $('#at', v).value }); save(); render('v-fade'); };
+    const mn = $('#mns', v); if (mn) mn.onclick = () => { const d = $('#mn', v).value.trim(); if (!ok(d)) { toast('Use o formato dd/mm', 'pen'); return; } D.nasc = norm(d); save(); render('v-fade'); };
+    $$('[data-del]', v).forEach((b) => b.onclick = () => { D.anivs = D.anivs.filter((a) => a.id !== b.dataset.del); save(); render('v-fade'); });
+    $$('[data-pb]', v).forEach((b) => b.onclick = () => { const a = D.anivs.find((x) => x.id === b.dataset.pb); const txt = a.t === 'Aniversário' ? `Feliz aniversário, ${a.n.split(' ')[0]}! 🎉 Que Deus te abençoe e que a esperança nunca te falte. Hoje rezo por você! 💚🔥 — Filhos da Esperança` : `${a.n.split(' ')[0]}, hoje é dia de lembrar: ${a.t.toLowerCase()}! 🙏 Que Deus continue fazendo grandes coisas em você. 💚🔥`; window.open('https://wa.me/?text=' + encodeURIComponent(txt), '_blank'); });
+  }
+});
+/* seu aniversário: festa no app */
+A.birthday = () => { if (!D.nasc || !isToday(D.nasc) || D.bdayShown === new Date().getFullYear()) return; D.bdayShown = new Date().getFullYear(); save();
+  const u = document.createElement('div'); u.className = 'unlock'; u.innerHTML = `<div style="text-align:center;padding:24px"><div class="big" style="font-size:80px">🎉</div><div class="xs" style="margin-top:12px;letter-spacing:.14em;color:var(--gold2)">FELIZ ANIVERSÁRIO</div><div class="h1 mt">${esc((D.name || '').split(' ')[0])}, Deus te sonhou!</div><p class="sm">“Antes de te formar no ventre materno, eu já te conhecia.” Jr 1,5<br>Ganhou +30 pontos de presente.</p><button class="btn b-gold mt">Amém!</button></div>`;
+  document.getElementById('app').append(u); A.registrar('niver', { noToast: true }); u.querySelector('button').onclick = () => { u.remove(); render('v-fade'); }; };
+}
+
+/* ===== música com YouTube ===== */
+{
+const { $, $$, esc, ic, route, render, sheet, closeSheet, toast } = FE;
+const A = FE.APP; const { D, save, hd, uid } = A;
+D.musicas = D.musicas || [];
+const NOTES = ['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B'];
+const ytId = (u) => { const m = String(u || '').match(/(?:youtu\.be\/|v=|shorts\/|embed\/)([\w-]{11})/); return m ? m[1] : null; };
+const ytSearch = (q) => 'https://www.youtube.com/results?search_query=' + encodeURIComponent(q);
+function player(mu) {
+  const id = ytId(mu.yt);
+  sheet(`<div class="xs" style="color:var(--gold2)">${esc(mu.mom || 'Canto')}</div><div class="h2" style="margin:4px 0 10px">${esc(mu.t)}</div>
+  ${id ? `<div style="position:relative;padding-top:56.25%;border-radius:14px;overflow:hidden;background:#000"><iframe src="https://www.youtube-nocookie.com/embed/${id}?playsinline=1" title="${esc(mu.t)}" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen style="position:absolute;inset:0;width:100%;height:100%;border:0"></iframe></div>`
+    : `<div class="glass card"><div class="sm" style="margin:0">Ainda sem link do YouTube. Busque e cole o link abaixo, ou abra a busca.</div></div>`}
+  <div class="stack mt"><button class="btn b-ghost w" id="mys">${ic('search', 16)}Buscar no YouTube</button></div>
+  <span class="lbl">Link do vídeo no YouTube</span><div style="display:flex;gap:8px"><input class="inp" id="myl" value="${esc(mu.yt || '')}" placeholder="https://youtu.be/…"><button class="btn b-em b-sm" id="mysv">Salvar</button></div>
+  ${mu.tom ? `<p class="xs mt">Tom: ${esc(mu.tom)}</p>` : ''}`, (s) => {
+    $('#mys', s).onclick = () => A.openURL(ytSearch(mu.t + (mu.a ? ' ' + mu.a : '')));
+    $('#mysv', s).onclick = () => { const u = $('#myl', s).value.trim(); if (u && !ytId(u)) { toast('Link do YouTube inválido', 'x'); return; } mu.yt = u; save(); closeSheet(true); player(mu); };
+  });
+}
+const MOM = ['Louvor', 'Adoração', 'Espírito Santo', 'Mariana', 'Envio', 'Entrada', 'Comunhão'];
+function songList(tr = 0, edit = true) {
+  return D.musicas.map((mu) => `<div class="li" style="cursor:default"><button class="ib" data-play="${mu.id}" aria-label="Tocar ${esc(mu.t)}" style="width:40px;height:40px;background:${ytId(mu.yt) ? '#c0392b' : 'var(--s2)'};color:#fff">${ic('play', 16, 2, 'currentColor')}</button><span class="lx"><b>${esc(mu.t)}</b><span>${esc(mu.a || '')}${mu.a && mu.mom ? ' · ' : ''}${esc(mu.mom || '')}</span></span>${mu.tom ? `<span class="pill p-gold" style="min-width:42px;justify-content:center">${NOTES[(NOTES.indexOf(mu.tom.replace('m', '')) + tr + 120) % 12] || mu.tom}${mu.tom.endsWith('m') ? 'm' : ''}</span>` : ''}${edit ? `<button class="ib" data-mdel="${mu.id}" aria-label="Apagar" style="width:30px;height:30px">${ic('x', 12)}</button>` : ''}</div>`).join('');
+}
+const addForm = () => `<div class="glass card mt"><b>Adicionar canto</b><input class="inp mt" id="mt" placeholder="Nome do canto"><input class="inp mt" id="ma" placeholder="Artista ou ministério (opcional)"><div style="display:flex;gap:8px;margin-top:8px"><select class="inp" id="mm">${MOM.map((x) => `<option>${x}</option>`).join('')}</select><input class="inp" id="mto" placeholder="Tom (ex.: G, Em)" style="max-width:120px"></div><input class="inp mt" id="myt" placeholder="Link do YouTube (opcional)"><button class="btn b-cream w mt" id="madd">Adicionar</button></div>`;
+const bindList = (v) => {
+  $$('[data-play]', v).forEach((b) => b.onclick = () => player(D.musicas.find((x) => x.id === b.dataset.play)));
+  $$('[data-mdel]', v).forEach((b) => b.onclick = () => { D.musicas = D.musicas.filter((x) => x.id !== b.dataset.mdel); save(); render('v-fade'); });
+  const a = $('#madd', v); if (a) a.onclick = () => { const t = $('#mt', v).value.trim(); if (!t) return; const yt = $('#myt', v).value.trim(); if (yt && !ytId(yt)) { toast('Link do YouTube inválido', 'x'); return; } D.musicas.push({ id: uid(), t, a: $('#ma', v).value.trim(), mom: $('#mm', v).value, tom: $('#mto', v).value.trim(), yt }); save(); render('v-fade'); };
+};
+route('playlist', {
+  r: () => `${hd('Playlist do grupo', 'Ouça pelo YouTube, aqui dentro do app')}
+  <div class="glass card" style="background:linear-gradient(160deg,#1E6E48,#06140e);display:flex;gap:14px;align-items:center"><img src="${IMG.logo}" alt="" style="width:76px;height:76px;border-radius:14px;object-fit:cover"><div><b style="font:600 20px var(--ed)">Sábados FE</b><div class="xs">${D.musicas.length} cantos</div>${D.ytPl ? `<button class="btn b-gold b-sm mt" id="mpl">${ic('play', 14, 2, 'currentColor')}Abrir playlist no YouTube</button>` : ''}</div></div>
+  ${D.musicas.length ? `<div class="glass card mt" style="padding:4px 14px">${songList(0, true)}</div>` : `<div class="empty"><div class="eo">${ic('music', 24)}</div><b>Nenhum canto ainda</b><p class="sm">Adicione os cantos do encontro com o link do YouTube.</p></div>`}
+  ${addForm()}
+  <div class="glass card mt"><b>Playlist inteira do YouTube (opcional)</b><input class="inp mt" id="mpi" value="${esc(D.ytPl || '')}" placeholder="Link da playlist"><button class="btn b-ghost b-sm mt" id="mps">Salvar</button></div>`,
+  m: (v) => { bindList(v); const pl = $('#mpl', v); if (pl) pl.onclick = () => A.openURL(D.ytPl); $('#mps', v).onclick = () => { D.ytPl = $('#mpi', v).value.trim(); save(); toast('Playlist salva'); render('v-fade'); }; }
+});
+route('musica', {
+  r: (p) => { const tr = p.tr || 0;
+    return `${hd('Ministério de música', 'Repertório de sábado')}
+    ${D.musicas.length ? `<div class="glass card" style="padding:4px 14px">${songList(tr, false)}</div>
+    <div class="glass card mt"><div class="between"><b>Transpor</b><div class="rowx" style="gap:8px"><button class="ib" data-tr="-1" aria-label="Meio tom abaixo">−</button><b style="width:40px;text-align:center">${tr > 0 ? '+' : ''}${tr}</b><button class="ib" data-tr="1" aria-label="Meio tom acima">+</button></div></div></div>` : `<div class="empty"><div class="eo">${ic('music', 24)}</div><b>Repertório vazio</b><p class="sm">Adicione os cantos na Playlist, com tom e link do YouTube.</p></div>`}
+    <button class="btn b-gold w mt" data-go="playlist">${ic('music', 16)}Editar cantos e links</button>
+    <div class="glass card mt" style="display:flex;align-items:center;gap:16px"><div class="met" id="met"></div><div style="flex:1"><b>Metrônomo</b><div class="xs" id="bpl">72 bpm</div><input type="range" min="50" max="140" value="72" id="bpm" style="width:100%;accent-color:#d7b46a" aria-label="Andamento"></div><button class="btn b-ghost b-sm" id="mgo">${ic('play', 14, 2, 'currentColor')}</button></div>
+    <p class="dep">${ic('lock', 14)} Letras e cifras completas dependem de licença; o app guarda nome, tom e link.</p>`; },
+  m: (v, p) => { bindList(v);
+    $$('[data-tr]', v).forEach((b) => b.onclick = () => A.setP({ ...p, tr: (p.tr || 0) + +b.dataset.tr }));
+    let t = null; const met = $('#met', v), bpm = $('#bpm', v);
+    const start = () => { clearInterval(t); t = setInterval(() => { met.classList.add('tick'); setTimeout(() => met.classList.remove('tick'), 90); }, 60000 / +bpm.value); FE.S.anims.push(() => clearInterval(t)); };
+    $('#mgo', v).onclick = (e) => { if (t) { clearInterval(t); t = null; e.currentTarget.innerHTML = ic('play', 14, 2, 'currentColor'); } else { start(); e.currentTarget.innerHTML = ic('pause', 14, 2, 'currentColor'); } };
+    bpm.oninput = () => { $('#bpl', v).textContent = bpm.value + ' bpm'; if (t) start(); };
+  }
+});
+}
+/* ===== exame de consciência completo (nada é salvo) ===== */
+{
+const { $, $$, esc, ic, route, render, sheet, closeSheet, toast } = FE;
+const A = FE.APP; const { hd } = A;
+const EXA = [
+  ['Deus', 'Amar a Deus sobre todas as coisas · 1º ao 3º mandamento', ['Deixei de rezar por muitos dias, por preguiça ou descuido?', 'Duvidei voluntariamente da fé ou tive vergonha de me mostrar católico?', 'Consultei horóscopo, tarô, simpatias, cartomantes ou superstições?', 'Coloquei algo (dinheiro, pessoa, celular, fama) acima de Deus?', 'Usei o nome de Deus, de Nossa Senhora ou dos santos de forma desrespeitosa?', 'Fiz uma promessa ou juramento e não cumpri?', 'Faltei à Missa de domingo ou de dia santo sem motivo grave?', 'Cheguei atrasado ou fiquei distraído na Missa por descuido?', 'Comunguei estando consciente de pecado grave, sem me confessar?', 'Fiquei mais de um ano sem me confessar?']],
+  ['Família', 'Honrar pai e mãe · 4º mandamento', ['Desobedeci, desrespeitei ou fui grosseiro com meus pais ou responsáveis?', 'Deixei de ajudar em casa ou fui egoísta com a família?', 'Abandonei ou esqueci familiares que precisam de mim?', 'Fui mau exemplo para irmãos, filhos ou mais novos?', 'Desrespeitei professores, chefes ou autoridades legítimas?']],
+  ['Vida', 'Não matar · 5º mandamento', ['Guardei ódio, rancor ou desejo de vingança?', 'Recusei perdoar alguém?', 'Agredi, humilhei ou fiz bullying com alguém, também na internet?', 'Fiquei com muita raiva e disse coisas para ferir?', 'Bebi em excesso ou usei drogas?', 'Descuidei gravemente da minha saúde ou arrisquei a vida sem necessidade (ex.: no trânsito)?', 'Levei alguém a pecar com meu exemplo ou conselho?', 'Apoiei ou participei de um aborto?']],
+  ['Pureza', 'Castidade de corpo e coração · 6º e 9º mandamento', ['Alimentei pensamentos ou desejos impuros de propósito?', 'Vi pornografia ou conteúdo impuro?', 'Pratiquei atos impuros, sozinho ou com outra pessoa?', 'Tive relações fora do matrimônio?', 'Usei as pessoas como objeto, nos olhares ou nas conversas?', 'Fiz piadas, conversas ou mandei mensagens indecentes?', 'Me vesti ou me expus nas redes buscando provocar?']],
+  ['Verdade e bens', 'Não roubar, não mentir, não cobiçar · 7º, 8º e 10º', ['Peguei algo que não era meu, ou não devolvi o que pedi emprestado?', 'Colei em provas, fiz trabalho desonesto ou fraudei?', 'Deixei de pagar dívidas ou estraguei o que era dos outros?', 'Menti para me livrar de algo ou para me dar bem?', 'Falei mal de alguém, espalhei fofoca ou revelei segredos?', 'Inventei ou repeti algo falso que prejudicou a fama de alguém?', 'Tive inveja do que os outros têm ou são?', 'Fui apegado ao dinheiro e às coisas, sem partilhar com quem precisa?']],
+  ['Coração', 'Os pecados capitais no dia a dia', ['Soberba: me achei melhor que os outros, desprezei alguém?', 'Vaidade: vivi buscando curtidas e aprovação?', 'Preguiça: deixei de cumprir meus deveres (estudo, trabalho, casa)?', 'Gula: exagerei na comida ou na bebida?', 'Ira: perdi a paciência e tratei mal as pessoas?', 'Gastei tempo demais no celular e deixei Deus e as pessoas de lado?', 'Fui ingrato ou reclamei de tudo?']],
+  ['Missão', 'O bem que deixei de fazer', ['Deixei de ajudar alguém que precisava e eu podia ajudar?', 'Tive vergonha de falar de Deus quando podia?', 'Fui omisso diante de uma injustiça?', 'Deixei de cumprir um compromisso com o grupo ou com a Igreja?', 'Deixei de rezar por quem me pediu oração?']]
+];
+let sel = {}; let t0 = 0;
+route('exame', {
+  amb: '#141a26',
+  r: (p) => { if (!t0) t0 = Date.now(); const s = p.s ?? -1;
+    if (s === -1) return `${hd('Exame de consciência', 'Para preparar uma boa confissão')}
+      <div class="glass card" style="text-align:center;background:linear-gradient(160deg,#1b2b3d,#0b141d)"><div class="ital" style="font-size:20px">“Se confessarmos os nossos pecados, Deus é fiel e justo para nos perdoar.”</div><div class="xs mt">1Jo 1,9</div></div>
+      <div class="glass card mt"><b>${ic('lock', 14)} Nada é guardado</b><div class="sm">O que você marcar fica só na tela enquanto você faz o exame. Ao sair ou fechar o app, tudo é apagado.</div></div>
+      <p class="sm mt">Antes de começar, peça luz: <i>Vinde, Espírito Santo, mostrai-me meus pecados com a verdade e com a vossa misericórdia.</i></p>
+      <div class="stack mt">${EXA.map(([n, sub, qs], i) => { const c = Object.keys(sel).filter((k) => k.startsWith(i + '-')).length; return `<button class="glass card li" data-s="${i}" style="border-radius:18px;padding:14px"><span class="ico"><b>${i + 1}</b></span><span class="lx"><b>${n}</b><span>${sub}</span></span>${c ? `<span class="pill p-gold">${c}</span>` : `<span class="xs">${qs.length}</span>`}</button>`; }).join('')}</div>
+      <button class="btn b-gold w mt" data-s="99">${ic('check', 16, 2.4)}Ver meu resumo</button>
+      <button class="btn b-ghost w mt" id="xhow">${ic('book', 16)}Como se confessar</button>`;
+    if (s === 99) { const items = EXA.flatMap(([n, , qs], i) => qs.map((q, j) => sel[`${i}-${j}`] ? [n, q] : null)).filter(Boolean);
+      return `${hd('Seu resumo', 'Só na tela · nada é guardado')}
+      ${items.length ? `<div class="glass card"><p class="sm" style="margin-top:0">Leve isto no coração (ou anote em papel) para dizer ao padre, com simplicidade:</p>${items.map(([n, q]) => `<div class="chk ok"><span>${ic('check', 12, 3)}</span><span style="font-size:14px">${esc(q)} <span class="xs">· ${n}</span></span></div>`).join('')}</div>` : '<div class="glass card"><div class="sm" style="margin:0">Você não marcou nada. Se lembrar de algo, volte às seções.</div></div>'}
+      <div class="glass card mt"><b>Ato de contrição</b><p class="ital" style="margin:8px 0 0">Meu Deus, eu me arrependo de todo o coração de vos ter ofendido, porque sois tão bom e amável. Prometo, com a vossa graça, esforçar-me para ser bom. Meu Jesus, misericórdia!</p></div>
+      <div class="stack mt"><button class="btn b-cream w" data-go="mapa">${ic('map', 16)}Onde me confessar (Celebre)</button><button class="btn b-ghost w" id="xclr">Apagar tudo e sair</button></div>`; }
+    const [n, sub, qs] = EXA[s];
+    return `${hd(n, `${s + 1} de ${EXA.length} · ${sub}`)}
+    <p class="sm">Toque no que pesa em você. Sem pressa, diante de Deus.</p>
+    <div class="stack">${qs.map((q, j) => { const on = sel[`${s}-${j}`]; return `<button class="glass card" data-q="${s}-${j}" style="text-align:left;cursor:pointer;display:flex;gap:12px;align-items:flex-start;padding:14px;${on ? 'border-color:var(--gold2);background:rgba(243,219,152,.08)' : ''}"><span style="width:22px;height:22px;flex:none;border-radius:7px;border:1.5px solid ${on ? 'var(--gold2)' : 'var(--line2)'};display:grid;place-items:center;background:${on ? 'var(--gold2)' : 'none'};color:#2a1d05">${on ? ic('check', 13, 3) : ''}</span><span style="font-size:15px;line-height:1.4">${esc(q)}</span></button>`; }).join('')}</div>
+    <div style="display:flex;gap:10px;margin-top:14px"><button class="btn b-ghost" data-s="-1">${ic('back')}</button><button class="btn b-gold w" data-s="${s < EXA.length - 1 ? s + 1 : 99}">${s < EXA.length - 1 ? 'Próxima seção' : 'Ver meu resumo'}</button></div>`; },
+  m: (v) => {
+    $$('[data-s]', v).forEach((b) => b.onclick = () => A.setP({ s: +b.dataset.s }));
+    $$('[data-q]', v).forEach((b) => b.onclick = () => { const k = b.dataset.q; if (sel[k]) delete sel[k]; else sel[k] = 1; const on = !!sel[k]; b.style.borderColor = on ? 'var(--gold2)' : ''; b.style.background = on ? 'rgba(243,219,152,.08)' : ''; const box = b.firstElementChild; box.style.background = on ? 'var(--gold2)' : 'none'; box.style.borderColor = on ? 'var(--gold2)' : 'var(--line2)'; box.innerHTML = on ? ic('check', 13, 3) : ''; });
+    const c = $('#xclr', v); if (c) c.onclick = () => { sel = {}; t0 = 0; FE.S.stack.pop(); render('v-back'); toast('Exame apagado', 'lock'); };
+    const h = $('#xhow', v); if (h) h.onclick = () => sheet(`<div class="h2">Como se confessar</div><div class="stack">${['Faça o sinal da cruz e diga: “Padre, dê-me a sua bênção, porque pequei.”', 'Diga há quanto tempo foi sua última confissão.', 'Conte seus pecados com simplicidade e sinceridade, começando pelos mais graves.', 'Ouça o conselho do padre e a penitência que ele indicar.', 'Reze o ato de contrição quando o padre pedir.', 'Receba a absolvição e agradeça. Depois, cumpra a penitência.'].map((x, i) => `<div class="li" style="cursor:default"><span class="ico"><b>${i + 1}</b></span><span class="lx"><b style="font-weight:600">${x}</b></span></div>`).join('')}</div><p class="sm mt">Esqueceu algo sem querer? Está perdoado também. Mencione na próxima confissão.</p>`);
+  }
+});
+document.addEventListener('visibilitychange', () => { if (document.hidden) sel = {}; });
+}
+
+/* ===== Vida dos Santos ===== */
+{
+const { $, $$, esc, ic, route, render, toast } = FE;
+const A = FE.APP; const { hd, D, save, doneToday, registrar } = A;
+// [id, nome, festa, datas, grupo, padroeiro, bio, frase]
+const SAN = [
+  ['agostinho', 'Santo Agostinho', '28 de agosto', '354–430', 'Baluarte', 'dos que buscam a verdade e dos teólogos', 'Nasceu em Tagaste, no norte da África. Inteligente e inquieto, passou a juventude longe da fé, procurando a verdade em filosofias e prazeres, enquanto sua mãe, Santa Mônica, rezava por ele sem desistir. Em Milão, ouvindo as pregações de Santo Ambrósio, começou a mudar. Num jardim, ouviu uma voz de criança dizendo “toma e lê”, abriu as cartas de São Paulo e se converteu. Foi batizado em 387, voltou à África e tornou-se bispo de Hipona. Escreveu as Confissões e A Cidade de Deus e é doutor da Igreja. É baluarte da Comunidade Paráclito.', 'Fizeste-nos para ti, e inquieto está o nosso coração enquanto não repousa em ti.'],
+  ['catarina', 'Santa Catarina de Sena', '29 de abril', '1347–1380', 'Baluarte', 'da Itália e copadroeira da Europa', 'Nasceu em Sena, na Itália, numa família numerosa. Desde menina quis pertencer só a Jesus e entrou para a Ordem Terceira de São Domingos, vivendo como leiga consagrada. Cuidava de doentes e pobres, tinha uma vida de oração intensa e recebia muitas pessoas em busca de conselho. Escreveu cartas a reis e papas e ajudou a convencer o Papa Gregório XI a deixar Avignon e voltar para Roma. Ditou o livro “O Diálogo”. Morreu com 33 anos e, em 1970, foi declarada doutora da Igreja. É baluarte da Comunidade Paráclito.', 'Se fordes o que deveis ser, poreis fogo em todo o mundo.'],
+  ['monica', 'Santa Mônica', '27 de agosto', '331–387', 'Família', 'das mães e esposas', 'Mãe de Santo Agostinho. Casada com um homem de temperamento difícil, conquistou-o com paciência, e ele se converteu antes de morrer. Rezou e chorou durante muitos anos pela conversão do filho, seguindo-o até a Itália. Um bispo a consolou dizendo que um filho de tantas lágrimas não se perderia. Viu Agostinho batizado e morreu pouco depois, em Óstia, em paz.', ''],
+  ['jose', 'São José', '19 de março', 'século I', 'Família', 'da Igreja, das famílias e dos trabalhadores', 'Carpinteiro de Nazaré, esposo de Maria e pai adotivo de Jesus. O Evangelho o chama de “homem justo”. Não temos nenhuma palavra dele registrada, mas temos suas atitudes: obedeceu a Deus nos sonhos, protegeu Maria e o Menino, fugiu com eles para o Egito e ensinou Jesus a trabalhar. Em 1870 foi proclamado padroeiro da Igreja universal.', ''],
+  ['teresinha', 'Santa Teresinha do Menino Jesus', '1º de outubro', '1873–1897', 'Jovens', 'das missões', 'Teresa Martin nasceu na França, numa família profundamente cristã; seus pais também são santos. Entrou no Carmelo de Lisieux com apenas 15 anos. Descobriu a “pequena via”: confiar em Deus como uma criança e fazer as pequenas coisas de cada dia com muito amor. Morreu de tuberculose aos 24 anos. Sua autobiografia, “História de uma Alma”, espalhou-se pelo mundo. Foi declarada doutora da Igreja em 1997.', 'Quero passar o meu céu fazendo o bem sobre a terra.'],
+  ['francisco', 'São Francisco de Assis', '4 de outubro', '1182–1226', 'Fundadores', 'da ecologia e da Itália', 'Filho de um rico comerciante, sonhava ser cavaleiro. Depois de uma doença e de uma guerra, encontrou Cristo. Na igrejinha de São Damião, ouviu o crucifixo dizer: “Francisco, vai e reconstrói a minha Igreja”. Deixou tudo, abraçou a pobreza, cuidou de leprosos e fundou os Frades Menores. Compôs o Cântico das Criaturas e, em 1224, recebeu as chagas de Cristo no monte Alverne.', ''],
+  ['antonio', 'Santo Antônio', '13 de junho', '1195–1231', 'Doutores', 'dos pobres, dos objetos perdidos e de Lisboa', 'Nasceu em Lisboa com o nome de Fernando. Foi cônego agostiniano e depois entrou para os franciscanos, impressionado com o testemunho de mártires. Conhecido como grande pregador, falava com tanta clareza que multidões se convertiam. Viveu na Itália e morreu em Pádua, com apenas 36 anos. É doutor da Igreja.', ''],
+  ['carlo', 'São Carlo Acutis', '12 de outubro', '1991–2006', 'Jovens', 'da internet e dos jovens', 'Jovem italiano que amava videogames, futebol, os amigos e, acima de tudo, a Eucaristia: ia à Missa todos os dias. Usou seu talento com computadores para criar uma exposição sobre milagres eucarísticos, que viajou o mundo. Ajudava pobres e colegas excluídos. Morreu de leucemia aos 15 anos, oferecendo seu sofrimento pela Igreja e pelo Papa. Foi canonizado em 2025.', 'Todos nascem originais, mas muitos morrem como fotocópias.'],
+  ['frassati', 'São Pier Giorgio Frassati', '4 de julho', '1901–1925', 'Jovens', 'dos jovens e dos esportistas', 'Jovem de Turim, de família rica, apaixonado por montanhismo e pelos amigos. Vivia a fé com alegria: comungava com frequência, rezava o terço e, escondido, dava o que tinha aos pobres. Ajudava famílias doentes nos bairros mais pobres da cidade. Morreu aos 24 anos de uma poliomielite fulminante, provavelmente contraída visitando os doentes. Seu lema era “Verso l’alto”: para o alto. Foi canonizado em 2025.', ''],
+  ['rita', 'Santa Rita de Cássia', '22 de maio', '1381–1457', 'Família', 'das causas impossíveis', 'Casou-se jovem com um homem violento e, com paciência e oração, ajudou-o a se converter. Ele foi assassinado, e ela perdoou os assassinos. Depois que os filhos também morreram, entrou no mosteiro agostiniano de Cássia, onde viveu quarenta anos de oração. Recebeu na testa a marca de um espinho da coroa de Cristo.', ''],
+  ['miguel', 'São Miguel Arcanjo', '29 de setembro', 'arcanjo', 'Anjos', 'da Igreja e dos que lutam contra o mal', 'Seu nome quer dizer “Quem é como Deus?”. Na Bíblia, aparece em Daniel, na carta de Judas e no Apocalipse, onde lidera os anjos na luta contra o dragão. É invocado como defensor no combate espiritual, com a oração que muitos rezam no fim da Missa.', ''],
+  ['faustina', 'Santa Faustina', '5 de outubro', '1905–1938', 'Místicos', 'da Divina Misericórdia', 'Helena Kowalska nasceu numa família pobre da Polônia e entrou nas Irmãs de Nossa Senhora da Misericórdia, trabalhando na cozinha e no jardim. Jesus apareceu a ela pedindo que divulgasse a sua misericórdia: a imagem com os raios, o Terço da Misericórdia e a festa no domingo depois da Páscoa. Escreveu tudo em seu Diário. Morreu aos 33 anos e foi canonizada em 2000.', 'Jesus, eu confio em vós.'],
+  ['jp2', 'São João Paulo II', '22 de outubro', '1920–2005', 'Papas', 'das famílias e da Jornada Mundial da Juventude', 'Karol Wojtyła nasceu na Polônia. Perdeu a mãe, o irmão e o pai ainda jovem, trabalhou numa pedreira durante a guerra e estudou para o sacerdócio às escondidas. Foi eleito Papa em 1978 e viajou o mundo inteiro. Criou as Jornadas Mundiais da Juventude e acrescentou os Mistérios Luminosos ao Rosário. Foi canonizado em 2014.', 'Não tenhais medo! Abri, ou melhor, escancarai as portas a Cristo!'],
+  ['padrepio', 'São Padre Pio', '23 de setembro', '1887–1968', 'Místicos', 'dos que sofrem', 'Frade capuchinho italiano, nascido em Pietrelcina. Durante cinquenta anos carregou no corpo as chagas de Cristo. Passava horas no confessionário, e multidões iam até San Giovanni Rotondo para se confessar com ele. Fundou um grande hospital, a Casa Alívio do Sofrimento. Foi canonizado em 2002.', 'Reze, espere e não se preocupe.'],
+  ['calcuta', 'Santa Teresa de Calcutá', '5 de setembro', '1910–1997', 'Caridade', 'dos que servem os pobres', 'Nasceu em Skopje e foi para a Índia como religiosa. Em 1946 sentiu o chamado de servir os mais pobres dos pobres e fundou as Missionárias da Caridade, que cuidam de doentes, abandonados e moribundos no mundo inteiro. Recebeu o Prêmio Nobel da Paz em 1979 e foi canonizada em 2016.', 'A santidade não é um luxo de poucos, mas um simples dever para você e para mim.'],
+  ['bosco', 'São João Bosco', '31 de janeiro', '1815–1888', 'Jovens', 'dos jovens e dos educadores', 'Padre de Turim que dedicou a vida aos meninos pobres e abandonados da cidade. Criou oratórios com jogos, escola, oficinas e muita oração, e um jeito de educar pela razão, pela religião e pelo carinho. Fundou os Salesianos e, com Santa Maria Mazzarello, as Filhas de Maria Auxiliadora.', 'Dá-me almas e tira-me o resto.'],
+  ['savio', 'São Domingos Sávio', '6 de maio', '1842–1857', 'Jovens', 'dos adolescentes e dos coroinhas', 'Aluno de Dom Bosco, decidiu ser santo ainda menino. Na primeira comunhão escreveu: “Antes morrer que pecar”. Era alegre, amigo de todos e fundou entre os colegas um grupo para ajudar os outros a serem bons. Morreu com apenas 14 anos.', 'Nós fazemos a santidade consistir em estar sempre alegres.'],
+  ['clara', 'Santa Clara de Assis', '11 de agosto', '1194–1253', 'Fundadores', 'da televisão', 'Jovem nobre de Assis que, inspirada por São Francisco, fugiu de casa para consagrar a vida a Deus na pobreza. Fundou as Irmãs Pobres, as Clarissas. Segundo a tradição, quando soldados atacaram o convento, ela os enfrentou levando a Eucaristia, e eles fugiram.', ''],
+  ['pedro', 'São Pedro', '29 de junho', 'século I', 'Apóstolos', 'dos papas e dos pescadores', 'Simão era pescador na Galileia quando Jesus o chamou e lhe deu o nome de Pedro, “pedra”. Impulsivo e generoso, chegou a negar Jesus três vezes, mas chorou, foi perdoado e confirmado: “Apascenta as minhas ovelhas”. Foi o primeiro Papa e morreu mártir em Roma, crucificado.', 'Senhor, a quem iremos? Tu tens palavras de vida eterna.'],
+  ['paulo', 'São Paulo', '29 de junho', 'século I', 'Apóstolos', 'dos missionários', 'Saulo era um judeu zeloso que perseguia os cristãos. No caminho de Damasco, Jesus ressuscitado apareceu a ele e mudou sua vida. Tornou-se o apóstolo dos povos, viajou pelo Mediterrâneo fundando comunidades e escreveu cartas que estão na Bíblia. Morreu mártir em Roma.', 'Já não sou eu que vivo, é Cristo que vive em mim.'],
+  ['madalena', 'Santa Maria Madalena', '22 de julho', 'século I', 'Discípulos', 'dos convertidos', 'Discípula de Jesus, que a libertou de sete demônios. Seguiu-o até a cruz, quando quase todos tinham fugido. Foi a primeira a ver Jesus ressuscitado e a anunciar aos apóstolos, por isso é chamada “apóstola dos apóstolos”.', ''],
+  ['vianney', 'São João Maria Vianney', '4 de agosto', '1786–1859', 'Sacerdotes', 'dos párocos', 'Teve muita dificuldade nos estudos e quase não foi ordenado. Enviado para a pequena aldeia de Ars, na França, transformou-a com oração, penitência e muitas horas por dia no confessionário. Pessoas de toda a França iam se confessar com o “Cura d’Ars”.', ''],
+  ['teresaavila', 'Santa Teresa de Ávila', '15 de outubro', '1515–1582', 'Doutores', 'dos que rezam', 'Monja carmelita espanhola. Depois de anos de vida religiosa morna, teve uma profunda conversão e reformou a Ordem do Carmo, fundando vários mosteiros. Escreveu sobre a oração em obras como “Castelo Interior”. Em 1970 foi, junto com Santa Catarina de Sena, a primeira mulher declarada doutora da Igreja.', 'Nada te perturbe, nada te espante; quem a Deus tem nada lhe falta. Só Deus basta.'],
+  ['tomas', 'Santo Tomás de Aquino', '28 de janeiro', '1225–1274', 'Doutores', 'dos estudantes', 'Frade dominicano italiano, um dos maiores pensadores da história. Sua família chegou a prendê-lo para que não fosse frade. Escreveu a Suma Teológica, explicando a fé com a razão, e compôs hinos à Eucaristia que a Igreja canta até hoje. É doutor da Igreja.', ''],
+  ['bento', 'São Bento', '11 de julho', 'c. 480–547', 'Fundadores', 'da Europa', 'Jovem de Núrsia que deixou os estudos em Roma para viver como eremita. Depois fundou mosteiros, entre eles Monte Cassino, e escreveu uma Regra resumida no lema “Ora et labora”: reza e trabalha. É o pai dos monges do Ocidente. A medalha de São Bento é um sacramental muito conhecido.', ''],
+  ['inacio', 'Santo Inácio de Loyola', '31 de julho', '1491–1556', 'Fundadores', 'dos retiros espirituais', 'Soldado basco, ferido gravemente na batalha de Pamplona. Durante a recuperação, sem ter o que ler, pegou a vida de Cristo e dos santos, e sua vida mudou. Escreveu os Exercícios Espirituais e fundou a Companhia de Jesus, os jesuítas.', ''],
+  ['kolbe', 'São Maximiliano Kolbe', '14 de agosto', '1894–1941', 'Mártires', 'dos jornalistas e dos presos', 'Frade franciscano polonês, apaixonado por Nossa Senhora, fundou a Milícia da Imaculada e usou a imprensa e o rádio para evangelizar. Preso em Auschwitz, ofereceu-se para morrer no lugar de um pai de família condenado à morte. Morreu no bunker da fome.', ''],
+  ['luzia', 'Santa Luzia', '13 de dezembro', 'm. 304', 'Mártires', 'dos olhos e da visão', 'Jovem cristã de Siracusa, na Sicília. Consagrou sua vida a Cristo e distribuiu seus bens aos pobres. Denunciada como cristã durante a perseguição do imperador Diocleciano, permaneceu firme e morreu mártir. Seu nome lembra a palavra “luz”.', ''],
+  ['jorge', 'São Jorge', '23 de abril', 'm. c. 303', 'Mártires', 'dos soldados e dos escoteiros', 'Soldado do exército romano que confessou a fé cristã durante a perseguição de Diocleciano e foi martirizado. A imagem dele vencendo o dragão representa a vitória da fé sobre o mal.', ''],
+  ['ambrosio', 'Santo Ambrósio', '7 de dezembro', 'c. 340–397', 'Doutores', 'de Milão', 'Governador de Milão, foi aclamado bispo pelo povo quando ainda era catecúmeno. Recebeu o Batismo e, em poucos dias, a ordenação. Grande pregador e pastor, foi ele quem batizou Santo Agostinho. É doutor da Igreja.', '']
+];
+const GR = [...new Set(SAN.map((s) => s[4]))];
+A.santoBio = (nome) => SAN.find((s) => nome && nome.includes(s[1].replace(/^(São|Santo|Santa) /, '')));
+route('santos', {
+  r: (p) => { const g = p.g || 'Todos'; const q = (p.q || '').toLowerCase(); const L = SAN.filter((s) => (g === 'Todos' || s[4] === g) && (!q || (s[1] + s[5]).toLowerCase().includes(q)));
+    return `${hd('Vida dos Santos', `${SAN.length} biografias`)}
+    <input class="inp mb" id="sq" placeholder="Buscar santo" value="${esc(p.q || '')}" aria-label="Buscar santo">
+    <div class="hs mb">${['Todos', ...GR].map((x) => `<button class="ac ${g === x ? 'on' : ''}" data-g="${x}">${x}</button>`).join('')}</div>
+    <div class="stack">${L.map((s) => `<button class="glass card li" data-go="santo" data-p='${JSON.stringify({ id: s[0] })}' style="border-radius:18px;padding:14px"><span class="ico">${ic(s[4] === 'Baluarte' ? 'crown' : s[4] === 'Mártires' ? 'fire2' : s[4] === 'Jovens' ? 'sparkle' : 'star', 17)}</span><span class="lx"><b>${s[1]}</b><span>${s[2]} · ${s[3]}</span></span>${s[4] === 'Baluarte' ? '<span class="pill p-gold">Baluarte</span>' : ''}</button>`).join('') || '<p class="sm">Nenhum santo encontrado.</p>'}</div>
+    <p class="dep">${ic('book', 14)} Textos resumidos para conhecer e se inspirar. Sugira outros santos em “Ideias para o app”.</p>`; },
+  m: (v, p) => { $$('[data-g]', v).forEach((b) => b.onclick = () => A.setP({ ...p, g: b.dataset.g })); const q = $('#sq', v); q.onchange = () => A.setP({ ...p, q: q.value }); }
+});
+route('santo', {
+  amb: '#2b2416',
+  r: (p) => { const s = SAN.find((x) => x[0] === p.id); if (!s) return hd('Santo');
+    const nov = FE.APP.novInfo && FE.APP.novInfo(s[0]);
+    return `${hd(s[1], s[3])}
+    <div class="glass card" style="text-align:center;background:linear-gradient(160deg,#3a2f12,#141005)"><div class="ico" style="margin:0 auto 8px;width:56px;height:56px">${ic('crown', 26)}</div><div class="h1" style="margin:0">${s[1]}</div><div class="xs mt">Festa: ${s[2]} · Padroeiro ${s[5]}</div></div>
+    ${s[7] ? `<div class="glass card mt" style="text-align:center"><div class="ital goldtx" style="font-size:20px;line-height:1.3">“${esc(s[7])}”</div></div>` : ''}
+    <p class="drop" style="font-size:16px;line-height:1.7;margin-top:16px">${esc(s[6])}</p>
+    <div class="stack mt"><button class="btn b-gold w" id="sint">${ic('hands', 16)}Pedir a intercessão</button>${nov ? `<button class="btn b-ghost w" data-go="novena" data-p='${JSON.stringify({ id: s[0] })}'>${ic('star', 16)}Novena (${esc(nov)})</button>` : ''}<button class="btn b-ghost w" id="sdev">${ic('heart', 16)}${D.saint === s[1] ? 'É meu santo de devoção' : 'Escolher como santo de devoção'}</button></div>`; },
+  m: (v, p) => { const s = SAN.find((x) => x[0] === p.id); if (!s) return; const t0 = Date.now();
+    $('#sint', v).onclick = () => { toast(`${s[1]}, rogai por nós 🙏`, 'hands'); if (Date.now() - t0 > 20000 && !doneToday('santo')) registrar('santo'); };
+    $('#sdev', v).onclick = () => { D.saint = s[1]; save(); toast('Santo de devoção escolhido'); render('v-fade'); };
+    const iv = setTimeout(() => { if (!doneToday('santo')) registrar('santo'); }, 30000); FE.S.anims.push(() => clearTimeout(iv));
   }
 });
 }
