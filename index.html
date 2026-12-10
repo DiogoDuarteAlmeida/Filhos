@@ -265,6 +265,10 @@ select.inp{appearance:none;-webkit-appearance:none}
 .ring-luz{background:radial-gradient(circle,transparent 58%,rgba(255,240,200,.55) 64%,transparent 72%);filter:blur(1px)}
 .ring-mariano{background:conic-gradient(#8FB3D9,#f6f2ea,#8FB3D9,#c9dcf1,#8FB3D9);-webkit-mask:radial-gradient(circle,transparent 62%,#000 63%);mask:radial-gradient(circle,transparent 62%,#000 63%)}
 
+.scrim{cursor:pointer;-webkit-tap-highlight-color:transparent}
+
+.shx{position:sticky;top:0;float:right;margin:-4px -6px 0 8px;width:34px;height:34px;border-radius:50%;border:1px solid var(--line);background:var(--s2);color:var(--ink);display:grid;place-items:center;cursor:pointer;z-index:2}
+
 </style>
 </head>
 <body>
@@ -533,10 +537,10 @@ function sheet(html, mount, onClose) {
   const scr = $('#app');
   const sc = document.createElement('div'); sc.className = 'scrim';
   const sh = document.createElement('div'); sh.className = 'sheet'; sh.setAttribute('role', 'dialog');
-  sh.innerHTML = '<div class="grab"></div>' + html;
+  sh.innerHTML = '<div class="grab"></div><button class="shx" aria-label="Fechar">' + ic('x', 18) + '</button>' + html;
   scr.append(sc, sh);
   requestAnimationFrame(() => { sc.classList.add('on'); sh.classList.add('on'); });
-  sc.onclick = () => closeSheet();
+  sc.onclick = () => closeSheet(); sh.querySelector('.shx').onclick = () => closeSheet();
   let y0 = null;
   const g = sh.querySelector('.grab');
   g.addEventListener('pointerdown', (e) => { y0 = e.clientY; g.setPointerCapture(e.pointerId); sh.style.transition = 'none'; });
@@ -2153,8 +2157,6 @@ route('home', {
     const rk = rankPos('w');
     const lastPost = D.posts[0];
     return header() + `<button class="ac" data-go="liturgia" style="margin-bottom:12px;background:rgba(0,0,0,.2)"><span style="width:9px;height:9px;border-radius:50%;background:${L.hx}"></span>${L.n} · ${new Date().toLocaleDateString('pt-BR', { weekday: 'short', day: 'numeric', month: 'short' })}</button>
-    ${FE.APP.avisosCard ? FE.APP.avisosCard() : ''}
-    ${J ? `<button class="glass card mb" data-go="jornada" style="display:flex;gap:12px;align-items:center;width:100%;text-align:left"><span class="ico">${ic('route', 20)}</span><span style="flex:1"><b style="font-size:14.5px">${J.n}</b><span class="sm" style="display:block">Dia ${J.day} de ${J.total} · ${J.sub}</span></span>${ic('next', 18)}</button>` : ''}
     <div class="bento">
       <div class="c6 tile hero" style="min-height:214px;padding:0;cursor:default;background:#0c2d1f">
         <img src="${IMG.arte}" alt="Arte do grupo Filhos da Esperança" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 20%;opacity:.55">
@@ -2162,7 +2164,10 @@ route('home', {
         <div style="position:relative;padding:16px;display:flex;flex-direction:column;justify-content:flex-end;height:100%;min-height:214px">
           <div class="sm">${hello()},</div><div class="ital goldtx" style="font-size:38px;line-height:1">${esc((D.name || 'filho da esperança').split(' ')[0])}</div>
           <div class="between mt"><div><div class="xs">Próximo encontro · sábado, 19h</div>${countdown()}</div><button class="btn b-gold b-sm" id="hck">${ic('qr', 17, 2.2)}Check-in</button></div></div></div>
-    </div>${FE.APP.anivCard ? FE.APP.anivCard() : ''}${FE.APP.curCard ? FE.APP.curCard() : ''}${FE.APP.dailyCard ? FE.APP.dailyCard() : ''}<div class="sec"><b>Sua caminhada</b></div><div class="bento">
+    </div>
+    ${FE.APP.avisosCard ? FE.APP.avisosCard() : ''}
+    ${J ? `<button class="glass card mb mt" data-go="jornada" style="display:flex;gap:12px;align-items:center;width:100%;text-align:left"><span class="ico">${ic('route', 20)}</span><span style="flex:1"><b style="font-size:14.5px">${J.n}</b><span class="sm" style="display:block">Dia ${J.day} de ${J.total} · ${J.sub}</span></span>${ic('next', 18)}</button>` : ''}
+    ${FE.APP.anivCard ? FE.APP.anivCard() : ''}${FE.APP.curCard ? FE.APP.curCard() : ''}${FE.APP.dailyCard ? FE.APP.dailyCard() : ''}<div class="sec"><b>Sua caminhada</b></div><div class="bento">
       <button class="c3 r2 tile dark" data-go="chama" id="hch" style="padding:12px;justify-content:space-between"><span class="between" style="width:100%"><span class="xs">Minha chama</span>${ic('next', 14)}</span><span style="display:grid;place-items:center;width:100%">${fogo(130)}</span><span><b>${stateTxt}</b><small>${t} pts · segure para 1 min de oração</small></span></button>
       <button class="c3 tile" data-go="tempo" data-morph><span class="ti">${ic('timer', 18)}</span><span><b>Tempo com Deus</b><small>${tempoHoje()} min hoje · privado</small></span></button>
       ${nOpen.length ? `<button class="c3 tile" data-go="novena" data-p='${JSON.stringify({ id: nOpen[0][0][0] })}'><span class="ti">${ic('star', 18)}</span><span><b>Novena</b><small>${esc(nOpen[0][0][1])} · dia ${Math.min(9, nOpen[0][1].day)}</small><span class="bar" style="margin-top:6px;display:block"><i style="width:${((D.nov.prog[nOpen[0][1].key]?.day || 0) / 9) * 100}%"></i></span></span></button>`
@@ -2871,7 +2876,7 @@ if (R.quiz) { const om = R.quiz.m; R.quiz.m = (v, p) => { om && om(v, p); if ((p
 FE.avatar = (p, big = true) => avatarHTML(big ? 86 : 40);
 
 FE.APP = { fogoHTML: (n) => fogo(n), shrink, phPut, novInfo: (id) => { const n = NOVM[id]; if (!n) return null; const w = novWin(n); return w ? (w.open ? 'aberta agora' : `em ${w.inDays} dias`) : null; }, D, save, registrar, doneToday, dkey, hd, EX, novoPost, count, tempoHoje, evangelhoSheet, weekStart, uid, setP };
-Object.assign(FE.APP, { TRO, EXM, MIN, rankList, rankPos, avatarHTML, fogo, total, ptsSince, fotoEditor, intensity });
+Object.assign(FE.APP, { TRO, EXM, MIN, rankList, rankPos, avatarHTML, fogo, total, ptsSince, fotoEditor, intensity, PRM, provaFoto, nextSkin });
 /* ---------- início ---------- */
 (async () => {
   await new Promise((r) => setTimeout(r, 0));
@@ -3049,13 +3054,14 @@ function desafioSemana() {
 /* ---- cartão no Início ---- */
 A.dailyCard = () => {
   const ms = missoes(); const ok = ms.filter(missaoOk).length; const st = santoHoje(); const dz = desafioSemana(); const days = activeDays();
-  return `<div class="sec"><b>Atividades do dia</b><span class="pill p-gold">${ic('fire2', 11)}${days} ${days === 1 ? 'dia' : 'dias'} com Deus</span></div>
+  return `<div class="sec"><b>Atividades do dia</b><button class="lnk" data-go="atividades" style="font-size:13px">Ver todas ›</button></div><div style="margin:-6px 2px 8px"><span class="pill p-gold">${ic('fire2', 11)}${days} ${days === 1 ? 'dia' : 'dias'} com Deus</span></div>
   <div class="glass card" style="background:linear-gradient(160deg,#1f3a2b,#0b2117)"><div class="between"><b>Missões de hoje</b><span class="xs">${ok}/${ms.length}${doneToday('bencao') ? ' · bênção recebida' : ' · bênção ao completar'}</span></div><div class="bar" style="margin:8px 0 6px"><i style="width:${(ok / ms.length) * 100}%"></i></div>
   ${ms.map((m, i) => { const d = missaoOk(m); return `<button class="li" data-mi="${i}" style="${d ? 'opacity:.6' : ''}"><span class="ico" style="${d ? 'background:#2FA36F;color:#06140e' : ''}">${ic(d ? 'check' : m[2], 16, d ? 2.6 : 1.9)}</span><span class="lx"><b style="${d ? 'text-decoration:line-through' : ''}">${esc(m[1])}</b></span>${d ? '' : ic('next', 15)}</button>`; }).join('')}</div>
   <div class="bento mt">
     <button class="c3 tile" data-go="quiz10" style="background:linear-gradient(160deg,#1d2f3f,#0b141d)"><span class="ti">${ic('bulb', 18)}</span><span><b>Desafio do dia</b><small>${doneToday('quiz') ? `Feito · ${(D.quizRes || {})[dkey()] ?? '?'}/10` : '10 perguntas · até +20'}</small></span></button>
     <button class="c3 tile" data-go="quem" style="background:linear-gradient(160deg,#2b2416,#141005)"><span class="ti">${ic('chat', 18)}</span><span><b>Quem disse?</b><small>${doneToday('quem') || (D.quemRes || {})[dkey()] !== undefined ? 'Feito hoje' : 'Frase do dia · +5'}</small></span></button>
     ${st ? `<button class="c6 tile" id="dsant" style="flex-direction:row;align-items:center;gap:12px;min-height:66px"><span class="ti">${ic('crown', 18)}</span><span style="flex:1"><span class="xs">Santo do dia</span><b style="display:block">${esc(st)}</b></span><span class="pill">Pedir intercessão</span></button>` : ''}
+    <button class="c6 tile" data-go="atividades" style="flex-direction:row;align-items:center;gap:12px;min-height:60px;background:linear-gradient(160deg,#4a3a12,#1a1405)"><span class="ti">${ic('grid', 18)}</span><span style="flex:1"><b>Ver tudo o que dá para fazer hoje</b><small>Pontos e prêmios para liberar</small></span>${ic('next', 16)}</button>
     <div class="c6 tile" style="cursor:default"><span class="between" style="width:100%"><span class="xs">Desafio da semana do grupo</span>${EX}</span><b>${dz.n}</b><span style="width:100%"><span class="bar" style="display:block"><i style="width:${(dz.total / dz.alvo) * 100}%"></i></span><span class="between xs" style="margin-top:4px"><span>${dz.total} de ${dz.alvo}</span><span>sua parte: ${dz.mine}</span></span></span></div>
   </div>`;
 };
@@ -3782,10 +3788,11 @@ function abrir(id) {
   sheet(`<div class="xs" style="color:${c}">${ic(i, 13)} ${n}${a.data ? ` · ${fmt(a.data)}` : ''}</div><div class="h2" style="margin-top:4px">${esc(a.t)}</div>
   <p style="font-size:16px;line-height:1.6;white-space:pre-wrap">${esc(a.txt)}</p>
   <div class="xs">Publicado em ${new Date(a.ts).toLocaleDateString('pt-BR')}${a.ate ? ` · vale até ${fmt(a.ate)}` : ''}${a.ex ? ' · aviso de exemplo' : ''}</div>
-  <div class="stack mt"><button class="btn b-ghost w" id="avsh">${ic('share', 16)}Enviar no WhatsApp</button>${D.coord ? `<div style="display:flex;gap:10px"><button class="btn b-ghost w" id="aved">Editar</button><button class="btn b-ghost w" id="avdl" style="color:#e8b2a0">Apagar</button></div>` : ''}</div>`, (s) => {
+  <div class="stack mt"><button class="btn b-cream w" id="avx">Fechar</button><button class="btn b-ghost w" id="avsh">${ic('share', 16)}Enviar no WhatsApp</button>${D.coord ? `<div style="display:flex;gap:10px"><button class="btn b-ghost w" id="aved">Editar</button><button class="btn b-ghost w" id="avdl" style="color:#e8b2a0">Apagar</button></div>` : ''}</div>`, (s) => {
+    $('#avx', s).onclick = () => closeSheet();
     $('#avsh', s).onclick = () => A.openURL ? A.openURL(`https://wa.me/?text=${encodeURIComponent(`*${a.t}*\n${a.txt}\n\nFilhos da Esperança`)}`) : window.open(`https://wa.me/?text=${encodeURIComponent(a.t + '\n' + a.txt)}`);
     if (D.coord) { $('#aved', s).onclick = () => { closeSheet(true); editor(a); }; $('#avdl', s).onclick = () => { D.avisos = D.avisos.filter((x) => x.id !== id); save(); closeSheet(); toast('Aviso apagado'); render('v-fade'); }; }
-  }, () => render('v-fade'));
+  }, () => setTimeout(() => render(), 400));
 }
 function editor(a) {
   const e = a || { tipo: 'aviso', t: '', txt: '' };
@@ -4197,6 +4204,71 @@ route('perfiledit', {
       if (g('nome')) D.name = g('nome'); D.bio = g('bio'); D.verse = g('verse') || D.verse; D.saint = g('saint');
       const nz = g('nasc'); if (/^\d{1,2}\/\d{1,2}$/.test(nz)) { const [a, b] = nz.split('/').map(Number); D.nasc = `${String(a).padStart(2, '0')}/${String(b).padStart(2, '0')}`; } else if (!nz) D.nasc = '';
       save(); toast('Perfil salvo'); FE.go('pessoa', { me: 1 }); };
+  }
+});
+}
+
+/* ===== Tudo o que dá para fazer hoje ===== */
+{
+const { $, $$, esc, ic, route, render, toast, go } = FE;
+const A = FE.APP; const { D, hd, doneToday, count } = A;
+const hojeQuiz = () => (D.quizRes || {})[A.dkey()];
+// [chave, nome, ícone, pontos (texto), como, ação]
+const GR = [
+  ['Todo dia', 'Pequenos passos que mantêm a chama acesa', [
+    ['acesso', 'Presença do dia', 'fire2', '+2 a +15', 'Só abrir o app. Cresce com os dias seguidos', null],
+    ['quiz', 'Desafio do dia', 'bulb', 'até +20', '10 perguntas, 2 pontos por acerto', 'quiz10'],
+    ['quem', 'Quem disse?', 'chat', '+5', 'Descubra o autor da frase do dia', 'quem'],
+    ['curio', 'Você sabia?', 'bulb', '+2', 'Uma curiosidade da fé', 'curiosidades'],
+    ['evangelho', 'Evangelho do dia', 'bible', '+10', 'Leia e escreva o que tocou você', 'evangelho'],
+    ['terco', 'Terço', 'rosary', '+15', 'Santo Terço, Misericórdia, Providência e outros', 'terco'],
+    ['lectio', 'Lectio Divina', 'book', '+15', 'Leitura orante da Palavra', 'lectio'],
+    ['tempo', 'Tempo com Deus', 'timer', 'até +30', '1 ponto por minuto de oração', 'tempo'],
+    ['oracao', 'Oração do livro', 'hands', '+2', 'Aprenda e reze uma oração', 'oracoes'],
+    ['santo', 'Vida de um santo', 'crown', '+5', 'Leia uma biografia', 'santos'],
+    ['bencao', 'Bênção do dia', 'sparkle', '+15', 'Complete as 4 missões de hoje', 'home']]],
+  ['Comprove com foto', 'A foto é tirada na hora e só é publicada se você quiser', [
+    ['missa', 'Santa Missa', 'church', '+30', 'Foto no local', 'foto'],
+    ['adoracao', 'Adoração', 'sun', '+20', 'Foto no local', 'foto'],
+    ['caridade', 'Obra de caridade', 'heart', '+15', 'Foto obrigatória', 'foto'],
+    ['servir', 'Servir num ministério', 'hands', '+40', 'Foto servindo · prêmios de servo', 'servi']]],
+  ['Por confiança', 'Ficam entre você e Deus', [
+    ['confissao', 'Confissão', 'hands', '+40', 'Prepare-se com o exame de consciência', 'exame'],
+    ['jejum', 'Jejum ou sacrifício', 'leaf', '+15', 'Ofereça algo a Deus', 'conf'],
+    ['leitura', 'Leitura espiritual', 'book', '+10', 'Um livro, um documento da Igreja', 'conf']]],
+  ['No sábado', 'O que mais vale ponto', [
+    ['encontro', 'Presença no encontro', 'people', '+100', 'QR code + selfie no encontro', 'checkin'],
+    ['semana', 'Semana completa', 'trophy', '+50', 'Missa + oração em 5 dias + encontro', null]]],
+  ['Especiais', 'Quando houver', [
+    ['novena', 'Novena do momento', 'star', '+10 por dia', 'Só no período certo de cada santo', 'novenas'],
+    ['jornada', 'Jornada do tempo litúrgico', 'route', '+10 por dia', 'Advento, Quaresma e Páscoa', 'jornada'],
+    ['nota', 'Caderno da formação', 'pen', '+10', 'Anote o que ficou do encontro', 'nota'],
+    ['niver', 'Parabenizar aniversariante', 'gift', '+30', 'No dia do aniversário de alguém', 'aniversarios'],
+    ['convite', 'Convidar alguém', 'send', '+15', 'Quando o convidado vier ao encontro', 'convidar'],
+    ['frat', 'Foto com a galera', 'people', '+5', 'Ao registrar uma prática junto de alguém', null]]]
+];
+const feito = (k) => k === 'semana' ? !!(D.weeks && Object.keys(D.weeks).length && D.weeks[Object.keys(D.weeks).slice(-1)[0]] > +A.weekStart()) : k === 'quiz' ? doneToday('quiz') || hojeQuiz() !== undefined : doneToday(k);
+route('atividades', {
+  r: () => { const all = GR.flatMap((g) => g[2]); const dia = GR[0][2]; const fd = dia.filter((x) => feito(x[0])).length;
+    const ns = A.nextSkin(); const t = A.total(); const nt = count('terco');
+    return `${hd('Atividades', 'Tudo o que dá para fazer para ganhar pontos')}
+    <div class="glass card" style="background:linear-gradient(160deg,#1f3a2b,#0b2117)"><div class="between"><b>Hoje</b><span class="xs">${fd} de ${dia.length} atividades diárias</span></div><div class="bar mt"><i style="width:${(fd / dia.length) * 100}%"></i></div><div class="xs mt">${t} pontos no total · ${A.ptsSince(new Date().setHours(0, 0, 0, 0))} hoje</div></div>
+    ${GR.map(([n, sub, L]) => `<div class="sec"><b>${n}</b><span class="xs">${sub}</span></div><div class="glass card" style="padding:4px 14px">${L.map(([k, nm, i, pts, como, ac]) => { const ok = feito(k); return `<button class="li" data-ac="${ac || ''}" data-k="${k}" style="${ok ? 'opacity:.6' : ''}${ac ? '' : ';cursor:default'}"><span class="ico" style="${ok ? 'background:#2FA36F;color:#06140e' : ''}">${ic(ok ? 'check' : i, 16, ok ? 2.6 : 1.9)}</span><span class="lx"><b>${nm}</b><span>${esc(como)}</span></span><span class="pill ${ok ? 'p-em' : 'p-gold'}" style="flex:none">${ok ? 'Feito' : pts}</span></button>`; }).join('')}</div>`).join('')}
+    <div class="sec"><b>Prêmios para liberar</b></div>
+    <div class="glass card" style="padding:4px 14px">
+      <button class="li" data-go="atelie"><span class="ico">${ic('fire2', 16)}</span><span class="lx"><b>Personalizações da chama</b><span>${ns ? `Próxima: ${esc(ns.n)} · faltam ${ns.it[2] - t} pts` : 'Todas por pontos liberadas!'}</span></span>${ic('next', 14)}</button>
+      <button class="li" data-go="tercoskin"><span class="ico">${ic('rosary', 16)}</span><span class="lx"><b>Personalizações do terço</b><span>${nt} terços rezados · contas, fundos e crucifixos</span></span>${ic('next', 14)}</button>
+      <button class="li" data-go="conquistas"><span class="ico">${ic('trophy', 16)}</span><span class="lx"><b>Troféus</b><span>${Object.keys(D.tro).length} de ${A.TRO.length} conquistados</span></span>${ic('next', 14)}</button>
+      <button class="li" data-go="servi"><span class="ico">${ic('hands', 16)}</span><span class="lx"><b>Prêmios de quem serve</b><span>${count('servir')} serviços registrados</span></span>${ic('next', 14)}</button>
+    </div>`; },
+  m: (v) => {
+    $$('[data-ac]', v).forEach((b) => b.onclick = () => { const ac = b.dataset.ac, k = b.dataset.k; if (!ac) return;
+      if (feito(k) && !['tempo', 'novena', 'convite', 'terco', 'oracoes', 'santos'].includes(k) && ac !== 'exame') { toast('Já feito hoje 🙌', 'check'); return; }
+      if (ac === 'foto') A.provaFoto(k);
+      else if (ac === 'evangelho') A.evangelhoSheet();
+      else if (ac === 'conf') { FE.confirmar ? FE.confirmar('Registrar por confiança?', () => { A.registrar(k); render('v-fade'); }) : (A.registrar(k), render('v-fade')); }
+      else if (ac === 'home') { FE.tab ? FE.tab('home') : go('home'); }
+      else go(ac); });
   }
 });
 }
