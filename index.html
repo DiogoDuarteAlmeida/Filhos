@@ -2177,12 +2177,14 @@ route('home', {
       <div class="c6 tile" style="cursor:default"><span class="between" style="width:100%"><span><b>${t}</b> <small style="display:inline">pontos · ${ptsSince(Date.now() - 7 * DAY)} nos últimos 7 dias</small></span><span class="pill p-gold">${stateTxt}</span></span>
         ${ns ? `<span style="width:100%"><span class="between xs"><span>Próxima personalização: <b style="color:var(--ink)">${esc(ns.n)}</b></span><span>${ns.it[2] - t} pts</span></span><span class="bar" style="margin-top:6px;display:block"><i style="width:${Math.min(100, (t / ns.it[2]) * 100)}%"></i></span></span>` : ''}
         <span class="wrap">${[['Missa', w.missa], [`Oração ${Math.min(5, w.oracao)}/5`, w.oracao >= 5], ['Encontro', w.encontro]].map(([l, ok]) => `<span class="pill ${ok ? 'p-em' : ''}">${ok ? ic('check', 11, 3) : ''}${l}</span>`).join('')}<span class="xs">Semana completa: +50</span></span></div>
-      <button class="c6 tile" data-go="sos" style="min-height:64px;flex-direction:row;align-items:center;gap:12px;background:linear-gradient(160deg,#3a2a1c,#1a120b)"><span class="ti" style="color:#f6c38c">${ic('heart', 18)}</span><span style="flex:1"><b>SOS Esperança</b><small>Precisa de oração ou de alguém para conversar?</small></span>${ic('next', 16)}</button>
-      <button class="c3 tile" data-go="aniversarios" style="background:linear-gradient(160deg,#4a3a12,#1a1405)"><span class="ti">${ic('gift', 18)}</span><span><b>Aniversariantes</b><small>${FE.APP.anivResumo ? FE.APP.anivResumo() : 'Do mês e do ano'}</small></span></button>
       <button class="c3 tile" data-go="servi"><span class="ti">${ic('hands', 18)}</span><span><b>Servir</b><small>${count('servir')} serviços · +40</small></span></button>
       <button class="c3 tile" data-go="ranking"><span class="ti">${ic('chart', 18)}</span><span><b>Ranking</b><small>${rk}º lugar na semana</small></span></button>
-      <button class="c3 tile" data-go="conquistas"><span class="ti">${ic('trophy', 18)}</span><span><b>Conquistas</b><small>${Object.keys(D.tro).length} de ${TRO.length}</small></span></button>
+      <button class="c6 tile" data-go="conquistas" style="flex-direction:row;align-items:center;gap:12px;min-height:60px"><span class="ti">${ic('trophy', 18)}</span><span style="flex:1;text-align:left"><b>Conquistas</b><small>${Object.keys(D.tro).length} de ${TRO.length}</small></span></button>
+    </div>
+    <div class="sec"><b>Comunidade</b></div><div class="bento">
       <button class="c6 tile" data-go="feed" style="min-height:96px;padding:0;flex-direction:row;align-items:stretch">${lastPost && lastPost.ph ? `<img data-ph="${lastPost.ph}" alt="" style="width:112px;object-fit:cover">` : `<img src="${IMG.arte}" alt="" style="width:112px;object-fit:cover;object-position:30% 70%">`}<span style="padding:12px;flex:1"><span class="xs">Feed · ${lastPost ? ago(lastPost.ts) : 'novidades'}</span><b style="display:block;margin-top:4px">${lastPost ? esc(postTitle(lastPost)) : 'Partilhe uma foto ou um pensamento'}</b><small>Toque para abrir o feed do grupo</small></span></button>
+      <button class="c3 tile" data-go="aniversarios" style="background:linear-gradient(160deg,#4a3a12,#1a1405)"><span class="ti">${ic('gift', 18)}</span><span><b>Aniversariantes</b><small>${FE.APP.anivResumo ? FE.APP.anivResumo() : 'Do mês e do ano'}</small></span></button>
+      <button class="c3 tile" data-go="sos" style="background:linear-gradient(160deg,#3a2a1c,#1a120b)"><span class="ti" style="color:#f6c38c">${ic('heart', 18)}</span><span><b>SOS Esperança</b><small>Oração ou alguém para conversar</small></span></button>
     </div>
     <button class="btn b-gold w mt" id="hreg">${ic('plus', 18, 2.4)}Registrar o que vivi hoje</button>`;
   },
@@ -3311,33 +3313,47 @@ A.videoSheet = () => sheet(`<div class="h2">Vídeos do Evangelho de hoje</div><p
 /* aniversariantes */
 D.anivs = D.anivs || [];
 const MESES = ['janeiro', 'fevereiro', 'março', 'abril', 'maio', 'junho', 'julho', 'agosto', 'setembro', 'outubro', 'novembro', 'dezembro'];
-const allAniv = () => [...(D.nasc ? [{ id: 'eu', n: (D.name || 'Eu') + ' (você)', d: D.nasc, t: 'Aniversário', eu: 1 }] : []), ...D.anivs];
+const festaDM = (txt) => { const m = /(\d+)º? de (\w+)/.exec(txt || ''); if (!m) return null; const mi = MESES.indexOf(m[2].toLowerCase()); return mi < 0 ? null : `${String(+m[1]).padStart(2, '0')}/${String(mi + 1).padStart(2, '0')}`; };
+const pessoasAniv = () => [...(D.nasc ? [{ id: 'eu', n: (D.name || 'Eu') + ' (você)', d: D.nasc, y: D.nascFull ? +D.nascFull.slice(0, 4) : 0, t: 'Aniversário', eu: 1 }] : []), ...(A.exNivers ? A.exNivers() : []), ...D.anivs];
+const santosAniv = () => D.anivSantos === false ? [] : (A.SAN || []).map((s) => ({ id: 's_' + s[0], n: s[1], d: festaDM(s[2]), t: 'Festa', santo: s[0] })).filter((x) => x.d);
+const allAniv = () => [...pessoasAniv(), ...santosAniv()];
 const dm = (s) => { const [d, m] = s.split('/').map(Number); return { d, m }; };
 const isToday = (s) => { const x = dm(s), t = new Date(); return x.d === t.getDate() && x.m === t.getMonth() + 1; };
 const daysTo = (s) => { const x = dm(s), t = new Date(); t.setHours(0, 0, 0, 0); let n = new Date(t.getFullYear(), x.m - 1, x.d); if (n < t) n = new Date(t.getFullYear() + 1, x.m - 1, x.d); return Math.round((n - t) / 864e5); };
-A.anivSemana = () => allAniv().some((a) => daysTo(a.d) <= 7);
-A.anivResumo = () => { const t = allAniv().filter((a) => isToday(a.d)); if (t.length) return `Hoje: ${t[0].n.split(' ')[0]} 🎉`; const m = new Date().getMonth() + 1; const n = allAniv().filter((a) => dm(a.d).m === m).length; return n ? `${n} neste mês` : 'Ver a lista'; };
-A.anivCard = () => { const L = allAniv().filter((a) => daysTo(a.d) <= 7).sort((a, b) => daysTo(a.d) - daysTo(b.d)); if (!L.length) return '';
+const idade = (a) => { if (!a.y) return ''; const x = dm(a.d); const t = new Date(); let ano = t.getFullYear(); if (new Date(ano, x.m - 1, x.d) < new Date(t.getFullYear(), t.getMonth(), t.getDate())) ano++; const n = ano - a.y; return n > 0 ? (a.t === 'Aniversário' ? ` · faz ${n} anos` : ` · ${n} anos`) : ''; };
+A.anivSemana = () => pessoasAniv().some((a) => daysTo(a.d) <= 7);
+A.anivResumo = () => { const t = pessoasAniv().filter((a) => isToday(a.d)); if (t.length) return `Hoje: ${t[0].n.split(' ')[0]} 🎉`; const m = new Date().getMonth() + 1; const n = pessoasAniv().filter((a) => dm(a.d).m === m).length; return n ? `${n} neste mês` : 'Ver a lista'; };
+A.anivCard = () => { const L = pessoasAniv().filter((a) => daysTo(a.d) <= 7).sort((a, b) => daysTo(a.d) - daysTo(b.d)); if (!L.length) return '';
   const hoje = L.filter((a) => isToday(a.d));
   return `<button class="glass card mt" data-go="aniversarios" style="width:100%;text-align:left;cursor:pointer;${hoje.length ? 'background:linear-gradient(160deg,#4a3a12,#1a1405);border-color:rgba(243,219,152,.4)' : ''}"><div class="between"><span class="xs" style="color:var(--gold2)">${ic('gift', 12)} ${hoje.length ? 'Aniversário hoje!' : 'Aniversariantes da semana'}</span>${ic('next', 14)}</div><div style="font-size:15px;margin-top:6px">${L.slice(0, 3).map((a) => `<b>${esc(a.n)}</b> <span class="xs">${isToday(a.d) ? '· hoje 🎉' : `· ${a.d}`}${a.t !== 'Aniversário' ? ' · ' + esc(a.t) : ''}</span>`).join('<br>')}</div></button>`; };
+const MS = ['jan', 'fev', 'mar', 'abr', 'mai', 'jun', 'jul', 'ago', 'set', 'out', 'nov', 'dez'];
+A.dataSel = (pre, d, m, y, comAno = true, anoObrig = false) => `<div style="display:flex;gap:8px"><select class="inp" id="${pre}d" aria-label="Dia" style="flex:1"><option value="">Dia</option>${Array.from({ length: 31 }, (_, i) => `<option ${+d === i + 1 ? 'selected' : ''}>${i + 1}</option>`).join('')}</select>
+  <select class="inp" id="${pre}m" aria-label="Mês" style="flex:1.3"><option value="">Mês</option>${MS.map((x, i) => `<option value="${i + 1}" ${+m === i + 1 ? 'selected' : ''}>${x}</option>`).join('')}</select>
+  ${comAno ? `<select class="inp" id="${pre}y" aria-label="Ano" style="flex:1.3"><option value="">${anoObrig ? 'Ano' : 'Ano (opcional)'}</option>${Array.from({ length: 100 }, (_, i) => new Date().getFullYear() - i).map((x) => `<option ${+y === x ? 'selected' : ''}>${x}</option>`).join('')}</select>` : ''}</div>`;
+A.dataLer = (root, pre) => { const q = (k) => root.querySelector('#' + pre + k); const d = +q('d').value, m = +q('m').value, y = q('y') ? +q('y').value : 0; if (!d || !m) return null; if (d > new Date(2024, m, 0).getDate()) return null; return { d, m, y, dm: `${String(d).padStart(2, '0')}/${String(m).padStart(2, '0')}` }; };
+const ICO = { 'Aniversário': 'gift', 'Festa': 'crown', 'Aniversário de Batismo': 'star', 'Ordenação': 'hands', 'Entrada no grupo': 'people', 'Casamento': 'heart' };
 route('aniversarios', {
   r: (p) => { const tab = p.t || 'mes'; const m = new Date().getMonth() + 1; const L = allAniv();
-    const list = (arr) => arr.map((a) => `<div class="li" style="cursor:default;${isToday(a.d) ? 'background:rgba(243,219,152,.08);border-radius:12px;padding-left:8px' : ''}"><span class="ico" style="${isToday(a.d) ? 'background:var(--gold2);color:#2a1d05' : ''}">${ic(a.t === 'Aniversário' ? 'gift' : 'drop', 16)}</span><span class="lx"><b>${esc(a.n)}</b><span>${a.d} · ${esc(a.t)}${isToday(a.d) ? ' · hoje!' : ` · em ${daysTo(a.d)} dias`}</span></span>${a.eu ? '' : `<button class="ac" data-pb="${a.id}">Parabéns</button><button class="ib" data-del="${a.id}" aria-label="Apagar" style="width:30px;height:30px">${ic('x', 12)}</button>`}</div>`).join('');
+    const list = (arr) => arr.map((a) => { const hj = isToday(a.d); return `<div class="li" style="cursor:default;${hj ? 'background:rgba(243,219,152,.08);border-radius:12px;padding-left:8px' : ''}${a.santo ? ';opacity:.85' : ''}"><span class="ico" style="${hj ? 'background:var(--gold2);color:#2a1d05' : ''}">${ic(ICO[a.t] || 'gift', 16)}</span><span class="lx" ${a.santo ? `data-go="santo" data-p='${JSON.stringify({ id: a.santo })}' style="cursor:pointer"` : ''}><b>${esc(a.n)}</b><span>${a.d}${a.t === 'Aniversário' ? '' : ' · ' + esc(a.t)}${a.q ? ' · ' + esc(a.q) : ''}${idade(a)}${hj ? ' · hoje!' : ` · em ${daysTo(a.d)} dias`}${a.ex ? ' · exemplo' : ''}</span></span>${a.eu || a.santo || a.ex ? '' : `<button class="ac" data-pb="${a.id}">Parabéns</button><button class="ib" data-del="${a.id}" aria-label="Apagar" style="width:30px;height:30px">${ic('x', 12)}</button>`}</div>`; }).join('');
     const byMonth = MESES.map((mn, i) => [mn, L.filter((a) => dm(a.d).m === i + 1).sort((a, b) => dm(a.d).d - dm(b.d).d)]);
     return `${hd('Aniversariantes', 'Ninguém fica esquecido')}
+    ${D.nasc ? '' : `<div class="glass card mb" style="border-color:var(--gold2)"><b>Quando é o seu aniversário?</b><div class="xs" style="margin:2px 0 8px">Fica no seu perfil e aparece aqui para o grupo</div>${A.dataSel('mn', '', '', '', true, true)}<button class="btn b-gold w mt" id="mns">Salvar meu aniversário</button></div>`}
     <div class="seg mb"><button class="${tab === 'mes' ? 'on' : ''}" data-t="mes">Este mês</button><button class="${tab === 'ano' ? 'on' : ''}" data-t="ano">Ano todo</button></div>
     ${tab === 'mes' ? `<div class="glass card" style="padding:4px 14px">${list(byMonth[m - 1][1]) || '<p class="sm">Ninguém faz aniversário este mês.</p>'}</div>` : byMonth.filter(([, a]) => a.length).map(([mn, a]) => `<div class="sec"><b style="text-transform:capitalize">${mn}</b><span class="xs">${a.length}</span></div><div class="glass card" style="padding:4px 14px">${list(a)}</div>`).join('') || '<p class="sm">Nenhum aniversário cadastrado.</p>'}
-    <div class="sec"><b>Adicionar</b></div><div class="glass card"><input class="inp" id="an" placeholder="Nome"><div style="display:flex;gap:8px;margin-top:8px"><input class="inp" id="ad" placeholder="dd/mm" inputmode="numeric" style="max-width:110px"><select class="inp" id="at"><option>Aniversário</option><option>Aniversário de Batismo</option><option>Entrada no grupo</option></select></div><button class="btn b-cream w mt" id="asv">Adicionar</button></div>
-    ${D.nasc ? '' : `<div class="glass card mt"><b>E o seu aniversário?</b><div style="display:flex;gap:8px;margin-top:8px"><input class="inp" id="mn" placeholder="dd/mm" inputmode="numeric"><button class="btn b-gold b-sm" id="mns">Salvar</button></div></div>`}
-    <p class="dep">${ic('shield', 14)} Nesta versão de teste você cadastra os aniversários. Na versão do grupo, eles vêm do perfil de cada pessoa.</p>`; },
+    <div class="sec"><b>Adicionar alguém</b></div><div class="glass card"><p class="xs" style="margin:0 0 8px">Para quem não usa o app: um padre, um coordenador, alguém da família…</p>
+      <input class="inp" id="an" placeholder="Nome" maxlength="60"><input class="inp mt" id="aq" placeholder="Quem é (opcional) · ex.: pároco, coordenador" maxlength="60">
+      <div class="mt">${A.dataSel('ad', '', '', '')}</div>
+      <select class="inp mt" id="at"><option>Aniversário</option><option>Aniversário de Batismo</option><option>Ordenação</option><option>Casamento</option><option>Entrada no grupo</option></select>
+      <button class="btn b-cream w mt" id="asv">Adicionar</button></div>
+    <div class="glass card mt between"><div><b style="font-size:14px">Mostrar festas dos santos</b><div class="xs">Santo Agostinho, Santa Catarina e outros</div></div><button class="sw ${D.anivSantos === false ? '' : 'on'}" id="asan" aria-label="Mostrar festas dos santos"></button></div>
+    <p class="dep">${ic('shield', 14)} O aniversário de cada pessoa vem do perfil dela. Aqui você adiciona quem não usa o app.</p>`; },
   m: (v, p) => {
-    const ok = (s) => /^\d{1,2}\/\d{1,2}$/.test(s) && dm(s).d <= 31 && dm(s).m >= 1 && dm(s).m <= 12;
-    const norm = (s) => { const x = dm(s); return `${String(x.d).padStart(2, '0')}/${String(x.m).padStart(2, '0')}`; };
     $$('[data-t]', v).forEach((b) => b.onclick = () => A.setP({ t: b.dataset.t }));
-    $('#asv', v).onclick = () => { const n = $('#an', v).value.trim(), d = $('#ad', v).value.trim(); if (!n || !ok(d)) { toast('Preencha nome e data (dd/mm)', 'pen'); return; } D.anivs.push({ id: uid(), n, d: norm(d), t: $('#at', v).value }); save(); render('v-fade'); };
-    const mn = $('#mns', v); if (mn) mn.onclick = () => { const d = $('#mn', v).value.trim(); if (!ok(d)) { toast('Use o formato dd/mm', 'pen'); return; } D.nasc = norm(d); save(); render('v-fade'); };
+    $('#asv', v).onclick = () => { const n = $('#an', v).value.trim(); const dt = A.dataLer(v, 'ad'); if (!n || !dt) { toast('Preencha o nome, o dia e o mês', 'pen'); return; } D.anivs.push({ id: uid(), n, d: dt.dm, y: dt.y || 0, t: $('#at', v).value, q: $('#aq', v).value.trim() }); save(); toast('Adicionado 🎉', 'gift'); render('v-fade'); };
+    const mn = $('#mns', v); if (mn) mn.onclick = () => { const dt = A.dataLer(v, 'mn'); if (!dt) { toast('Escolha o dia e o mês', 'pen'); return; } D.nasc = dt.dm; if (dt.y) D.nascFull = `${dt.y}-${String(dt.m).padStart(2, '0')}-${String(dt.d).padStart(2, '0')}`; save(); toast('Aniversário salvo no seu perfil', 'gift'); render('v-fade'); };
+    $('#asan', v).onclick = () => { D.anivSantos = D.anivSantos === false; save(); render('v-fade'); };
     $$('[data-del]', v).forEach((b) => b.onclick = () => { D.anivs = D.anivs.filter((a) => a.id !== b.dataset.del); save(); render('v-fade'); });
-    $$('[data-pb]', v).forEach((b) => b.onclick = () => { const a = D.anivs.find((x) => x.id === b.dataset.pb); const txt = a.t === 'Aniversário' ? `Feliz aniversário, ${a.n.split(' ')[0]}! 🎉 Que Deus te abençoe e que a esperança nunca te falte. Hoje rezo por você! 💚🔥 — Filhos da Esperança` : `${a.n.split(' ')[0]}, hoje é dia de lembrar: ${a.t.toLowerCase()}! 🙏 Que Deus continue fazendo grandes coisas em você. 💚🔥`; window.open('https://wa.me/?text=' + encodeURIComponent(txt), '_blank'); });
+    $$('[data-pb]', v).forEach((b) => b.onclick = () => { const a = D.anivs.find((x) => x.id === b.dataset.pb); const txt = a.t === 'Aniversário' ? `Feliz aniversário, ${a.n.split(' ')[0]}! 🎉 Que Deus te abençoe e que a esperança nunca te falte. Hoje rezo por você! 💚🔥 — Filhos da Esperança` : `${a.n.split(' ')[0]}, hoje é dia de lembrar: ${a.t.toLowerCase()}! 🙏 Que Deus continue fazendo grandes coisas em você. 💚🔥`; (A.openURL || window.open)('https://wa.me/?text=' + encodeURIComponent(txt), '_blank'); });
   }
 });
 /* seu aniversário: festa no app */
@@ -3664,38 +3680,97 @@ const reqTxt = (it) => typeof it[2] === 'number' ? `${it[2]} terços` : it[4] ||
 D.tskin = Object.assign({ conta: 'madeira', fundo: 'noite', cruz: 'nenhuma', brilho: 'ouro' }, D.tskin || {});
 const nT = () => count('terco');
 
-const T = { tipo: 'mariano', i: 0, last: 0 };
+/* ----- terço: segurar o terço de verdade ----- */
+function contas(tipo) { // cada passo vira um nó no fio: cruz, grande, peq, elo, medalha
+  const St = steps(tipo); const out = []; let pend = null;
+  St.forEach((s) => {
+    if (tipo === 'mariano' && s[3] === -1) { pend = s; return; }
+    const x = s[1]; let k = 'peq';
+    if (x === O.sinal) k = 'elo'; else if (x === O.credo) k = 'cruz'; else if (x === O.pai || s[3] === 0) k = 'grande'; else if (x === O.gloria || x === O.fatima) k = 'elo'; else if (s[2] === undefined && out.length > 6) k = 'medalha';
+    const o = { t: s[0].replace(/ · \d+ de 10$/, '').replace(/ · conta grande$/, ''), x, k, dz: s[2], pos: s[3], lab: s[4] };
+    if (pend) { o.mist = pend[0]; o.anun = pend[1]; pend = null; }
+    out.push(o);
+  });
+  return out;
+}
+const SOM = (() => { let ac = null; return (forte) => { if (!D.tsom) return; try { ac = ac || new (window.AudioContext || window.webkitAudioContext)(); const t = ac.currentTime; const o = ac.createOscillator(), g = ac.createGain(), f = ac.createBiquadFilter(); o.type = 'triangle'; o.frequency.setValueAtTime(forte ? 520 : 880, t); o.frequency.exponentialRampToValueAtTime(forte ? 260 : 440, t + 0.08); f.type = 'lowpass'; f.frequency.value = 1800; g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(forte ? 0.22 : 0.14, t + 0.005); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.12); o.connect(f); f.connect(g); g.connect(ac.destination); o.start(t); o.stop(t + 0.14); } catch (e) {} }; })();
+const T = { tipo: 'mariano', i: 0, on: false };
 route('terco', {
-  amb: '#1f2b44',
+  amb: '#141a2b',
   r: () => {
-    const St = steps(T.tipo); const i = Math.min(T.i, St.length - 1); const st = St[i]; const dz = st[2];
-    const pos = st[3] === undefined ? -1 : st[3]; const conta = CONTAS.find((c) => c[0] === D.tskin.conta) || CONTAS[0]; const fundo = FUNDOS.find((f) => f[0] === D.tskin.fundo) || FUNDOS[0]; const gl = (BRILHOS.find((x) => x[0] === D.tskin.brilho) || BRILHOS[0])[3]; const cz = D.tskin.cruz;
-    const R = 92, C = 110; const pts = Array.from({ length: 12 }, (_, k) => { const a = -Math.PI / 2 + (k / 12) * 6.283; return [C + Math.cos(a) * R, C + Math.sin(a) * R]; });
-    const tipo = TM[T.tipo];
-    return `${hd(tipo[1], T.tipo === 'mariano' ? `Mistérios ${misterios().n} · ${Math.round((i / (St.length - 1)) * 100)}%` : `${Math.round((i / (St.length - 1)) * 100)}% rezado`, `<button class="ib" id="tsk" aria-label="Personalizar o terço">${ic('sparkle', 18)}</button>`)}
-    ${i === 0 ? `<div class="hs mb">${TIPOS.map((t) => `<button class="ac ${T.tipo === t[0] ? 'on' : ''}" data-tp="${t[0]}">${({ mariano: 'Santo Terço', misericordia: 'Misericórdia', providencia: 'Providência', chagas: 'Santas Chagas', libertacao: 'Libertação' })[t[0]]}</button>`).join('')}</div><div class="glass card mb"><div class="xs">Quando rezar</div><div class="sm" style="margin:2px 0 0;color:var(--ink)">${esc(tipo[2])}</div></div>` : ''}
-    <div style="border-radius:24px;padding:12px 0;background:${fundo[3]};display:flex;align-items:center;gap:6px;flex-direction:column">
-      <div style="position:relative;width:220px;height:220px">${pts.map(([x, y], k) => `<span style="position:absolute;left:${x}px;top:${y}px;width:${k === 0 ? 22 : 15}px;height:${k === 0 ? 22 : 15}px;transform:translate(-50%,-50%);border-radius:50%;background:${conta[3]};opacity:${dz !== undefined && k < pos ? 1 : dz !== undefined && k === pos ? 1 : 0.35};box-shadow:${dz !== undefined && k === pos ? `0 0 0 3px ${gl},0 0 18px ${gl}` : 'none'};transition:all .3s"></span>`).join('')}
-      <div style="position:absolute;inset:40px;display:grid;place-items:center;text-align:center"><div><div class="xs">${dz !== undefined ? (T.tipo === 'mariano' ? `${dz + 1}º mistério` : 'Dezena') : i < 7 ? 'Início' : 'Final'}</div><div style="font:600 15px/1.25 var(--ed);margin-top:4px">${esc(st[4] || st[0])}</div></div></div></div>
-      ${cz !== 'nenhuma' ? `<svg width="44" height="46" viewBox="-22 -22 44 46" style="margin-top:-14px;filter:drop-shadow(0 0 6px ${gl}66)" aria-hidden="true">${CRUZSVG(cz)}</svg>` : ''}<div class="xs" style="color:rgba(255,255,255,.75)">${esc(st[0])}</div>
-    </div>
-    <div class="glass card mt" style="max-height:38vh;overflow:auto"><p style="font:400 18px/1.6 var(--ed);margin:0">${esc(st[1])}</p></div>
-    <div style="display:flex;gap:10px;margin-top:12px"><button class="btn b-ghost" id="bprev" aria-label="Voltar">${ic('back')}</button><button class="btn b-gold w" id="bnext">${i === St.length - 1 ? 'Concluir · +15' : 'Avançar'}</button></div>
-    <div class="between mt"><button class="lnk" id="brst">Recomeçar</button><span class="xs">${nT()} terços rezados</span></div>`;
+    const fundo = (FUNDOS.find((f) => f[0] === D.tskin.fundo) || FUNDOS[0])[3];
+    if (!T.on) return `${hd('Terços', `${nT()} terços rezados`, `<button class="ib" data-go="tercoskin" aria-label="Personalizar o terço">${ic('sparkle', 18)}</button>`)}
+      <p class="sm" style="margin-top:-4px">Escolha o terço. Depois é só passar as contas com o dedo, como se estivesse com ele na mão.</p>
+      <div class="stack">${TIPOS.map((t) => `<button class="glass card" data-tp="${t[0]}" style="display:flex;gap:14px;align-items:center;text-align:left;width:100%;padding:14px;${T.tipo === t[0] && T.i ? 'border-color:var(--gold2)' : ''}">
+        <span style="width:46px;height:46px;border-radius:50%;flex:none;display:grid;place-items:center;background:${fundo}">${ic('rosary', 22)}</span>
+        <span style="flex:1"><b style="font-size:15.5px">${t[1]}</b><span class="xs" style="display:block;margin-top:3px;line-height:1.4">${t[0] === 'mariano' ? `Hoje: mistérios ${misterios().n.toLowerCase()}. ` : ''}${esc(t[2])}</span>${T.tipo === t[0] && T.i ? `<span class="pill p-gold" style="margin-top:6px">Continuar de onde parou</span>` : ''}</span>${ic('next', 16)}</button>`).join('')}</div>
+      <button class="btn b-ghost w mt" data-go="oracoes">${ic('book', 16)}Livro de orações</button>`;
+    const t = TM[T.tipo];
+    return `<div id="tr" style="display:flex;flex-direction:column;margin:-6px -16px -10px;padding:0 16px 8px;background:${fundo};border-radius:0 0 26px 26px;position:relative;overflow:hidden">
+      <div class="hd" style="margin:6px 0 0"><button class="ib" id="tsair" aria-label="Voltar">${ic('back')}</button><div style="flex:1;min-width:0"><div style="font:600 18px var(--ed);white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${t[1]}</div><div class="xs" id="tsub"></div></div>
+        <button class="ib" id="tsom" aria-label="Som das contas" style="opacity:${D.tsom ? 1 : 0.45}">${ic('music', 17)}</button><button class="ib" data-go="tercoskin" aria-label="Personalizar">${ic('sparkle', 17)}</button></div>
+      <div style="height:3px;border-radius:3px;background:rgba(255,255,255,.12);margin:8px 0 0"><i id="tbar" style="display:block;height:100%;border-radius:3px;background:linear-gradient(90deg,#c9a54a,#f3db98);transition:width .4s"></i></div>
+      <div id="tst" style="position:relative;height:170px;touch-action:pan-y;cursor:grab;user-select:none;-webkit-user-select:none">
+        <svg id="tfio" width="100%" height="170" style="position:absolute;inset:0;overflow:visible" aria-hidden="true"><path fill="none" stroke="rgba(243,219,152,.45)" stroke-width="1.6"/></svg>
+        <div id="tnos"></div>
+        <div class="xs" style="position:absolute;left:0;right:0;bottom:2px;text-align:center;opacity:.7" id="tdica">deslize as contas ou toque na oração</div>
+      </div>
+      <div id="tcard" class="glass" style="flex:1;min-height:0;border-radius:24px;padding:16px 18px 14px;display:flex;flex-direction:column;cursor:pointer;background:rgba(8,14,12,.55);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)">
+        <div class="between"><span class="xs" id="tlab" style="color:var(--gold2)"></span><span id="tdots" style="display:flex;gap:4px"></span></div>
+        <div id="tnome" style="font:600 20px var(--ed);margin:4px 0 2px"></div>
+        <div id="tanun" class="ital" style="font-size:15px;color:var(--gold2);margin-bottom:4px"></div>
+        <div id="ttxt" style="flex:1;min-height:0;overflow:hidden;font-family:var(--ed);line-height:1.5;transition:opacity .25s"></div>
+      </div>
+      <div style="display:flex;gap:10px;margin-top:10px"><button class="btn b-ghost" id="bprev" aria-label="Conta anterior" style="width:56px">${ic('back')}</button><button class="btn b-gold w" id="bnext">Próxima conta</button></div>
+    </div>`;
   },
   m: (v) => {
-    const St = steps(T.tipo); const n = St.length;
-    const adv = (d) => {
-      if (d > 0) { const st = St[Math.min(T.i, n - 1)]; const need = Math.min(3000, 400 + st[1].length * 8); if (Date.now() - T.last < need) { toast('Com calma 🙏', 'hands'); return; } }
-      T.last = Date.now(); buzz(8); T.i = Math.max(0, T.i + d);
-      if (T.i >= n) { T.i = 0; registrar('terco', { min2: T.tipo }); render('v-fade'); return; } render('v-fade');
-    };
-    if (!T.last) T.last = Date.now();
-    $('#bnext', v).onclick = () => adv(1); $('#bprev', v).onclick = () => adv(-1); $('#brst', v).onclick = () => { T.i = 0; T.last = Date.now(); render('v-fade'); };
-    $$('[data-tp]', v).forEach((b) => b.onclick = () => { T.tipo = b.dataset.tp; T.i = 0; T.last = Date.now(); render('v-fade'); });
-    $('#tsk', v).onclick = () => FE.go('tercoskin');
+    $$('[data-tp]', v).forEach((b) => b.onclick = () => { if (T.tipo !== b.dataset.tp) { T.tipo = b.dataset.tp; T.i = 0; } if (!T.i) T.t0 = Date.now(); T.on = T.on || true; render('v-fade'); });
+    if (!T.on) return;
+    const N = contas(T.tipo); const n = N.length; const tr = $('#tr', v), st = $('#tst', v), box = $('#tnos', v), fio = $('#tfio path', v);
+    const conta = (CONTAS.find((c) => c[0] === D.tskin.conta) || CONTAS[0])[3]; const gl = (BRILHOS.find((x) => x[0] === D.tskin.brilho) || BRILHOS[0])[3];
+    const cz = D.tskin.cruz && D.tskin.cruz !== 'nenhuma' ? D.tskin.cruz : 'simples';
+    const SZ = { peq: 20, grande: 30, elo: 9, cruz: 46, medalha: 30 };
+    // distância acumulada ao longo do fio
+    const S = [0]; for (let k = 1; k < n; k++) { const a = N[k - 1], b = N[k]; S.push(S[k - 1] + 26 + (SZ[a.k] + SZ[b.k]) / 4 + (a.dz !== b.dz ? 12 : 0)); }
+    box.innerHTML = N.map((o, k) => o.k === 'cruz' ? `<svg data-n="${k}" width="46" height="50" viewBox="-22 -24 44 48" style="position:absolute;left:0;top:0;transition:transform .45s cubic-bezier(.2,.8,.2,1),opacity .3s">${CRUZSVG(cz)}</svg>`
+      : `<span data-n="${k}" style="position:absolute;left:0;top:0;width:${SZ[o.k]}px;height:${SZ[o.k]}px;border-radius:50%;background:${o.k === 'elo' ? 'radial-gradient(circle at 35% 30%,#fff3c4,#9a7428)' : o.k === 'medalha' ? 'radial-gradient(circle at 35% 30%,#fff3c4,#b38b3a)' : conta};box-shadow:inset -3px -4px 6px rgba(0,0,0,.35),0 3px 6px rgba(0,0,0,.4);transition:transform .45s cubic-bezier(.2,.8,.2,1),opacity .3s,box-shadow .3s">${o.k === 'medalha' ? `<b style="display:grid;place-items:center;height:100%;font:700 13px var(--ed);color:#5a4210">M</b>` : ''}</span>`).join('');
+    const nos = $$('[data-n]', box);
+    let W = st.clientWidth, drag = 0;
+    const yAt = (dx) => { const r = W / 2 + 30; const q = Math.min(1, Math.abs(dx) / r); return 30 + 92 * (1 - q * q); };
+    const desenhaFio = () => { let d = ''; for (let x = -40; x <= W + 40; x += 8) d += (x === -40 ? 'M' : 'L') + x + ' ' + yAt(x - W / 2); fio.setAttribute('d', d); };
+    const place = (anim) => { const base = S[T.i] - drag; nos.forEach((el, k) => { const dx = S[k] - base; const sz = N[k].k === 'cruz' ? 46 : SZ[N[k].k]; const cur = k === T.i; const sc = cur ? 1.45 : 1; const x = W / 2 + dx - sz / 2, y = yAt(dx) - sz / 2 + (N[k].k === 'cruz' ? 14 : 0);
+      el.style.transition = anim ? '' : 'none'; el.style.transform = `translate(${x}px,${y}px) scale(${sc})`; el.style.opacity = Math.abs(dx) > W / 2 + 40 ? 0 : k < T.i ? 0.55 : 1;
+      if (el.tagName === 'SPAN') el.style.boxShadow = cur ? `0 0 0 3px ${gl},0 0 22px ${gl},inset -3px -4px 6px rgba(0,0,0,.3)` : 'inset -3px -4px 6px rgba(0,0,0,.35),0 3px 6px rgba(0,0,0,.4)'; else el.style.filter = cur ? `drop-shadow(0 0 10px ${gl})` : 'none'; }); };
+    const fit = () => { const el = $('#ttxt', v); let s = 22; el.style.fontSize = s + 'px'; while (el.scrollHeight > el.clientHeight + 1 && s > 12.5) { s -= 0.5; el.style.fontSize = s + 'px'; } };
+    const tela = () => { const o = N[T.i]; const M = misterios();
+      $('#tsub', v).textContent = T.tipo === 'mariano' ? `Mistérios ${M.n.toLowerCase()} · ${Math.round((T.i / (n - 1)) * 100)}%` : `${Math.round((T.i / (n - 1)) * 100)}% rezado`;
+      $('#tbar', v).style.width = (T.i / (n - 1)) * 100 + '%';
+      $('#tlab', v).textContent = o.dz !== undefined ? (T.tipo === 'mariano' ? `${o.dz + 1}º mistério ${M.n.toLowerCase().replace(/s$/, '')}` : `${o.dz + 1}ª dezena`) : T.i < 7 ? 'Início' : 'Encerramento';
+      $('#tdots', v).innerHTML = o.dz !== undefined ? Array.from({ length: 10 }, (_, a) => `<i style="width:6px;height:6px;border-radius:50%;background:${a + 1 <= (o.pos || 0) ? gl : 'rgba(255,255,255,.2)'}"></i>`).join('') : '';
+      $('#tnome', v).textContent = o.t + (o.dz !== undefined && o.pos >= 1 && o.pos <= 10 ? ` · ${o.pos} de 10` : '');
+      $('#tanun', v).textContent = o.anun ? o.anun : (T.tipo === 'mariano' && o.lab && o.pos === 0 ? `Contemplamos: ${o.lab}.` : '');
+      const tx = $('#ttxt', v); tx.style.opacity = 0; setTimeout(() => { tx.textContent = o.x; fit(); tx.style.opacity = 1; }, 120);
+      $('#bnext', v).textContent = T.i === n - 1 ? 'Concluir o terço · +15' : 'Próxima conta';
+      $('#tdica', v).style.opacity = T.i > 2 ? 0 : 0.7; place(true); };
+    const altura = () => { const top = tr.getBoundingClientRect().top; const dock = 118; tr.style.height = Math.max(470, window.innerHeight - top - dock) + 'px'; W = st.clientWidth; desenhaFio(); place(false); fit(); };
+    const passo = (d) => { if (d > 0 && T.i === n - 1) { const min = T.tipo === 'mariano' ? 4 : 2; const ok = Date.now() - (T.t0 || 0) >= min * 60000; T.on = false; T.i = 0; if (ok) registrar('terco', { min2: T.tipo }); else toast('Terço concluído 🙏 Para valer pontos, reze com mais calma', 'hands'); render('v-fade'); return; }
+      const ni = Math.max(0, Math.min(n - 1, T.i + d)); if (ni === T.i) { drag = 0; place(true); return; } T.i = ni; drag = 0;
+      const k = N[T.i].k; SOM(k === 'grande' || k === 'cruz' || k === 'medalha'); buzz(k === 'grande' ? [18, 40, 18] : 10); tela(); };
+    // deslizar as contas
+    let x0 = null, moved = false;
+    st.addEventListener('pointerdown', (e) => { x0 = e.clientX; moved = false; st.setPointerCapture(e.pointerId); });
+    st.addEventListener('pointermove', (e) => { if (x0 === null) return; drag = x0 - e.clientX; if (Math.abs(drag) > 6) moved = true; drag = Math.max(-80, Math.min(80, drag)); place(false); });
+    const solta = () => { if (x0 === null) return; x0 = null; if (drag > 28) passo(1); else if (drag < -28) passo(-1); else { if (!moved) passo(1); else { drag = 0; place(true); } } };
+    st.addEventListener('pointerup', solta); st.addEventListener('pointercancel', solta);
+    $('#tcard', v).onclick = () => passo(1); $('#bnext', v).onclick = () => passo(1); $('#bprev', v).onclick = () => passo(-1);
+    $('#tsair', v).onclick = () => { T.on = false; render('v-fade'); };
+    $('#tsom', v).onclick = (e) => { D.tsom = !D.tsom; save(); e.currentTarget.style.opacity = D.tsom ? 1 : 0.45; toast(D.tsom ? 'Som das contas ligado' : 'Som desligado', 'music'); if (D.tsom) SOM(true); };
+    const onR = () => altura(); window.addEventListener('resize', onR); FE.S.anims.push(() => window.removeEventListener('resize', onR));
+    requestAnimationFrame(() => { altura(); tela(); });
   }
 });
+
 const GRUPOS = [['conta', 'Contas', CONTAS, (it) => `<span style="width:30px;height:30px;border-radius:50%;background:${it[3]}"></span>`], ['fundo', 'Fundo', FUNDOS, (it) => `<span style="width:44px;height:30px;border-radius:8px;background:${it[3]}"></span>`], ['cruz', 'Crucifixo', CRUZES, (it) => it[0] === 'nenhuma' ? `<span style="width:30px;height:30px;display:grid;place-items:center;opacity:.5">—</span>` : `<svg width="30" height="32" viewBox="-22 -22 44 46">${CRUZSVG(it[0])}</svg>`], ['brilho', 'Brilho da conta atual', BRILHOS, (it) => `<span style="width:22px;height:22px;border-radius:50%;background:#7a4a22;box-shadow:0 0 0 3px ${it[3]},0 0 14px ${it[3]}"></span>`]];
 route('tercoskin', {
   r: () => { const tot = GRUPOS.reduce((n, g) => n + g[2].length, 0), lib = GRUPOS.reduce((n, g) => n + g[2].filter((it) => okReq(it[2])).length, 0);
@@ -3814,7 +3889,7 @@ function editor(a) {
   });
 }
 A.avisosCard = () => { const L = ativos(); if (!L.length) return ''; const nl = naoLidos();
-  return `<div class="between" style="margin:0 2px 8px"><b style="font-size:15px">${ic('bell', 15)} Avisos da coordenação${nl ? ` <span class="pill p-gold" style="margin-left:4px">${nl} novo${nl > 1 ? 's' : ''}</span>` : ''}</b><button class="lnk" data-go="avisos">Ver todos</button></div>
+  return `<div class="between" style="margin:24px 2px 12px"><b style="font-size:15px">${ic('bell', 15)} Avisos da coordenação${nl ? ` <span class="pill p-gold" style="margin-left:4px">${nl} novo${nl > 1 ? 's' : ''}</span>` : ''}</b><button class="lnk" data-go="avisos">Ver todos</button></div>
   <div class="stack mb">${L.slice(0, 2).map((a) => item(a)).join('')}</div>`; };
 A.avisosNaoLidos = naoLidos;
 A.avisosMount = (v) => $$('[data-av]', v).forEach((b) => b.onclick = (ev) => { ev.stopPropagation(); abrir(b.dataset.av); });
@@ -4121,6 +4196,7 @@ const EXP = [
   { frase: 'Combati o bom combate, guardei a fé.', bio: 'Casado, pai de dois, e sempre presente nos sábados.', estado: 'Casado(a)', vocacao: ['Matrimônio'], apt: ['Pregação', 'Liderança', 'Catequese e ensino', 'Escuta'], profissao: 'Professor', escol: 'Mestrado', curso: 'História', bairro: 'Damas', desde: '2022', idiomas: 'Português, inglês', hobbies: 'Pedalar e ler sobre os Padres da Igreja', livro: 'A Cidade de Deus', musica: 'Te louvarei', sonho: 'Ver meus filhos servindo a Deus', palavra: 'Perseverança', saint: 'Santo Agostinho', verse: 'Combati o bom combate. 2Tm 4,7', mins: ['intercessao', 'artes'], tro: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 15, 18], niver: '20/11' },
   { frase: 'Cheguei agora, mas já me sinto em casa.', bio: 'Vim ao primeiro encontro a convite de uma amiga.', estado: 'Solteiro(a)', vocacao: ['Ainda discernindo'], apt: ['Dança', 'Teatro'], profissao: 'Estudante', escol: 'Ensino médio completo', bairro: 'Montese', desde: '2026', hobbies: 'Dançar e ouvir música', palavra: 'Recomeço', saint: '', verse: 'Eis que faço novas todas as coisas. Ap 21,5', mins: [], tro: [0], niver: '' }
 ];
+A.exNivers = () => EXP.map((e, i) => e.niver ? { id: 'ex' + i, n: EXM[i].n, d: e.niver, t: 'Aniversário', ex: 1 } : null).filter(Boolean);
 const pessoa = (p) => {
   if (p.me) { const P = D.perf; const got = TRO.filter((t) => D.tro[t[0]]);
     return { me: 1, n: D.name || 'Você', bio: D.bio, ...P, saint: D.saint, verse: D.verse, mins: D.mins || [], skin: D.skin, I: A.intensity(), tro: got, vit: (D.vitrine && D.vitrine.length ? D.vitrine.map((id) => TRO.find((x) => x[0] === id)) : got.slice(-3)).filter(Boolean),
@@ -4135,7 +4211,7 @@ route('pessoa', {
   r: (p) => { const P = pessoa(p); const pr = P.mostrar || {}; const primeiro = P.n.split(' ')[0];
     const form = [P.escol, P.curso, P.inst].filter(Boolean).join(' · ');
     const santoId = A.SAN && (A.SAN.find((s) => s[1] === P.saint) || [])[0];
-    const ficha = [row('pen', 'Profissão', pr.prof !== false ? [P.profissao, P.trabalho].filter(Boolean).join(' · ') : ''), row('book', 'Formação', pr.prof !== false ? form : ''), row('heart', 'Estado de vida', P.estado), row('map', 'Mora em', pr.local !== false ? P.bairro : ''), row('church', 'Paróquia', pr.local !== false ? P.paroquia : ''), row('people', 'No grupo desde', P.desde), row('gift', 'Aniversário', pr.niver !== false ? P.niver : ''), row('music', 'Instrumentos', P.instrumentos), row('chat', 'Idiomas', P.idiomas)].join('');
+    const ficha = [row('pen', 'Profissão', pr.prof !== false ? [P.profissao, P.trabalho].filter(Boolean).join(' · ') : ''), row('book', 'Formação', pr.prof !== false ? form : ''), row('heart', 'Estado de vida', P.estado), row('map', 'Mora em', pr.local !== false ? P.bairro : ''), row('church', 'Paróquia', pr.local !== false ? P.paroquia : ''), row('people', 'No grupo desde', P.desde), row('gift', 'Aniversário', pr.niver !== false && P.niver ? P.niver + (P.me && D.nascFull ? ` · ${Math.floor((Date.now() - new Date(D.nascFull + 'T12:00')) / 31557600000)} anos` : '') : ''), row('music', 'Instrumentos', P.instrumentos), row('chat', 'Idiomas', P.idiomas)].join('');
     const gostos = [row('sparkle', 'Hobbies', P.hobbies), row('book', 'Livro que marcou', P.livro), row('music', 'Música que toca o coração', P.musica), row('star', 'Um sonho', P.sonho), row('fire2', 'Deus na minha vida em uma palavra', P.palavra)].join('');
     return `<div class="hd"><button class="ib" data-back aria-label="Voltar">${ic('back')}</button><span class="sp"></span>${P.me ? `<button class="ib" data-go="perfiledit" aria-label="Editar perfil">${ic('pen', 18)}</button>` : ''}</div>
     <div class="glass card" style="text-align:center;margin-top:-6px;padding:20px 16px;background:linear-gradient(170deg,#1c4a35,#0a1a12)">
@@ -4187,7 +4263,7 @@ route('perfiledit', {
       ${sel('pf_escol', 'Escolaridade', ESCOL, P.escol)}${inp('pf_curso', 'Curso', P.curso, 'Ex.: Direito')}${inp('pf_inst', 'Instituição', P.inst, 'Ex.: UFC, UECE, Unifor')}</div>
     <div class="sec"><b>Onde e desde quando</b></div><div class="glass card">
       ${inp('pf_bairro', 'Bairro', P.bairro)}${inp('pf_paroquia', 'Paróquia', P.paroquia)}${inp('pf_desde', 'No grupo desde (ano)', P.desde, String(new Date().getFullYear()), 4)}
-      ${inp('pf_nasc', 'Aniversário (dia/mês)', D.nasc, 'Ex.: 14/03', 5)}${inp('pf_insta', 'Instagram', P.insta, '@seuperfil', 40)}</div>
+      <span class="lbl">Data de nascimento</span>${A.dataSel('pfn', (D.nasc || '').split('/')[0], (D.nasc || '').split('/')[1], D.nascFull ? D.nascFull.slice(0, 4) : '', true, true)}${inp('pf_insta', 'Instagram', P.insta, '@seuperfil', 40)}</div>
     <div class="sec"><b>Fé e gostos</b></div><div class="glass card">
       ${inp('pf_verse', 'Versículo', D.verse, '', 140)}
       <span class="lbl">Santo de devoção</span><select class="inp" id="pf_saint"><option value="">Nenhum ainda</option>${(A.SAN || []).map((s) => `<option ${s[1] === D.saint ? 'selected' : ''}>${s[1]}</option>`).join('')}</select>
@@ -4202,7 +4278,7 @@ route('perfiledit', {
       ['frase', 'estado', 'instrumentos', 'idiomas', 'profissao', 'trabalho', 'escol', 'curso', 'inst', 'bairro', 'paroquia', 'desde', 'musica', 'livro', 'hobbies', 'sonho', 'palavra'].forEach((k) => { P[k] = g(k); });
       P.insta = g('insta').replace(/^@/, ''); P.vocacao = sets.vocacao; P.apt = sets.apt;
       if (g('nome')) D.name = g('nome'); D.bio = g('bio'); D.verse = g('verse') || D.verse; D.saint = g('saint');
-      const nz = g('nasc'); if (/^\d{1,2}\/\d{1,2}$/.test(nz)) { const [a, b] = nz.split('/').map(Number); D.nasc = `${String(a).padStart(2, '0')}/${String(b).padStart(2, '0')}`; } else if (!nz) D.nasc = '';
+      const dt = A.dataLer(v, 'pfn'); if (dt) { D.nasc = dt.dm; D.nascFull = dt.y ? `${dt.y}-${String(dt.m).padStart(2, '0')}-${String(dt.d).padStart(2, '0')}` : ''; }
       save(); toast('Perfil salvo'); FE.go('pessoa', { me: 1 }); };
   }
 });
