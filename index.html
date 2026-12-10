@@ -445,6 +445,7 @@ function render(anim = 'v-fade') {
   v.className = 'v ' + (def.amb ? 'amb ' : '') + anim;
   if (def.amb) v.style.setProperty('--amb', typeof def.amb === 'function' ? def.amb(cur.p) : def.amb);
   v.innerHTML = def.r(cur.p || {});
+  v.addEventListener('animationend', (e) => { if (e.target === v) { v.classList.remove(anim); v.style.transform = 'none'; } }, { once: true }); setTimeout(() => { v.classList.remove(anim); }, 700);
   const old = $('.v', app);
   app.querySelectorAll('.v').forEach((x) => x.remove());
   app.prepend(v);
@@ -467,7 +468,7 @@ function go(id, p = {}, from = null) {
   if (!R[id]) { toast('Em breve no app'); return; }
   if (R[id].tabroot) { S.stack = [{ id, p }]; render('v-fade'); return; }
   S.stack.push({ id, p });
-  if (from && !S.rm) {
+  if (false && from && !S.rm) {
     const scr = $('#scr').getBoundingClientRect(); const r = from.getBoundingClientRect();
     const m = document.createElement('div'); m.className = 'morph';
     const bg = getComputedStyle(from).backgroundImage;
@@ -478,6 +479,7 @@ function go(id, p = {}, from = null) {
     setTimeout(() => m.remove(), 650);
   } else render('v-in');
 }
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') { $$('.morph').forEach((x) => x.remove()); const v = $('#scr'); if (v) { v.style.transform = ''; v.style.clipPath = ''; } } });
 function back() {
   if (S.stack.length > 1) { S.stack.pop(); render('v-back'); } else { S.stack = [{ id: 'home', p: {} }]; render('v-back'); }
 }
@@ -2146,7 +2148,7 @@ const hello = () => { const h = new Date().getHours(); return h < 12 ? 'Bom dia'
 const countdown = () => { const c = cd(); return `<div style="display:flex;gap:8px;align-items:flex-end">${[[c.dd, 'dias'], [c.hh, 'h'], [c.mm, 'min']].map(([n, l]) => `<div><div style="font:600 30px/1 var(--ed)">${String(n).padStart(2, '0')}</div><div class="xs">${l}</div></div>`).join('<div style="font:600 24px var(--ed);opacity:.4">:</div>')}</div>`; };
 const header = () => `<div class="hd" style="margin-bottom:10px"><img src="${IMG.nome}" alt="Filhos da Esperança" style="height:44px"><span class="sp"></span>
   <button class="ib" data-go="sobrecp" aria-label="Comunidade Católica Paráclito" style="width:auto;padding:0 6px;background:none;border:0"><img src="${IMG.cp}" alt="Comunidade Católica Paráclito" style="height:36px"></button>
-  <button class="ib" data-go="aniversarios" aria-label="Aniversariantes">${ic('gift', 19)}${FE.APP && FE.APP.anivSemana && FE.APP.anivSemana() ? '<span class="dot"></span>' : ''}</button><button class="ib" data-go="busca" aria-label="Buscar">${ic('search', 19)}</button><button class="ib" data-go="notif" aria-label="Notificações">${ic('bell', 19)}<span class="dot"></span></button></div>`;
+  <button class="ib" data-go="busca" aria-label="Buscar">${ic('search', 19)}</button><button class="ib" data-go="notif" aria-label="Notificações">${ic('bell', 19)}<span class="dot"></span></button></div>`;
 
 route('home', {
   tabroot: true, amb: () => lit().amb,
