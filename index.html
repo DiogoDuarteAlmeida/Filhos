@@ -1762,11 +1762,11 @@ const loadPh = (root) => $$('img[data-ph]', root).forEach(async (im) => { if (im
 const PR = [
   ['missa', 'Santa Missa', 'church', 30, 'foto'], ['confissao', 'Confissão', 'hands', 40, 'conf'], ['adoracao', 'Adoração', 'sun', 20, 'foto'],
   ['terco', 'Santo Terço', 'rosary', 15, 'app'], ['evangelho', 'Evangelho do dia', 'bible', 10, 'texto'], ['lectio', 'Lectio Divina', 'book', 15, 'app'],
-  ['encontro', 'Check-in do sábado', 'people', 50, 'checkin'], ['leitura', 'Leitura espiritual', 'book', 10, 'conf'], ['caridade', 'Obra de caridade', 'heart', 15, 'foto'],
-  ['jejum', 'Jejum ou sacrifício', 'leaf', 15, 'conf'], ['tempo', 'Tempo com Deus', 'timer', 0, 'app'], ['novena', 'Dia de novena', 'star', 10, 'app'],
+  ['encontro', 'Presença no encontro', 'people', 100, 'checkin'], ['leitura', 'Leitura espiritual', 'book', 10, 'conf'], ['caridade', 'Obra de caridade', 'heart', 15, 'foto'],
+  ['jejum', 'Jejum ou sacrifício', 'leaf', 15, 'conf'], ['servir', 'Servi num ministério', 'hands', 40, 'servir'], ['tempo', 'Tempo com Deus', 'timer', 0, 'app'], ['novena', 'Dia de novena', 'star', 10, 'app'],
   ['jornada', 'Dia de jornada', 'route', 10, 'app'], ['formacao', 'Formação', 'bulb', 10, 'app'], ['nota', 'Anotação da formação', 'pen', 10, 'app']
 ];
-PR.push(['santo', 'Leu a vida de um santo', 'crown', 5, 'app'], ['niver', 'Presente de aniversário', 'gift', 30, 'app'], ['curio', 'Curiosidade aprendida', 'bulb', 2, 'app'], ['acesso', 'Presença do dia', 'fire2', 2, 'app'], ['quiz', 'Desafio do dia', 'bulb', 0, 'app'], ['quem', 'Quem disse?', 'chat', 5, 'app'], ['bencao', 'Bênção do dia', 'sparkle', 15, 'app']);
+PR.push(['oracao', 'Oração do livro', 'hands', 2, 'app'], ['santo', 'Leu a vida de um santo', 'crown', 5, 'app'], ['niver', 'Presente de aniversário', 'gift', 30, 'app'], ['curio', 'Curiosidade aprendida', 'bulb', 2, 'app'], ['acesso', 'Presença do dia', 'fire2', 2, 'app'], ['quiz', 'Desafio do dia', 'bulb', 0, 'app'], ['quem', 'Quem disse?', 'chat', 5, 'app'], ['bencao', 'Bênção do dia', 'sparkle', 15, 'app']);
 const PRM = Object.fromEntries(PR.map((p) => [p[0], p]));
 PRM.volta = ['volta', 'Bem-vindo de volta', 'fire2', 20]; PRM.semana = ['semana', 'Semana completa', 'fire2', 50];
 PRM.frat = ['frat', 'Fraternidade', 'people', 5]; PRM.convite = ['convite', 'Convidado veio ao encontro', 'fish', 15];
@@ -1794,7 +1794,7 @@ function registrar(k, extra = {}) {
   if (!MULTI.includes(k) && doneToday(k)) { toast('Já registrado hoje', 'check'); return false; }
   const gap = lastLog() ? Date.now() - lastLog() : 0;
   const pts = k === 'tempo' ? Math.min(30, Math.max(1, extra.min || 1)) : extra.pts !== undefined ? extra.pts : p[3];
-  const entry = { k, pts, ts: Date.now(), d: dkey() }; ['min', 'ph', 'com', 'txt'].forEach((x) => { if (extra[x]) entry[x] = extra[x]; });
+  const entry = { k, pts, ts: Date.now(), d: dkey() }; ['min', 'min2', 'ph', 'com', 'txt'].forEach((x) => { if (extra[x]) entry[x] = extra[x]; });
   D.log.push(entry);
   const msgs = [];
   if (gap > 10 * DAY) { D.log.push({ k: 'volta', pts: 20, ts: Date.now(), d: dkey() }); msgs.push('volta'); }
@@ -1827,10 +1827,10 @@ const SK = {
     ['jose', 'Lírio e esquadro · São José', 'nov:jose', 'Novena de São José'], ['rosa', 'Rosa · Santa Rita', 'nov:rita', 'Novena de Santa Rita'], ['lirioant', 'Lírio · Santo Antônio', 'nov:antonio', 'Novena de Santo Antônio'],
     ['chaves', 'Chaves · São Pedro e São Paulo', 'nov:pedropaulo', 'Novena de São Pedro e São Paulo'], ['escapulario', 'Escapulário · N. Sra. do Carmo', 'nov:carmo', 'Novena de N. Sra. do Carmo'], ['coroa', 'Coroa · Assunção', 'nov:assuncao', 'Novena da Assunção'],
     ['espada', 'Espada · São Miguel', 'nov:miguel', 'Novena de São Miguel'], ['tau', 'Tau · São Francisco', 'nov:francisco', 'Novena de São Francisco'], ['aparecida', 'Manto · Aparecida', 'nov:aparecida', 'Novena de Aparecida'],
-    ['hostia', 'Hóstia · São Carlo Acutis', 'nov:carlo', 'Novena de São Carlo Acutis'], ['medalha', 'Medalha · N. Sra. das Graças', 'nov:gracas', 'Novena de N. Sra. das Graças'], ['fatima', 'Coração Imaculado · Fátima', 'nov:fatima', 'Novena de N. Sra. de Fátima'], ['estrela', 'Estrela de Belém', 'nov:natal', 'Novena de Natal'], ['peixe', 'Peixe (Ichthys)', 'tro:conv1', 'Conquista: Pescador de homens'], ['ostensorio', 'Ostensório', 'tro:ador10', 'Conquista: Adorador'], ['biblia', 'Bíblia', 'tro:lectio10', 'Conquista: Ouvinte da Palavra'], ['sagrado', 'Sagrado Coração', 'tro:sem4', 'Conquista: Um mês aceso'], ['espinhos', 'Coroa de espinhos', 'tro:jqua', 'Conquista: Deserto vencido'], ['trigo', 'Trigo e uva', 'tro:missa20', 'Conquista: Pão da vida'], ['chama2', 'Chama do Paráclito', 'tro:nov10', 'Conquista: Novenário']]],
+    ['hostia', 'Hóstia · São Carlo Acutis', 'nov:carlo', 'Novena de São Carlo Acutis'], ['medalha', 'Medalha · N. Sra. das Graças', 'nov:gracas', 'Novena de N. Sra. das Graças'], ['fatima', 'Coração Imaculado · Fátima', 'nov:fatima', 'Novena de N. Sra. de Fátima'], ['estrela', 'Estrela de Belém', 'nov:natal', 'Novena de Natal'], ['peixe', 'Peixe (Ichthys)', 'tro:conv1', 'Conquista: Pescador de homens'], ['ostensorio', 'Ostensório', 'tro:ador10', 'Conquista: Adorador'], ['biblia', 'Bíblia', 'tro:lectio10', 'Conquista: Ouvinte da Palavra'], ['sagrado', 'Sagrado Coração', 'tro:sem4', 'Conquista: Um mês aceso'], ['espinhos', 'Coroa de espinhos', 'tro:jqua', 'Conquista: Deserto vencido'], ['trigo', 'Trigo e uva', 'tro:missa20', 'Conquista: Pão da vida'], ['chama2', 'Chama do Paráclito', 'tro:nov10', 'Conquista: Novenário'], ['bacia', 'Bacia e toalha · Lava-pés', 'tro:serv15', 'Conquista: Lava-pés'], ['avental', 'Mãos que servem', 'tro:serv5', 'Conquista: Servo fiel']]],
   mini: ['Ministério', [['nenhum', 'Nenhum', 0], ['m_musica', 'Clave · Música', 'min:musica', 'Participar do Ministério de Música'], ['m_coroinha', 'Turíbulo · Coroinhas', 'min:coroinha', 'Servir como coroinha'], ['m_intercessao', 'Mãos em prece · Intercessão', 'min:intercessao', 'Participar da Intercessão'], ['m_artes', 'Fita de dança · Artes', 'min:artes', 'Participar de Dança e Artes'], ['m_comunicacao', 'Câmera · Comunicação', 'min:comunicacao', 'Participar da Comunicação']]],
   mold: ['Moldura', [['nenhuma', 'Sem moldura', 0], ['esm', 'Esmeralda', 1200], ['ouro', 'Ouro', 1800], ['vitral', 'Vitral', 3000], ['vig', 'Vigilante · 30 dias seguidos', 'acc30', '30 dias seguidos de presença'], ['rosario', 'Rosário', 'tro:terco50', 'Conquista: Filho de Maria'], ['luz', 'Halo de luz', 'tro:tempo10h', 'Conquista: Morada de Deus'], ['mariano', 'Manto mariano', 'tro:nov5', 'Conquista: Íntimo dos santos']]],
-  aura: ['Aura', [['nenhuma', 'Sem aura', 0], ['dourada', 'Dourada', 700], ['celeste', 'Celeste', 'tro:quem30', 'Conquista: Conhecedor dos santos'], ['rosa', 'Rosa', 'tro:curio20', 'Conquista: Sempre aprendendo'], ['esmeralda', 'Esmeralda', 'tro:santo10', 'Conquista: Amigo dos biografados'], ['fogo', 'Fogo de Pentecostes', 'tro:p6000', 'Conquista: Fogo de Pentecostes']]]
+  aura: ['Aura', [['nenhuma', 'Sem aura', 0], ['dourada', 'Dourada', 700], ['celeste', 'Celeste', 'tro:quem30', 'Conquista: Conhecedor dos santos'], ['rosa', 'Rosa', 'tro:curio20', 'Conquista: Sempre aprendendo'], ['esmeralda', 'Esmeralda', 'tro:santo10', 'Conquista: Amigo dos biografados'], ['fogo', 'Fogo de Pentecostes', 'tro:p6000', 'Conquista: Fogo de Pentecostes'], ['servo', 'Aura do servo', 'tro:serv50', 'Conquista: Quem quiser ser o primeiro']]]
 };
 if (!D.skin.mini) D.skin.mini = 'nenhum';
 if (!D.skin.aura) D.skin.aura = 'nenhuma';
@@ -1878,6 +1878,8 @@ const COMP = {
   medalha: '<path d="M12 2v3"/><ellipse cx="12" cy="13.5" rx="6" ry="8"/><path d="M12 9v9M9.5 11.5h5"/>',
   fatima: '<path d="M12 21s-7-4.5-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 11c0 5.5-7 10-7 10z"/><circle cx="8" cy="11" r="1"/><circle cx="12" cy="13" r="1"/><circle cx="16" cy="11" r="1"/><path d="M12 6c-1-1.5 0-3 1-4 0 1.5 1 2 .5 3"/>',
   estrela: '<path d="M12 2l1.4 6.6L20 10l-6.6 1.4L12 22l-1.4-10.6L4 10l6.6-1.4z"/>',
+  bacia: '<path d="M3 13h18c0 4-4 7-9 7s-9-3-9-7zM8 13c0-3 2-5 4-5M16 8c2 0 3 1 3 3M5 6c2 0 4 1 5 3"/>',
+  avental: '<path d="M7 11c-2-2-2-5 0-6 1 0 2 2 2 4M17 11c2-2 2-5 0-6-1 0-2 2-2 4M5 21l2-10h10l2 10z"/>',
   peixe: '<path d="M2 12c4-6 12-6 16 0-4 6-12 6-16 0zM18 12l4-4v8z"/><circle cx="7" cy="11" r=".8"/>',
   ostensorio: '<circle cx="12" cy="8" r="3"/><path d="M12 1v2M12 13v2M5 8h2M17 8h2M7 3l1.4 1.4M15.6 11.6L17 13M7 13l1.4-1.4M15.6 4.4L17 3M12 15v5M8 22h8M10 20h4"/>',
   biblia: '<path d="M12 6c-2-2-6-2-9-1v14c3-1 7-1 9 1 2-2 6-2 9-1V5c-3-1-7-1-9 1zM12 6v14M7 9v4M5 11h4"/>',
@@ -1908,7 +1910,7 @@ function fogo(size, skin = D.skin, i = intensity()) {
   const comp = s.comp && COMP[s.comp] ? `<span class="comp" style="top:${h * 0.06}px;opacity:.6;${fade}">${svgSym(s.comp, w * 0.62)}</span>` : '';
   const mini = s.mini && COMP[s.mini] ? `<span class="comp" style="right:${-w * 0.02}px;bottom:${h * 0.12}px;opacity:.95;filter:drop-shadow(0 0 6px rgba(243,219,152,.6))">${svgSym(s.mini, Math.max(16, w * 0.17))}</span>` : '';
   const ring = s.mold && s.mold !== 'nenhuma' ? `<span class="ring ring-${s.mold}"></span>` : '';
-  const AUR = { dourada: '243,219,152', celeste: '143,179,217', rosa: '230,140,170', esmeralda: '47,163,111', fogo: '240,90,40' };
+  const AUR = { servo: '255,255,255', dourada: '243,219,152', celeste: '143,179,217', rosa: '230,140,170', esmeralda: '47,163,111', fogo: '240,90,40' };
   const aura = s.aura && AUR[s.aura] ? `<span style="position:absolute;inset:-14%;border-radius:50%;z-index:0;background:radial-gradient(circle at 50% 58%,rgba(${AUR[s.aura]},.45),rgba(${AUR[s.aura]},.12) 45%,transparent 70%);animation:aur 4s ease-in-out infinite"></span>` : '';
   const base = s.base && BASES[s.base] ? `<span class="base" style="bottom:${-h * 0.01}px">${BASES[s.base](w)}</span>` : '';
   return `<div class="fogo" style="width:${w}px;height:${h}px" data-fogo data-i="${i}" data-cor="${s.cor}" data-fa="${s.fa}">${aura}${ring}${comp}<canvas data-w="${w}" data-h="${h}" style="width:${w}px;height:${h}px"></canvas>${base}${mini}</div>`;
@@ -1954,6 +1956,11 @@ const TRO = [
   ['dias100', 'Cem dias de chama', '100 dias com registro', 'ouro', 'cal', () => new Set(D.log.map((l) => l.d)).size >= 100],
   ['quiz10', 'Gabaritou', '10/10 no Desafio do dia', 'esm', 'bulb', () => Object.values(D.quizRes || {}).some((x) => x >= 10)],
   ['quem7', 'Amigo dos santos', '7 acertos no Quem disse?', 'prata', 'chat', () => count('quem') >= 7],
+  ['serv1', 'Mãos estendidas', 'Primeiro serviço registrado', 'bronze', 'hands', () => count('servir') >= 1],
+  ['serv5', 'Servo fiel', '5 serviços', 'prata', 'hands', () => count('servir') >= 5],
+  ['serv15', 'Lava-pés', '15 serviços', 'ouro', 'hands', () => count('servir') >= 15],
+  ['serv50', 'Quem quiser ser o primeiro', '50 serviços', 'vitral', 'crown', () => count('servir') >= 50],
+  ['serv4m', 'Em todos os lugares', 'Serviu em 4 ministérios diferentes', 'esm', 'layers', () => new Set(D.log.filter((l) => l.k === 'servir').map((l) => l.min2)).size >= 4],
   ['missa50', 'Coração eucarístico', '50 Missas', 'esm', 'church', () => count('missa') >= 50],
   ['ador10', 'Adorador', '10 adorações', 'ouro', 'sun', () => count('adoracao') >= 10],
   ['conf5', 'Filho pródigo', '5 confissões', 'ouro', 'hands', () => count('confissao') >= 5],
@@ -2025,14 +2032,15 @@ function provaFoto(k) {
 
 /* ---------- registrar ---------- */
 function registrarSheet(onClose) {
-  const tag = { foto: 'comprovar com foto', 'foto?': 'foto opcional', app: 'pelo app', texto: 'com reflexão', conf: 'confiança', checkin: 'presença principal' };
+  const tag = { servir: 'comprovar com foto', foto: 'comprovar com foto', 'foto?': 'foto opcional', app: 'pelo app', texto: 'com reflexão', conf: 'confiança', checkin: 'presença principal' };
   sheet(`<div class="h2">O que você viveu hoje?</div><p class="sm" style="margin-top:-4px">O check-in do sábado é a presença principal. O resto são atividades extras: comprove e acenda sua chama.</p>
-  <div class="pr">${PR.filter((p) => !['tempo', 'novena', 'jornada', 'formacao', 'quiz', 'quem', 'bencao', 'nota', 'acesso', 'curio', 'niver', 'santo'].includes(p[0])).map(([k, n, i, pts, pv]) => `<button data-r="${k}" class="${doneToday(k) ? 'done' : ''}">${ic(i, 22)}<span>${n}</span><small>+${pts} · ${tag[pv]}</small></button>`).join('')}</div>
+  <div class="pr">${PR.filter((p) => !['tempo', 'novena', 'jornada', 'formacao', 'quiz', 'quem', 'bencao', 'nota', 'acesso', 'curio', 'niver', 'santo', 'oracao'].includes(p[0])).map(([k, n, i, pts, pv]) => `<button data-r="${k}" class="${doneToday(k) ? 'done' : ''}">${ic(i, 22)}<span>${n}</span><small>+${pts} · ${tag[pv]}</small></button>`).join('')}</div>
   <div class="stack mt"><button class="btn b-ghost w" data-x="tempo">${ic('timer', 16)}Tempo com Deus · 1 pt por minuto</button><button class="btn b-ghost w" data-x="novenas">${ic('star', 16)}Novenas do momento</button><button class="btn b-ghost w" data-x="jornada">${ic('route', 16)}Jornada do tempo litúrgico</button></div>
   <p class="xs mt" style="text-align:center">Confissão e jejum são por confiança: são entre você e Deus.</p>`, (el) => {
     $$('[data-r]', el).forEach((b) => b.onclick = () => {
       const k = b.dataset.r, pv = PRM[k][4]; if (doneToday(k)) { toast('Já registrado hoje', 'check'); return; }
       if (pv === 'checkin') { closeSheet(true); go('checkin'); }
+      else if (pv === 'servir') { closeSheet(true); go('servi'); }
       else if (pv === 'foto' || pv === 'foto?') { closeSheet(true); provaFoto(k); }
       else if (pv === 'app') { closeSheet(true); go(k); }
       else if (pv === 'texto') { closeSheet(true); evangelhoSheet(); }
@@ -2133,8 +2141,8 @@ const EXM = [
 const hello = () => { const h = new Date().getHours(); return h < 12 ? 'Bom dia' : h < 18 ? 'Boa tarde' : 'Boa noite'; };
 const countdown = () => { const c = cd(); return `<div style="display:flex;gap:8px;align-items:flex-end">${[[c.dd, 'dias'], [c.hh, 'h'], [c.mm, 'min']].map(([n, l]) => `<div><div style="font:600 30px/1 var(--ed)">${String(n).padStart(2, '0')}</div><div class="xs">${l}</div></div>`).join('<div style="font:600 24px var(--ed);opacity:.4">:</div>')}</div>`; };
 const header = () => `<div class="hd" style="margin-bottom:10px"><img src="${IMG.nome}" alt="Filhos da Esperança" style="height:44px"><span class="sp"></span>
-  <button class="ib" data-go="sobrecp" aria-label="Comunidade Católica Paráclito" style="width:auto;padding:0 6px;background:none;border:0"><img src="${IMG.cp}" alt="Comunidade Católica Paráclito" style="height:40px"></button>
-  <button class="ib" data-go="busca" aria-label="Buscar">${ic('search', 19)}</button><button class="ib" data-go="notif" aria-label="Notificações">${ic('bell', 19)}<span class="dot"></span></button></div>`;
+  <button class="ib" data-go="sobrecp" aria-label="Comunidade Católica Paráclito" style="width:auto;padding:0 6px;background:none;border:0"><img src="${IMG.cp}" alt="Comunidade Católica Paráclito" style="height:36px"></button>
+  <button class="ib" data-go="aniversarios" aria-label="Aniversariantes">${ic('gift', 19)}${FE.APP && FE.APP.anivSemana && FE.APP.anivSemana() ? '<span class="dot"></span>' : ''}</button><button class="ib" data-go="busca" aria-label="Buscar">${ic('search', 19)}</button><button class="ib" data-go="notif" aria-label="Notificações">${ic('bell', 19)}<span class="dot"></span></button></div>`;
 
 route('home', {
   tabroot: true, amb: () => lit().amb,
@@ -2145,6 +2153,7 @@ route('home', {
     const rk = rankPos('w');
     const lastPost = D.posts[0];
     return header() + `<button class="ac" data-go="liturgia" style="margin-bottom:12px;background:rgba(0,0,0,.2)"><span style="width:9px;height:9px;border-radius:50%;background:${L.hx}"></span>${L.n} · ${new Date().toLocaleDateString('pt-BR', { weekday: 'short', day: 'numeric', month: 'short' })}</button>
+    ${FE.APP.avisosCard ? FE.APP.avisosCard() : ''}
     ${J ? `<button class="glass card mb" data-go="jornada" style="display:flex;gap:12px;align-items:center;width:100%;text-align:left"><span class="ico">${ic('route', 20)}</span><span style="flex:1"><b style="font-size:14.5px">${J.n}</b><span class="sm" style="display:block">Dia ${J.day} de ${J.total} · ${J.sub}</span></span>${ic('next', 18)}</button>` : ''}
     <div class="bento">
       <div class="c6 tile hero" style="min-height:214px;padding:0;cursor:default;background:#0c2d1f">
@@ -2164,13 +2173,15 @@ route('home', {
         ${ns ? `<span style="width:100%"><span class="between xs"><span>Próxima personalização: <b style="color:var(--ink)">${esc(ns.n)}</b></span><span>${ns.it[2] - t} pts</span></span><span class="bar" style="margin-top:6px;display:block"><i style="width:${Math.min(100, (t / ns.it[2]) * 100)}%"></i></span></span>` : ''}
         <span class="wrap">${[['Missa', w.missa], [`Oração ${Math.min(5, w.oracao)}/5`, w.oracao >= 5], ['Encontro', w.encontro]].map(([l, ok]) => `<span class="pill ${ok ? 'p-em' : ''}">${ok ? ic('check', 11, 3) : ''}${l}</span>`).join('')}<span class="xs">Semana completa: +50</span></span></div>
       <button class="c6 tile" data-go="sos" style="min-height:64px;flex-direction:row;align-items:center;gap:12px;background:linear-gradient(160deg,#3a2a1c,#1a120b)"><span class="ti" style="color:#f6c38c">${ic('heart', 18)}</span><span style="flex:1"><b>SOS Esperança</b><small>Precisa de oração ou de alguém para conversar?</small></span>${ic('next', 16)}</button>
+      <button class="c3 tile" data-go="aniversarios" style="background:linear-gradient(160deg,#4a3a12,#1a1405)"><span class="ti">${ic('gift', 18)}</span><span><b>Aniversariantes</b><small>${FE.APP.anivResumo ? FE.APP.anivResumo() : 'Do mês e do ano'}</small></span></button>
+      <button class="c3 tile" data-go="servi"><span class="ti">${ic('hands', 18)}</span><span><b>Servir</b><small>${count('servir')} serviços · +40</small></span></button>
       <button class="c3 tile" data-go="ranking"><span class="ti">${ic('chart', 18)}</span><span><b>Ranking</b><small>${rk}º lugar na semana</small></span></button>
       <button class="c3 tile" data-go="conquistas"><span class="ti">${ic('trophy', 18)}</span><span><b>Conquistas</b><small>${Object.keys(D.tro).length} de ${TRO.length}</small></span></button>
       <button class="c6 tile" data-go="feed" style="min-height:96px;padding:0;flex-direction:row;align-items:stretch">${lastPost && lastPost.ph ? `<img data-ph="${lastPost.ph}" alt="" style="width:112px;object-fit:cover">` : `<img src="${IMG.arte}" alt="" style="width:112px;object-fit:cover;object-position:30% 70%">`}<span style="padding:12px;flex:1"><span class="xs">Feed · ${lastPost ? ago(lastPost.ts) : 'novidades'}</span><b style="display:block;margin-top:4px">${lastPost ? esc(postTitle(lastPost)) : 'Partilhe uma foto ou um pensamento'}</b><small>Toque para abrir o feed do grupo</small></span></button>
     </div>
     <button class="btn b-gold w mt" id="hreg">${ic('plus', 18, 2.4)}Registrar o que vivi hoje</button>`;
   },
-  m: (v) => {
+  m: (v) => { if (FE.APP.avisosMount) FE.APP.avisosMount(v);
     $('#hck', v).onclick = (e) => { e.stopPropagation(); go('checkin'); };
     $('#hev', v).onclick = evangelhoSheet;
     $('#hreg', v).onclick = () => registrarSheet();
@@ -2200,7 +2211,7 @@ route('atelie', {
     <div style="display:grid;place-items:center;padding:6px 0 10px">${fogo(200)}</div>
     <div class="hs mb">${Object.entries(SK).map(([k, [n]]) => `<button class="ac ${k === c ? 'on' : ''}" data-c="${k}">${n}</button>`).join('')}</div>
     ${c === 'mini' ? `<div class="glass card mb"><div class="sm" style="margin:0">Exclusivas de quem serve. Marque seus ministérios em <b>Perfil → Meus ministérios</b>. Na versão do grupo, a coordenação confirma.</div></div>` : ''}
-    <div class="sk">${its.map((it) => { const ok = skinOk(it), on = (D.skin[c] || 'nenhum') === it[0]; return `<button class="${on ? 'on' : ''} ${ok ? '' : 'lk'}" data-s="${it[0]}" data-ok="${ok ? 1 : 0}">${c === 'cor' ? fogoMini(30, { cor: it[0] }) : (c === 'comp' || c === 'mini') && COMP[it[0]] ? `<span style="color:var(--gold2)">${svgSym(it[0], 30)}</span>` : c === 'aura' && it[0] !== 'nenhuma' ? `<span style="width:30px;height:30px;border-radius:50%;background:radial-gradient(circle,rgba(${({ dourada: '243,219,152', celeste: '143,179,217', rosa: '230,140,170', esmeralda: '47,163,111', fogo: '240,90,40' })[it[0]]},.9),transparent 70%)"></span>` : ic(ok ? (c === 'fa' ? 'sparkle' : c === 'mold' ? 'card' : 'layers') : 'lock', 24)}<span>${esc(it[1])}</span><small>${ok ? (on ? 'Em uso' : 'Liberada') : (excl(it) ? '★ ' : '') + esc(skinReq(it))}</small></button>`; }).join('')}</div>
+    <div class="sk">${its.map((it) => { const ok = skinOk(it), on = (D.skin[c] || 'nenhum') === it[0]; return `<button class="${on ? 'on' : ''} ${ok ? '' : 'lk'}" data-s="${it[0]}" data-ok="${ok ? 1 : 0}">${c === 'cor' ? fogoMini(30, { cor: it[0] }) : (c === 'comp' || c === 'mini') && COMP[it[0]] ? `<span style="color:var(--gold2)">${svgSym(it[0], 30)}</span>` : c === 'aura' && it[0] !== 'nenhuma' ? `<span style="width:30px;height:30px;border-radius:50%;background:radial-gradient(circle,rgba(${({ servo: '255,255,255', dourada: '243,219,152', celeste: '143,179,217', rosa: '230,140,170', esmeralda: '47,163,111', fogo: '240,90,40' })[it[0]]},.9),transparent 70%)"></span>` : ic(ok ? (c === 'fa' ? 'sparkle' : c === 'mold' ? 'card' : 'layers') : 'lock', 24)}<span>${esc(it[1])}</span><small>${ok ? (on ? 'Em uso' : 'Liberada') : (excl(it) ? '★ ' : '') + esc(skinReq(it))}</small></button>`; }).join('')}</div>
     <p class="xs mt" style="text-align:center">★ Exclusivas: só se ganha com uma novena no tempo certo, servindo num ministério, com presença diária ou com uma conquista.</p>`;
   },
   m: (v, p) => {
@@ -2217,8 +2228,9 @@ route('spirit', {
   <div class="bento">
     <button class="c6 tile hero" data-go="tempo" data-morph style="min-height:150px;flex-direction:row;align-items:center;gap:12px"><span style="flex:1"><span class="xs">Mais usado</span><b style="display:block;font:600 24px/1.1 var(--ed);margin:6px 0">Tempo com Deus</b><small>Oração, silêncio, intercessão · 1 pt por minuto</small><span class="btn b-gold b-sm" style="margin-top:12px">${ic('play', 14, 2, 'currentColor')}Começar</span></span><span>${fogo(100)}</span></button>
     <button class="c3 tile" data-go="lectio" data-morph><span class="ti">${ic('bible', 18)}</span><span><b>Lectio Divina</b><small>Guiada em 6 passos</small></span></button>
-    <button class="c3 tile" data-go="terco" data-morph><span class="ti">${ic('rosary', 18)}</span><span><b>Santo Terço</b><small>${misterios().n} · hoje</small></span></button>
+    <button class="c3 tile" data-go="terco" data-morph><span class="ti">${ic('rosary', 18)}</span><span><b>Terços</b><small>Mariano, Misericórdia, Providência…</small></span></button>
     <button class="c6 tile" data-go="novenas" style="flex-direction:row;align-items:center;gap:12px;background:linear-gradient(160deg,#2b2a12,#141205)"><span class="ti">${ic('star', 18)}</span><span style="flex:1"><b>Novenas</b><small>${nOpen.length ? 'Agora: ' + nOpen.map((n) => n[1]).join(' · ') : 'Calendário das próximas novenas'}</small></span>${ic('next', 16)}</button>
+    <button class="c6 tile" data-go="oracoes" style="flex-direction:row;align-items:center;gap:12px;background:linear-gradient(160deg,#1f2b44,#0a0f18)"><span class="ti">${ic('book', 18)}</span><span style="flex:1"><b>Orações</b><small>As mais importantes, com quando rezar: anjos, São Miguel, São Bento…</small></span>${ic('next', 16)}</button>
     <button class="c2 tile" data-go="rotina"><span class="ti">${ic('check', 18)}</span><b>Rotina</b></button>
     <button class="c2 tile" data-go="plano"><span class="ti">${ic('layers', 18)}</span><b>Plano de vida</b></button>
     <button class="c2 tile" data-go="diario"><span class="ti">${ic('pen', 18)}</span><b>Diário</b></button>
@@ -2554,7 +2566,7 @@ const SEED = [
   { id: 's3', ts: Date.now() - 30 * 36e5, ex: 1, type: 'pratica', k: 'missa', pts: 30, com: 'Rafael e Júlia' },
   { id: 's4', ts: Date.now() - 50 * 36e5, ex: 3, type: 'conquista', tro: 'sem1' }
 ];
-const VERB = { missa: 'foi à Santa Missa', confissao: 'se confessou', adoracao: 'fez adoração', terco: 'rezou o terço', evangelho: 'meditou o Evangelho do dia', lectio: 'fez a Lectio Divina', encontro: 'fez check-in no encontro de sábado', leitura: 'fez leitura espiritual', caridade: 'fez uma obra de caridade', jejum: 'ofereceu um jejum', tempo: 'passou um tempo com Deus', novena: 'rezou um dia de novena', jornada: 'viveu um dia da jornada', formacao: 'concluiu uma formação', nota: 'anotou a formação de sábado', quiz: 'fez o Desafio do dia', quem: 'descobriu quem disse a frase do dia', bencao: 'cumpriu as missões do dia', acesso: 'marcou presença hoje', curio: 'aprendeu uma curiosidade da fé', niver: 'fez aniversário 🎉', santo: 'leu a vida de um santo' };
+const VERB = { missa: 'foi à Santa Missa', confissao: 'se confessou', adoracao: 'fez adoração', terco: 'rezou o terço', evangelho: 'meditou o Evangelho do dia', lectio: 'fez a Lectio Divina', encontro: 'fez check-in no encontro de sábado', leitura: 'fez leitura espiritual', caridade: 'fez uma obra de caridade', jejum: 'ofereceu um jejum', tempo: 'passou um tempo com Deus', novena: 'rezou um dia de novena', jornada: 'viveu um dia da jornada', formacao: 'concluiu uma formação', nota: 'anotou a formação de sábado', quiz: 'fez o Desafio do dia', quem: 'descobriu quem disse a frase do dia', bencao: 'cumpriu as missões do dia', acesso: 'marcou presença hoje', servir: 'serviu no ministério', curio: 'aprendeu uma curiosidade da fé', niver: 'fez aniversário 🎉', santo: 'leu a vida de um santo', oracao: 'rezou uma oração do livro' };
 const postWho = (p) => p.ex !== undefined ? EXM[p.ex].n : (D.name || 'Eu').split(' ')[0];
 function postTitle(p) { if (p.type === 'quiz') return `Fez ${p.score}/10 no Desafio do dia`; if (p.type === 'quem') return 'Quem disse a frase de hoje?'; if (p.type === 'pratica') return `${postWho(p)} ${VERB[p.k] || 'rezou'}`; if (p.type === 'conquista') return 'Nova conquista: ' + ((TRO.find((x) => x[0] === p.tro) || [])[1] || ''); if (p.type === 'pedra') return 'Testemunho: ' + p.text.split('\n')[0]; if (p.type === 'skin') return 'Fogo de cara nova'; return p.text || 'Foto'; }
 function postBody(p) {
@@ -2566,7 +2578,7 @@ function postBody(p) {
   if (p.type === 'pedra') return `<div class="glass card" style="margin-top:10px;padding:12px"><div class="xs">${ic('stone', 12)} Testemunho · Ében-Ézer</div><p class="ital" style="margin:6px 0 0;white-space:pre-wrap">${esc(p.text)}</p></div>`;
   return `${p.text ? `<p style="margin:10px 0 0;font-size:15px;line-height:1.5;white-space:pre-wrap">${esc(p.text)}</p>` : ''}${p.ph ? `<img class="ph" data-ph="${p.ph}" alt="Foto do post">` : ''}`;
 }
-const postHTML = (p) => `<div class="post" id="post-${p.id}"><div class="between"><div class="rowx" style="gap:10px">${p.ex !== undefined ? avatarHTML(36, false, EXM[p.ex]) : avatarHTML(36)}<div><b style="font-size:14px">${esc(p.ex !== undefined ? EXM[p.ex].n : (D.name || 'Eu'))}</b><div class="xs">${ago(p.ts)}</div></div></div>${p.ex !== undefined ? EX : `<button class="ib" data-pm="${p.id}" aria-label="Apagar post" style="width:34px;height:34px">${ic('x', 15)}</button>`}</div>${postBody(p)}
+const postHTML = (p) => `<div class="post" id="post-${p.id}"><div class="between"><div class="rowx" style="gap:10px;cursor:pointer" data-go="pessoa" data-p='${JSON.stringify(p.ex !== undefined ? { ex: p.ex } : { me: 1 })}'>${p.ex !== undefined ? avatarHTML(36, false, EXM[p.ex]) : avatarHTML(36)}<div><b style="font-size:14px">${esc(p.ex !== undefined ? EXM[p.ex].n : (D.name || 'Eu'))}</b><div class="xs">${ago(p.ts)}</div></div></div>${p.ex !== undefined ? EX : `<button class="ib" data-pm="${p.id}" aria-label="Apagar post" style="width:34px;height:34px">${ic('x', 15)}</button>`}</div>${postBody(p)}
   <div class="wrap mt"><button class="ac ${p.am ? 'on' : ''}" data-am="${p.id}">${ic('hands', 13)}<span>Amém${p.am ? ' · 1' : ''}</span></button>${p.type === 'pratica' && p.ex !== undefined ? `<button class="ac" data-faz="${p.k}">${ic('fire2', 13)}Fazer também</button>` : ''}</div></div>`;
 route('feed', {
   tabroot: true,
@@ -2613,7 +2625,7 @@ route('ranking', {
     return `${hd('Ranking', { w: 'Zera todo domingo', m: 'Este mês', g: 'Toda a caminhada', f: 'Quem leva e caminha junto' }[t])}
     <div class="seg mb">${[['w', 'Semana'], ['m', 'Mês'], ['g', 'Geral'], ['f', 'Fraternidade']].map(([k, l]) => `<button class="${t === k ? 'on' : ''}" data-t="${k}">${l}</button>`).join('')}</div>
     <div class="glass card" style="display:flex;justify-content:space-around;align-items:flex-end;padding:16px 6px 12px">${order.map((m) => { const pos = L.indexOf(m) + 1; const sz = pos === 1 ? 92 : 70; return `<div style="text-align:center;width:31%">${fogo(sz, m.skin, pos === 1 ? 0.95 : 0.75)}<div style="margin-top:2px">${m.me ? avatarHTML(30) : avatarHTML(30, false, m)}</div><b style="display:block;font-size:13px;margin-top:4px">${esc(m.n.split(' ')[0])}</b><div class="xs" style="color:var(--gold2)">${m.s} pts</div><div style="margin:6px auto 0;height:${pos === 1 ? 44 : pos === 2 ? 30 : 20}px;border-radius:10px 10px 0 0;background:linear-gradient(${pos === 1 ? '#f1d891,#b38b3a' : pos === 2 ? '#e8ecef,#8c969f' : '#e3b07c,#8a5228'});color:#1b1305;font:700 16px var(--ed);display:grid;place-items:center">${pos}</div></div>`; }).join('')}</div>
-    <div class="glass card mt" style="padding:4px 14px">${L.map((m, i) => `<div class="li" style="cursor:default;${m.me ? 'background:rgba(243,219,152,.08);border-radius:12px;padding-left:8px' : ''}"><b style="width:22px">${i + 1}</b>${m.me ? avatarHTML(34) : avatarHTML(34, false, m)}<span class="lx"><b>${esc(m.n)}${m.me ? ' (você)' : ''}</b><span>${m.me ? '' : 'exemplo'}</span></span><b style="color:var(--gold2)">${m.s}</b></div>`).join('')}</div>
+    <div class="glass card mt" style="padding:4px 14px">${L.map((m, i) => `<div class="li" data-go="pessoa" data-p='${JSON.stringify(m.me ? { me: 1 } : { ex: EXM.indexOf(EXM.find((x) => x.n === m.n)) })}' style="cursor:pointer;${m.me ? 'background:rgba(243,219,152,.08);border-radius:12px;padding-left:8px' : ''}"><b style="width:22px">${i + 1}</b>${m.me ? avatarHTML(34) : avatarHTML(34, false, m)}<span class="lx"><b>${esc(m.n)}${m.me ? ' (você)' : ''}</b><span>${m.me ? 'ver meu perfil' : 'exemplo · ver perfil'}</span></span><b style="color:var(--gold2)">${m.s}</b></div>`).join('')}</div>
     <div class="glass card mt"><b>${ic('trophy', 15)} Premiação</b><div class="sm">No fim de cada mês, os três primeiros ganham um troféu exclusivo no perfil. O ranking de fraternidade conta fotos em grupo (+5) e convidados que vieram ao encontro (+15).</div></div>
     <p class="xs mt" style="text-align:center">Nesta versão de teste, os outros nomes são exemplos. Na versão do grupo entram as pessoas reais.</p>`; },
   m: (v) => $$('[data-t]', v).forEach((b) => b.onclick = () => setP({ t: b.dataset.t }))
@@ -2629,6 +2641,7 @@ route('comm', {
     <button class="c3 tile" data-go="interc"><span class="ti">${ic('hands', 18)}</span><span><b>Intercessão</b><small>Pedidos de oração</small></span></button>
     <button class="c6 tile" data-go="evang" style="background:linear-gradient(160deg,#2b2a12,#141205);min-height:90px"><span class="between" style="width:100%"><span class="ti">${ic('fish', 18)}</span><span class="pill p-gold">Lista dos 15</span></span><span><b>Evangelização</b><small>Reze por 15 nomes e convide com carinho</small></span></button>
     <button class="c6 tile" data-go="encontro" style="flex-direction:row;align-items:center;gap:12px"><span class="ti">${ic('people', 18)}</span><span style="flex:1"><b>Encontro de sábado</b><small>Antes · durante · depois</small></span><span class="pill p-gold">19h</span></button>
+    <button class="c6 tile" data-go="qrencontro" style="flex-direction:row;align-items:center;gap:12px"><span class="ti">${ic('qr', 18)}</span><span style="flex:1"><b>QR do encontro</b><small>Coordenação · mostrar na entrada</small></span>${ic('next', 16)}</button>
     <button class="c3 tile" data-go="convidar" style="background:linear-gradient(160deg,#2b2a12,#141205)"><span class="ti">${ic('send', 18)}</span><span><b>Convidar</b><small>Imagem, WhatsApp e cartão</small></span></button>
     <button class="c3 tile" data-go="ideias"><span class="ti">${ic('bulb', 18)}</span><span><b>Ideias para o app</b><small>Sugira melhorias</small></span></button>
     <button class="c6 tile" data-go="nota" style="flex-direction:row;align-items:center;gap:12px;background:linear-gradient(160deg,#1d2f3f,#0b141d)"><span class="ti">${ic('pen', 18)}</span><span style="flex:1"><b>Caderno da formação</b><small>Anote o que ficou do sábado · +10</small></span>${ic('next', 16)}</button>
@@ -2738,16 +2751,16 @@ route('me', {
     return `<div class="hd"><span class="sp"></span><button class="ib" data-go="config" aria-label="Configurações">${ic('gear', 19)}</button></div>
     <div style="text-align:center;margin-top:-18px"><button id="mfoto" style="background:none;border:0;padding:0;cursor:pointer;position:relative" aria-label="Trocar foto de perfil">${avatarHTML(96)}<span class="ib" style="position:absolute;left:-6px;bottom:-4px;width:30px;height:30px;background:var(--ink);color:#0b2117">${ic('pen', 13, 2.4)}</span></button>
     <div class="h1" style="margin-top:10px">${esc(D.name || 'Seu nome')}</div><div class="wrap" style="justify-content:center"><span class="pill p-gold">Integrante</span>${D.mins.map((m) => `<span class="pill">${esc((MIN.find((x) => x[0] === m) || [0, m])[1])}</span>`).join('')}${D.saint ? `<span class="pill">Devoto de ${esc(D.saint)}</span>` : ''}</div>
-    ${D.bio ? `<p class="sm" style="margin:10px auto 0;max-width:320px">${esc(D.bio)}</p>` : ''}<p class="ital" style="font-size:16px;margin:10px 0">${esc(D.verse)}</p></div>
+    ${D.perf && D.perf.frase ? `<div class="ital goldtx" style="font-size:19px;line-height:1.3;margin:10px auto 0;max-width:330px">“${esc(D.perf.frase)}”</div>` : ''}${D.bio ? `<p class="sm" style="margin:10px auto 0;max-width:320px">${esc(D.bio)}</p>` : ''}<p class="ital" style="font-size:16px;margin:10px 0">${esc(D.verse)}</p></div>
     <button data-go="atelie" style="display:grid;place-items:center;width:100%;background:none;border:0;cursor:pointer" aria-label="Personalizar meu fogo">${fogo(180)}</button>
-    <div class="wrap" style="justify-content:center;margin-top:6px"><button class="btn b-ghost b-sm" id="pedit">${ic('pen', 14)}Editar perfil</button><button class="btn b-gold b-sm" data-go="atelie">${ic('sparkle', 14)}Ateliê do fogo</button></div>
+    <div class="wrap" style="justify-content:center;margin-top:6px"><button class="btn b-ghost b-sm" data-go="perfiledit">${ic('pen', 14)}Editar perfil</button><button class="btn b-ghost b-sm" data-go="pessoa" data-p='{"me":1}'>${ic('eye', 14)}Como os outros me veem</button><button class="btn b-gold b-sm" data-go="atelie">${ic('sparkle', 14)}Ateliê do fogo</button></div>
     <div class="bento mt">${[[t, 'pontos'], [count('missa'), 'Missas'], [count('terco'), 'terços'], [Object.keys(D.weeks).length, 'semanas completas']].map(([n, l]) => `<div class="c3 glass card" style="text-align:center"><div style="font:600 28px var(--ed)">${n}</div><div class="xs">${l}</div></div>`).join('')}</div>
     <div class="sec"><b>Vitrine</b><button class="lnk" id="pvit" style="font-size:12px">Escolher</button></div>
     <div class="hs" style="gap:14px">${vit.map((x) => `<div style="width:86px;text-align:center"><div class="tro m-${x[3]}" style="color:#06140e">${ic(x[4], 24, 2)}</div><div class="xs" style="color:var(--ink)">${esc(x[1])}</div></div>`).join('') || '<p class="sm">Suas conquistas aparecem aqui.</p>'}</div>
     <div class="glass card mt" style="padding:4px 14px">${[['card', 'Cartão de pertença', 'cartao'], ['cal', 'Meu progresso', 'progresso'], ['trophy', `Conquistas · ${got.length} de ${TRO.length}`, 'conquistas'], ['hands', 'Meus ministérios', 'ministerios'], ['compass', 'Caminho vocacional', 'vocacao'], ['grid', 'Meus posts', 'meusposts'], ['eye', 'Como outros me veem', 'perfilpub'], ['fire2', 'Presença diária', 'presenca'], ['send', 'Convidar para o grupo', 'convidar'], ['bulb', 'Ideias para o app', 'ideias'], ['music', 'Música e playlist', 'musica'], ['bulb', 'Minhas curiosidades', 'curiosidades']].map(([i, a, r]) => `<button class="li" data-go="${r}"><span class="ico">${ic(i, 16)}</span><span class="lx"><b>${a}</b></span>${ic('next', 15)}</button>`).join('')}</div>`; },
   m: (v) => {
     $('#mfoto', v).onclick = fotoEditor;
-    $('#pedit', v).onclick = () => sheet(`<div class="h2">Editar perfil</div><span class="lbl">Nome</span><input class="inp" id="en" value="${esc(D.name)}"><span class="lbl">Biografia</span><textarea class="inp" id="eb" placeholder="Quem é você na caminhada?">${esc(D.bio)}</textarea><span class="lbl">Versículo ou frase</span><input class="inp" id="ev" value="${esc(D.verse)}"><span class="lbl">Santo de devoção</span><input class="inp" id="es" value="${esc(D.saint)}" placeholder="Ex.: Santo Agostinho"><span class="lbl">Seu aniversário (dd/mm)</span><input class="inp" id="eni" value="${esc(D.nasc || '')}" placeholder="dd/mm" inputmode="numeric"><button class="btn b-cream w mt" id="esv">Salvar</button>`, (s) => {
+    if ($('#pedit', v)) $('#pedit', v).onclick = () => sheet(`<div class="h2">Editar perfil</div><span class="lbl">Nome</span><input class="inp" id="en" value="${esc(D.name)}"><span class="lbl">Biografia</span><textarea class="inp" id="eb" placeholder="Quem é você na caminhada?">${esc(D.bio)}</textarea><span class="lbl">Versículo ou frase</span><input class="inp" id="ev" value="${esc(D.verse)}"><span class="lbl">Santo de devoção</span><input class="inp" id="es" value="${esc(D.saint)}" placeholder="Ex.: Santo Agostinho"><span class="lbl">Seu aniversário (dd/mm)</span><input class="inp" id="eni" value="${esc(D.nasc || '')}" placeholder="dd/mm" inputmode="numeric"><button class="btn b-cream w mt" id="esv">Salvar</button>`, (s) => {
       $('#esv', s).onclick = () => { const nz = $('#eni', s).value.trim(); if (/^\d{1,2}\/\d{1,2}$/.test(nz)) { const [a, b] = nz.split('/').map(Number); D.nasc = `${String(a).padStart(2, '0')}/${String(b).padStart(2, '0')}`; } D.name = $('#en', s).value.trim() || D.name; D.bio = $('#eb', s).value.trim(); D.verse = $('#ev', s).value.trim(); D.saint = $('#es', s).value.trim(); save(); closeSheet(true); render('v-fade'); };
     });
     $('#pvit', v).onclick = () => { const got = TRO.filter((x) => D.tro[x[0]]); if (!got.length) { toast('Conquiste troféus para mostrar aqui', 'trophy'); return; } sheet(`<div class="h2">Vitrine</div><p class="sm">Escolha até 3 conquistas.</p><div class="wrap">${got.map((x) => `<button class="ac ${D.vitrine.includes(x[0]) ? 'on' : ''}" data-v="${x[0]}">${esc(x[1])}</button>`).join('')}</div><button class="btn b-cream w mt" id="vsv">Salvar</button>`, (s) => {
@@ -2813,6 +2826,7 @@ route('config', {
   r: () => `${hd('Configurações')}
   <div class="glass card" style="padding:4px 14px">
     <div class="between" style="padding:12px 0;border-bottom:1px solid var(--line)"><div><b style="font-size:14px">Oferecer “Publicar” ao registrar</b><div class="xs">Postar é sempre sua escolha</div></div><button class="sw ${D.ask ? 'on' : ''}" id="cask" aria-label="Oferecer publicar"></button></div>
+    <div class="between" style="padding:12px 0;border-bottom:1px solid var(--line)"><div><b style="font-size:14px">Modo teste do check-in</b><div class="xs">Libera o check-in fora do sábado, para testar</div></div><button class="sw ${D.ckTeste ? 'on' : ''}" id="ckt" aria-label="Modo teste do check-in"></button></div>
     <div class="between" style="padding:12px 0"><div><b style="font-size:14px">Movimento reduzido</b><div class="xs">Chama parada, sem animações</div></div><button class="sw ${D.rm ? 'on' : ''}" id="crm" aria-label="Movimento reduzido"></button></div></div>
   <div class="sec"><b>Seus dados</b></div>
   <div class="glass card"><p class="sm" style="margin-top:0">Tudo fica neste aparelho. Faça backup de vez em quando: se apagar os dados do Safari ou trocar de celular, é o backup que traz tudo de volta.${D.lastBackup ? ` Último backup: ${fmtD(D.lastBackup)}.` : ''}</p>
@@ -2822,6 +2836,7 @@ route('config', {
   <p class="xs mt" style="text-align:center">Filhos da Esperança · versão de teste 2 · Comunidade Católica Paráclito</p>`,
   m: (v) => {
     $('#cask', v).onclick = (e) => { D.ask = !D.ask; save(); e.currentTarget.classList.toggle('on', D.ask); };
+    $('#ckt', v).onclick = (e) => { D.ckTeste = !D.ckTeste; save(); e.currentTarget.classList.toggle('on', D.ckTeste); };
     $('#crm', v).onclick = (e) => { D.rm = !D.rm; S.rm = D.rm; save(); e.currentTarget.classList.toggle('on', D.rm); };
     $('#bexp', v).onclick = async () => {
       try { const ph = await phAll().catch(() => ({})); const blob = new Blob([JSON.stringify({ app: 'filhos-da-esperanca', at: Date.now(), data: D, photos: ph })], { type: 'application/json' }); const name = `backup-filhos-${dkey()}.json`; const file = new File([blob], name, { type: 'application/json' });
@@ -2855,7 +2870,8 @@ if (R.quiz) { const om = R.quiz.m; R.quiz.m = (v, p) => { om && om(v, p); if ((p
 /* perfilpub e outros usam a foto */
 FE.avatar = (p, big = true) => avatarHTML(big ? 86 : 40);
 
-FE.APP = { novInfo: (id) => { const n = NOVM[id]; if (!n) return null; const w = novWin(n); return w ? (w.open ? 'aberta agora' : `em ${w.inDays} dias`) : null; }, D, save, registrar, doneToday, dkey, hd, EX, novoPost, count, tempoHoje, evangelhoSheet, weekStart, uid, setP };
+FE.APP = { fogoHTML: (n) => fogo(n), shrink, phPut, novInfo: (id) => { const n = NOVM[id]; if (!n) return null; const w = novWin(n); return w ? (w.open ? 'aberta agora' : `em ${w.inDays} dias`) : null; }, D, save, registrar, doneToday, dkey, hd, EX, novoPost, count, tempoHoje, evangelhoSheet, weekStart, uid, setP };
+Object.assign(FE.APP, { TRO, EXM, MIN, rankList, rankPos, avatarHTML, fogo, total, ptsSince, fotoEditor, intensity });
 /* ---------- início ---------- */
 (async () => {
   await new Promise((r) => setTimeout(r, 0));
@@ -3293,6 +3309,8 @@ const allAniv = () => [...(D.nasc ? [{ id: 'eu', n: (D.name || 'Eu') + ' (você)
 const dm = (s) => { const [d, m] = s.split('/').map(Number); return { d, m }; };
 const isToday = (s) => { const x = dm(s), t = new Date(); return x.d === t.getDate() && x.m === t.getMonth() + 1; };
 const daysTo = (s) => { const x = dm(s), t = new Date(); t.setHours(0, 0, 0, 0); let n = new Date(t.getFullYear(), x.m - 1, x.d); if (n < t) n = new Date(t.getFullYear() + 1, x.m - 1, x.d); return Math.round((n - t) / 864e5); };
+A.anivSemana = () => allAniv().some((a) => daysTo(a.d) <= 7);
+A.anivResumo = () => { const t = allAniv().filter((a) => isToday(a.d)); if (t.length) return `Hoje: ${t[0].n.split(' ')[0]} 🎉`; const m = new Date().getMonth() + 1; const n = allAniv().filter((a) => dm(a.d).m === m).length; return n ? `${n} neste mês` : 'Ver a lista'; };
 A.anivCard = () => { const L = allAniv().filter((a) => daysTo(a.d) <= 7).sort((a, b) => daysTo(a.d) - daysTo(b.d)); if (!L.length) return '';
   const hoje = L.filter((a) => isToday(a.d));
   return `<button class="glass card mt" data-go="aniversarios" style="width:100%;text-align:left;cursor:pointer;${hoje.length ? 'background:linear-gradient(160deg,#4a3a12,#1a1405);border-color:rgba(243,219,152,.4)' : ''}"><div class="between"><span class="xs" style="color:var(--gold2)">${ic('gift', 12)} ${hoje.length ? 'Aniversário hoje!' : 'Aniversariantes da semana'}</span>${ic('next', 14)}</div><div style="font-size:15px;margin-top:6px">${L.slice(0, 3).map((a) => `<b>${esc(a.n)}</b> <span class="xs">${isToday(a.d) ? '· hoje 🎉' : `· ${a.d}`}${a.t !== 'Aniversário' ? ' · ' + esc(a.t) : ''}</span>`).join('<br>')}</div></button>`; };
@@ -3421,6 +3439,100 @@ route('exame', {
 document.addEventListener('visibilitychange', () => { if (document.hidden) sel = {}; });
 }
 
+/* ===== check-in: QR code → selfie → confirmação ===== */
+{
+const { $, $$, esc, ic, route, render, sheet, closeSheet, toast, buzz } = FE;
+const A = FE.APP; const { D, save, hd, uid, registrar, doneToday, dkey } = A;
+const satKey = (d = new Date()) => { const x = new Date(d); x.setDate(x.getDate() + (6 - x.getDay())); return dkey(x); }; // o sábado desta semana (hoje, se for sábado)
+const codeFor = (k) => { let h = 7; for (const c of 'FE-PARACLITO-' + k) h = (h * 31 + c.charCodeAt(0)) >>> 0; return String(1000 + (h % 9000)); };
+const qrText = (k) => `FE-CHECKIN|${k}|${codeFor(k)}`;
+const validCode = (t) => { const k = satKey(); t = String(t || '').trim(); return t === qrText(k) || t === codeFor(k); };
+const ckOpen = () => { if (D.ckTeste) return true; const n = new Date(); return n.getDay() === 6 && (n.getHours() * 60 + n.getMinutes()) >= 18 * 60 && n.getHours() < 23; };
+let jsqrP = null;
+const loadJsQR = () => jsqrP || (jsqrP = new Promise((ok, no) => { if (window.jsQR) return ok(window.jsQR); const s = document.createElement('script'); s.src = 'https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.min.js'; s.onload = () => window.jsQR ? ok(window.jsQR) : no(new Error('jsQR')); s.onerror = () => { jsqrP = null; no(new Error('sem internet')); }; document.head.append(s); }));
+async function scanQR(onCode) {
+  const ov = document.createElement('div'); ov.style.cssText = 'position:absolute;inset:0;z-index:120;background:#000;display:flex;flex-direction:column';
+  ov.innerHTML = `<video playsinline muted style="flex:1;width:100%;object-fit:cover"></video><div style="position:absolute;inset:0;display:grid;place-items:center;pointer-events:none"><div style="width:240px;height:240px;border:3px solid #f3db98;border-radius:24px;box-shadow:0 0 0 2000px rgba(0,0,0,.45)"></div></div><div style="position:absolute;top:calc(var(--st) + 16px);left:16px;right:16px;text-align:center;color:#fff;font-weight:700">Aponte para o QR code da entrada</div><button class="btn b-cream" style="position:absolute;left:20px;right:20px;bottom:calc(var(--sb) + 24px)">Cancelar</button>`;
+  document.getElementById('app').append(ov);
+  let stream = null, run = true; const stop = () => { run = false; try { stream && stream.getTracks().forEach((t) => t.stop()); } catch (e) {} ov.remove(); };
+  ov.querySelector('button').onclick = stop;
+  try {
+    const jsQR = await loadJsQR();
+    stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' }, audio: false });
+    const v = ov.querySelector('video'); v.srcObject = stream; await v.play();
+    const c = document.createElement('canvas'); const x = c.getContext('2d', { willReadFrequently: true });
+    const loop = () => { if (!run) return; if (v.videoWidth) { const w = 480, h = Math.round(480 * v.videoHeight / v.videoWidth); c.width = w; c.height = h; x.drawImage(v, 0, 0, w, h); const r = jsQR(x.getImageData(0, 0, w, h).data, w, h); if (r && r.data) { buzz(60); stop(); onCode(r.data); return; } } setTimeout(loop, 220); };
+    loop();
+  } catch (e) { stop(); toast('Não consegui abrir o leitor. Digite o código.', 'qr'); codeSheet(onCode); }
+}
+function codeSheet(onCode) { sheet(`<div class="h2">Código do encontro</div><p class="sm">Digite o código de 4 números que aparece embaixo do QR code na entrada.</p><input class="inp" id="ckc" inputmode="numeric" maxlength="4" placeholder="0000" style="font-size:28px;text-align:center;letter-spacing:.3em"><button class="btn b-gold w mt" id="ckok">Validar</button>`, (s) => { $('#ckok', s).onclick = () => { const t = $('#ckc', s).value.trim(); closeSheet(true); onCode(t); }; }); }
+const ST = { step: 0, ph: null };
+route('checkin', {
+  amb: '#123d2a',
+  r: () => { const done = doneToday('encontro'); const open = ckOpen(); const c = FE.cd();
+    const steps = ['Ler o QR code', 'Tirar a selfie', 'Confirmar presença'];
+    const bar = `<div style="display:flex;gap:6px;margin:4px 0 16px">${steps.map((t, i) => `<div style="flex:1;text-align:center"><div style="height:5px;border-radius:3px;background:${done || i < ST.step ? '#2FA36F' : i === ST.step ? 'var(--gold2)' : 'rgba(246,238,223,.15)'}"></div><div class="xs" style="margin-top:4px;${i === ST.step && !done ? 'color:var(--ink);font-weight:700' : ''}">${i + 1}. ${t}</div></div>`).join('')}</div>`;
+    let body;
+    if (done) body = `<div style="text-align:center">${A.fogoHTML ? A.fogoHTML(170) : ''}<div class="h2 mt">Presença confirmada 🙏</div><p class="sm">Bom encontro! Esta é a presença que mais vale: +100.</p><button class="btn b-ghost w" data-go="nota">${ic('pen', 16)}Anotar a formação de hoje · +10</button></div>`;
+    else if (!open) body = `<div style="text-align:center;padding:10px 0"><div class="ico" style="margin:0 auto;width:64px;height:64px">${ic('qr', 30)}</div><div class="h2 mt">O check-in abre no sábado</div><p class="sm">Aberto aos sábados, das 18h às 23h. Faltam ${c.dd} dia(s), ${c.hh} h e ${c.mm} min.</p></div>`;
+    else if (ST.step === 0) body = `<div style="text-align:center"><div class="ico" style="margin:0 auto;width:72px;height:72px">${ic('qr', 34)}</div><div class="h2 mt">Leia o QR code da entrada</div><p class="sm">Ele confirma que você está no encontro e libera a selfie.</p><button class="btn b-gold w" id="cks">${ic('qr', 16)}Abrir leitor de QR code</button><button class="btn b-ghost w mt" id="ckd">Digitar o código</button></div>`;
+    else if (ST.step === 1) body = `<div style="text-align:center"><div class="ico" style="margin:0 auto;width:72px;height:72px;background:#2FA36F;color:#06140e">${ic('check', 34, 2.6)}</div><div class="h2 mt">QR validado!</div><p class="sm">Agora tire uma selfie, sozinho ou com a galera, para confirmar.</p><label class="btn b-gold w" style="cursor:pointer">${ic('grid', 16)}Tirar selfie<input type="file" accept="image/*" capture="user" id="ckf" style="display:none"></label></div>`;
+    else body = `<img src="${ST.ph}" alt="Selfie" style="width:100%;max-height:300px;object-fit:cover;border-radius:18px"><span class="lbl">Com quem você está? (opcional · +5 de fraternidade)</span><input class="inp" id="ckw" placeholder="Ex.: Ana, Pedro e Mariana"><div class="between" style="padding:10px 0"><div><b style="font-size:14px">Publicar no feed</b><div class="xs">Sempre sua escolha</div></div><button class="sw on" id="ckp" aria-label="Publicar no feed"></button></div><label class="chk" style="cursor:pointer"><input type="checkbox" id="ckk" style="width:20px;height:20px;accent-color:#2FA36F"> Quem aparece na foto topou ser publicado</label><button class="btn b-gold w mt" id="ckconf">${ic('check', 16, 2.4)}Confirmar presença · +100</button><button class="btn b-ghost w mt" id="ckredo">Tirar outra selfie</button>`;
+    return `${hd('Check-in do encontro', 'A presença principal · vale +100')}${done || !open ? '' : bar}${body}
+    <div class="glass card mt"><div class="sm" style="margin:0">Missa, adoração e caridade não são check-in: são atividades extras, comprovadas com foto no botão +.</div></div>`; },
+  m: (v) => {
+    const onCode = (t) => { if (validCode(t)) { ST.step = 1; toast('QR validado!', 'check'); } else toast('Código inválido para o encontro de hoje', 'x'); render('v-fade'); };
+    const s = $('#cks', v); if (s) s.onclick = () => scanQR(onCode);
+    const d = $('#ckd', v); if (d) d.onclick = () => codeSheet(onCode);
+    const f = $('#ckf', v); if (f) f.onchange = async (e) => { const fl = e.target.files[0]; if (!fl) return; try { ST.ph = await A.shrink(fl); ST.step = 2; render('v-fade'); } catch (er) { toast('Não consegui abrir a foto', 'x'); } };
+    const p = $('#ckp', v); if (p) p.onclick = () => p.classList.toggle('on');
+    const r = $('#ckredo', v); if (r) r.onclick = () => { ST.step = 1; ST.ph = null; render('v-fade'); };
+    const cf = $('#ckconf', v); if (cf) cf.onclick = async () => {
+      const com = $('#ckw', v).value.trim(); const pub = $('#ckp', v).classList.contains('on');
+      if (pub && com && !$('#ckk', v).checked) { toast('Confirme que eles topam aparecer', 'people'); return; }
+      let ph = 'ph_' + uid(); try { await A.phPut(ph, ST.ph); } catch (er) { ph = null; }
+      if (registrar('encontro', { ph, com, noToast: true })) { buzz(80); toast(`Presença confirmada! +100${com ? ' +5' : ''}`, 'fire2'); if (pub) A.novoPost({ type: 'pratica', k: 'encontro', pts: 100, ph, com }); }
+      ST.step = 0; ST.ph = null; render('v-fade');
+    };
+  }
+});
+route('qrencontro', {
+  r: () => { const k = satKey(); const txt = qrText(k);
+    return `${hd('QR do encontro', 'Para imprimir ou mostrar na entrada')}
+    <div class="glass card" style="text-align:center;background:#fff;color:#06140e"><img src="https://api.qrserver.com/v1/create-qr-code/?size=480x480&margin=10&data=${encodeURIComponent(txt)}" alt="QR code do encontro" style="width:240px;height:240px;display:block;margin:0 auto"><div style="font:700 13px var(--ui);margin-top:8px">Encontro de ${new Date(k + 'T12:00').toLocaleDateString('pt-BR', { day: 'numeric', month: 'long' })}</div><div style="font:800 34px var(--ui);letter-spacing:.3em;margin-top:4px">${codeFor(k)}</div><div style="font-size:12px">código para quem não conseguir ler o QR</div></div>
+    <p class="sm mt">O QR muda a cada sábado. Mostre na tela ou imprima e deixe na entrada.</p>
+    <p class="dep">${ic('shield', 14)} Na versão do grupo, só a coordenação vê esta tela, e o código é validado pelo servidor. A imagem do QR é gerada por um serviço gratuito na internet.</p>`; }
+});
+}
+
+/* ===== servir: pontos e prova ===== */
+{
+const { $, $$, esc, ic, route, render, toast } = FE;
+const A = FE.APP; const { D, save, hd, uid, registrar, doneToday, count } = A;
+const MINS = ['Acolhida', 'Música', 'Intercessão', 'Coroinhas', 'Dança e Artes', 'Comunicação', 'Decoração', 'Lanche do after', 'Formação', 'Liturgia'];
+route('servi', {
+  amb: '#2b2a12',
+  r: (p) => { const n = count('servir'); const next = [[1, 'Mãos estendidas'], [5, 'Servo fiel + símbolo Mãos que servem'], [15, 'Lava-pés + símbolo Bacia e toalha'], [50, 'Quem quiser ser o primeiro + Aura do servo']].find(([x]) => n < x);
+    return `${hd('Servir', 'Quem serve, reina · +40 por serviço')}
+    <div class="glass card" style="text-align:center;background:linear-gradient(160deg,#2b2a12,#141205)"><div class="ital goldtx" style="font-size:21px">“O Filho do Homem não veio para ser servido, mas para servir.”</div><div class="xs mt">Mc 10,45</div></div>
+    <div class="bento mt"><div class="c3 glass card" style="text-align:center"><div style="font:600 30px var(--ed)">${n}</div><div class="xs">serviços</div></div><div class="c3 glass card" style="text-align:center"><div style="font:600 30px var(--ed)">${n * 40}</div><div class="xs">pontos servindo</div></div></div>
+    ${next ? `<div class="glass card mt"><div class="between"><b>Próximo prêmio</b><span class="xs">${n}/${next[0]}</span></div><div class="bar mt"><i style="width:${(n / next[0]) * 100}%"></i></div><div class="sm mt">${esc(next[1])}</div></div>` : ''}
+    ${doneToday('servir') ? `<div class="glass card mt"><div class="chk ok"><span>${ic('check', 13, 3)}</span>Serviço de hoje registrado. Deus te pague!</div></div>` : `
+    <div class="sec"><b>Registrar serviço</b></div><div class="glass card"><span class="lbl" style="margin-top:0">Onde você serviu?</span><div class="wrap" id="sm">${MINS.map((x, i) => `<button class="ac ${(p.m || MINS[0]) === x ? 'on' : ''}" data-m="${x}">${x}</button>`).join('')}</div>
+    <p class="sm mt">Para comprovar, tire uma foto servindo: no posto, com a equipe, no material preparado.</p><div id="sv"></div>
+    <label class="btn b-gold w" style="cursor:pointer">${ic('grid', 16)}Tirar foto<input type="file" accept="image/*" capture="environment" id="sf" style="display:none"></label>
+    <button class="btn b-cream w mt" id="sok" disabled style="opacity:.5">Comprovar serviço · +40</button></div>`}
+    <button class="btn b-ghost w mt" data-go="servir">${ic('cal', 16)}Escalas e vagas do grupo</button>
+    <p class="dep">${ic('shield', 14)} Na versão do grupo, o responsável pelo ministério confirma o serviço.</p>`; },
+  m: (v, p) => {
+    let ph = null; const m = () => (p.m || MINS[0]);
+    $$('[data-m]', v).forEach((b) => b.onclick = () => { p.m = b.dataset.m; $$('[data-m]', v).forEach((x) => x.classList.toggle('on', x === b)); });
+    const f = $('#sf', v); if (f) f.onchange = async (e) => { const fl = e.target.files[0]; if (!fl) return; try { ph = await A.shrink(fl); $('#sv', v).innerHTML = `<img src="${ph}" alt="Foto" style="width:100%;border-radius:16px;margin-bottom:10px;max-height:240px;object-fit:cover">`; const b = $('#sok', v); b.disabled = false; b.style.opacity = 1; } catch (er) { toast('Não consegui abrir a foto', 'x'); } };
+    const ok = $('#sok', v); if (ok) ok.onclick = async () => { if (!ph) return; const key = 'ph_' + uid(); try { await A.phPut(key, ph); } catch (er) {} registrar('servir', { ph: key, min2: m() }); render('v-fade'); };
+  }
+});
+}
+
 /* ===== Vida dos Santos ===== */
 {
 const { $, $$, esc, ic, route, render, toast } = FE;
@@ -3460,6 +3572,7 @@ const SAN = [
 ];
 const GR = [...new Set(SAN.map((s) => s[4]))];
 A.santoBio = (nome) => SAN.find((s) => nome && nome.includes(s[1].replace(/^(São|Santo|Santa) /, '')));
+FE.APP.SAN = SAN; FE.APP.SGR = GR;
 route('santos', {
   r: (p) => { const g = p.g || 'Todos'; const q = (p.q || '').toLowerCase(); const L = SAN.filter((s) => (g === 'Todos' || s[4] === g) && (!q || (s[1] + s[5]).toLowerCase().includes(q)));
     return `${hd('Vida dos Santos', `${SAN.length} biografias`)}
@@ -3482,6 +3595,608 @@ route('santo', {
     $('#sint', v).onclick = () => { toast(`${s[1]}, rogai por nós 🙏`, 'hands'); if (Date.now() - t0 > 20000 && !doneToday('santo')) registrar('santo'); };
     $('#sdev', v).onclick = () => { D.saint = s[1]; save(); toast('Santo de devoção escolhido'); render('v-fade'); };
     const iv = setTimeout(() => { if (!doneToday('santo')) registrar('santo'); }, 30000); FE.S.anims.push(() => clearTimeout(iv));
+  }
+});
+}
+
+/* ===== Terços (vários tipos), personalização do terço e livro de orações ===== */
+{
+const { $, $$, esc, ic, route, render, sheet, closeSheet, toast, buzz } = FE;
+const A = FE.APP; const { D, save, hd, registrar, doneToday, count } = A;
+const O = {
+  sinal: 'Pelo sinal da santa cruz, livrai-nos, Deus, nosso Senhor, dos nossos inimigos. Em nome do Pai, do Filho e do Espírito Santo. Amém.',
+  credo: 'Creio em Deus Pai todo-poderoso, criador do céu e da terra; e em Jesus Cristo, seu único Filho, nosso Senhor; que foi concebido pelo poder do Espírito Santo; nasceu da Virgem Maria; padeceu sob Pôncio Pilatos, foi crucificado, morto e sepultado; desceu à mansão dos mortos; ressuscitou ao terceiro dia; subiu aos céus, está sentado à direita de Deus Pai todo-poderoso, donde há de vir a julgar os vivos e os mortos. Creio no Espírito Santo, na santa Igreja Católica, na comunhão dos santos, na remissão dos pecados, na ressurreição da carne, na vida eterna. Amém.',
+  pai: 'Pai nosso, que estais nos céus, santificado seja o vosso nome; venha a nós o vosso reino; seja feita a vossa vontade, assim na terra como no céu. O pão nosso de cada dia nos dai hoje; perdoai-nos as nossas ofensas, assim como nós perdoamos a quem nos tem ofendido; e não nos deixeis cair em tentação, mas livrai-nos do mal. Amém.',
+  ave: 'Ave Maria, cheia de graça, o Senhor é convosco; bendita sois vós entre as mulheres, e bendito é o fruto do vosso ventre, Jesus. Santa Maria, Mãe de Deus, rogai por nós, pecadores, agora e na hora da nossa morte. Amém.',
+  gloria: 'Glória ao Pai, ao Filho e ao Espírito Santo. Como era no princípio, agora e sempre. Amém.',
+  fatima: 'Ó meu Jesus, perdoai-nos, livrai-nos do fogo do inferno, levai as almas todas para o céu e socorrei principalmente as que mais precisarem da vossa misericórdia.',
+  salve: 'Salve, Rainha, Mãe de misericórdia, vida, doçura e esperança nossa, salve! A vós bradamos, os degredados filhos de Eva; a vós suspiramos, gemendo e chorando neste vale de lágrimas. Eia, pois, advogada nossa, esses vossos olhos misericordiosos a nós volvei; e depois deste desterro, mostrai-nos Jesus, bendito fruto do vosso ventre, ó clemente, ó piedosa, ó doce sempre Virgem Maria. Rogai por nós, santa Mãe de Deus, para que sejamos dignos das promessas de Cristo. Amém.'
+};
+function misterios(d = new Date()) {
+  const M = { g: ['Gozosos', ['A Anunciação do Anjo a Maria', 'A Visitação de Maria a Isabel', 'O Nascimento de Jesus', 'A Apresentação de Jesus no Templo', 'Jesus encontrado no Templo']], d: ['Dolorosos', ['A Agonia de Jesus no Horto', 'A Flagelação de Jesus', 'A Coroação de espinhos', 'Jesus carrega a cruz', 'A Crucifixão e morte de Jesus']], l: ['Luminosos', ['O Batismo de Jesus no Jordão', 'As Bodas de Caná', 'O Anúncio do Reino de Deus', 'A Transfiguração', 'A Instituição da Eucaristia']], gl: ['Gloriosos', ['A Ressurreição de Jesus', 'A Ascensão de Jesus ao Céu', 'A Vinda do Espírito Santo', 'A Assunção de Maria', 'A Coroação de Maria']] };
+  const k = ['gl', 'g', 'd', 'gl', 'l', 'd', 'g'][d.getDay()]; return { n: M[k][0], l: M[k][1] };
+}
+// [id, nome, quando, abertura, contaGrande, contaPequena, final, finalVezes]
+const TIPOS = [
+  ['mariano', 'Santo Terço', 'Todos os dias. Os mistérios mudam conforme o dia da semana.'],
+  ['misericordia', 'Terço da Misericórdia', 'De preferência às 15h, a hora da morte de Jesus. Ensinado por Jesus a Santa Faustina.', ['Pai-Nosso', O.pai, 'Ave-Maria', O.ave, 'Creio', O.credo], 'Eterno Pai, eu vos ofereço o Corpo e o Sangue, a Alma e a Divindade de vosso diletíssimo Filho, Nosso Senhor Jesus Cristo, em expiação dos nossos pecados e dos do mundo inteiro.', 'Pela sua dolorosa Paixão, tende misericórdia de nós e do mundo inteiro.', 'Deus Santo, Deus Forte, Deus Imortal, tende piedade de nós e do mundo inteiro.', 3],
+  ['providencia', 'Terço da Divina Providência', 'Nos momentos de necessidade, preocupação com o sustento, o trabalho ou a família.', ['Creio', O.credo], 'Mãe da Divina Providência: providenciai!', 'Deus provê, Deus proverá. Sua misericórdia não faltará!', O.salve, 1],
+  ['chagas', 'Terço das Santas Chagas', 'Para pedir misericórdia e cura da alma, meditando as chagas de Jesus.', ['Creio', O.credo], 'Eterno Pai, eu vos ofereço as Chagas de Nosso Senhor Jesus Cristo, para curar as de nossas almas.', 'Meu Jesus, perdão e misericórdia, pelos méritos de vossas santas Chagas.', 'Eterno Pai, eu vos ofereço as Chagas de Nosso Senhor Jesus Cristo, para curar as de nossas almas.', 3],
+  ['libertacao', 'Terço da Libertação', 'Quando se sente preso a algum vício, medo, mágoa ou tristeza.', ['Creio', O.credo], 'Se Jesus me libertar, serei verdadeiramente livre!', 'Jesus, tende piedade de mim! Jesus, curai-me! Jesus, salvai-me! Jesus, libertai-me!', O.salve, 1]
+];
+const TM = Object.fromEntries(TIPOS.map((t) => [t[0], t]));
+function steps(tipo) {
+  if (tipo === 'mariano') {
+    const M = misterios(); const s = [['Sinal da cruz', O.sinal], ['Creio', O.credo], ['Pai-Nosso', O.pai], ['Ave-Maria · pela fé', O.ave], ['Ave-Maria · pela esperança', O.ave], ['Ave-Maria · pela caridade', O.ave], ['Glória', O.gloria]];
+    M.l.forEach((m, d) => { s.push([`${d + 1}º mistério ${M.n.toLowerCase().replace(/s$/, '')}`, `Contemplamos: ${m}.`, d, -1, m]); s.push(['Pai-Nosso', O.pai, d, 0, m]); for (let a = 1; a <= 10; a++) s.push([`Ave-Maria · ${a} de 10`, O.ave, d, a, m]); s.push(['Glória', O.gloria, d, 11, m]); s.push(['Ó meu Jesus', O.fatima, d, 12, m]); });
+    s.push(['Salve Rainha', O.salve]); return s;
+  }
+  const t = TM[tipo]; const s = [['Sinal da cruz', O.sinal]];
+  for (let i = 0; i < t[3].length; i += 2) s.push([t[3][i], t[3][i + 1]]);
+  for (let d = 0; d < 5; d++) { s.push([`${d + 1}ª dezena · conta grande`, t[4], d, 0, `${d + 1}ª dezena`]); for (let a = 1; a <= 10; a++) s.push([`Conta ${a} de 10`, t[5], d, a, `${d + 1}ª dezena`]); }
+  for (let v = 1; v <= t[7]; v++) s.push([t[7] > 1 ? `Final · ${v} de ${t[7]}` : 'Oração final', t[6]]);
+  return s;
+}
+/* personalização do terço */
+const CONTAS = [['madeira', 'Madeira', 0, 'radial-gradient(circle at 35% 30%,#c8935a,#7a4a22)'], ['perola', 'Pérola', 5, 'radial-gradient(circle at 35% 30%,#fffdf7,#d8cfc0)'], ['rosas', 'Rosas', 10, 'radial-gradient(circle at 35% 30%,#ffc2d1,#c2456b)'], ['prata', 'Prata', 15, 'radial-gradient(circle at 35% 30%,#ffffff,#8c969f)'], ['ambar', 'Âmbar', 20, 'radial-gradient(circle at 35% 30%,#ffe3a1,#c27a12)'], ['cristal', 'Cristal azul', 25, 'radial-gradient(circle at 35% 30%,#e8f4ff,#5b8fcf)'], ['granada', 'Granada', 35, 'radial-gradient(circle at 35% 30%,#ff9a9a,#7a0f1f)'], ['lapis', 'Lápis-lazúli', 40, 'radial-gradient(circle at 35% 30%,#8fb0ff,#1a2a7a)'], ['ouro', 'Ouro', 50, 'radial-gradient(circle at 35% 30%,#fff3c4,#b38b3a)'], ['onix', 'Ônix', 60, 'radial-gradient(circle at 35% 30%,#7a7a7a,#0a0a0a)'], ['esmeralda', 'Esmeralda', 75, 'radial-gradient(circle at 35% 30%,#b8f5d5,#1E6E48)'], ['vitral', 'Vitral', 100, 'conic-gradient(#8FB3D9,#c98b8b,#d7b46a,#2FA36F,#a995d6,#8FB3D9)'], ['luz', 'Contas de luz', 150, 'radial-gradient(circle at 50% 50%,#fffef5,#f3db98 55%,#c9a54a)'],
+  ['misericordia', 'Raios da Misericórdia', 'tp:misericordia:7', 'linear-gradient(90deg,#f2f6ff 50%,#d84a4a 50%)', '7 Terços da Misericórdia'], ['providencia', 'Trigo da Providência', 'tp:providencia:7', 'radial-gradient(circle at 35% 30%,#fff1b8,#c9a03a)', '7 Terços da Providência'], ['chagas', 'Rubi das Chagas', 'tp:chagas:7', 'radial-gradient(circle at 35% 30%,#ff7a7a,#5a0a12)', '7 Terços das Chagas'], ['libertacao', 'Correntes quebradas', 'tp:libertacao:7', 'radial-gradient(circle at 35% 30%,#d9e3ea,#4a5560)', '7 Terços da Libertação'], ['mariano', 'Manto de Maria', 'tp:mariano:30', 'radial-gradient(circle at 35% 30%,#d8ecff,#2f5fa8)', '30 Santos Terços']];
+const FUNDOS = [['noite', 'Noite', 0, 'radial-gradient(circle at 50% 40%,#1f2b44,#0a0f18)'], ['estrelas', 'Céu estrelado', 10, 'radial-gradient(1px 1px at 20% 30%,#fff,transparent),radial-gradient(1px 1px at 70% 20%,#fff,transparent),radial-gradient(1.5px 1.5px at 40% 80%,#fff,transparent),radial-gradient(1px 1px at 85% 65%,#fff,transparent),radial-gradient(circle at 50% 40%,#1b2350,#05070f)'], ['aurora', 'Aurora', 20, 'linear-gradient(180deg,#2b1a3a,#a3506b 60%,#f2b36a)'], ['capela', 'Capela', 30, 'radial-gradient(circle at 50% 30%,rgba(243,219,152,.35),transparent 60%),linear-gradient(#2b2416,#0c0a06)'], ['mar', 'Mar da Galileia', 45, 'linear-gradient(180deg,#1a3a5a,#0f5a6b 55%,#0a2a3a)'], ['jardim', 'Jardim de Maria', 60, 'radial-gradient(circle at 50% 40%,#3d1f2b,#100a0d)'], ['vitral', 'Vitral da catedral', 90, 'conic-gradient(from 45deg,#1a2a5a,#5a1a2a,#5a4a1a,#1a4a2a,#3a1a5a,#1a2a5a)'], ['gruta', 'Gruta de Lourdes', 'tp:mariano:15', 'radial-gradient(ellipse at 70% 30%,rgba(216,236,255,.35),transparent 40%),linear-gradient(160deg,#4a4640,#1a1814)', '15 Santos Terços'], ['misericordia', 'Hora da Misericórdia', 'tp:misericordia:15', 'linear-gradient(100deg,rgba(242,246,255,.25),transparent 45%),linear-gradient(80deg,transparent 55%,rgba(216,74,74,.3)),#10131c', '15 Terços da Misericórdia'], ['pentecostes', 'Fogo de Pentecostes', 'tro:p10000', 'radial-gradient(circle at 50% 90%,#c0392b,#3a0f0a 70%)', 'Conquista: 10.000 pontos']];
+const CRUZES = [['nenhuma', 'Sem crucifixo', 0], ['simples', 'Cruz simples', 3], ['tau', 'Tau franciscano', 12], ['bento', 'Medalha de São Bento', 25], ['raios', 'Cruz radiante', 45], ['milagrosa', 'Medalha Milagrosa', 'tp:mariano:20', '20 Santos Terços'], ['misericordia', 'Cruz da Misericórdia', 'tp:misericordia:10', '10 Terços da Misericórdia'], ['ouro', 'Crucifixo de ouro', 80]];
+const BRILHOS = [['ouro', 'Dourado', 0, '#f3db98'], ['branco', 'Branco', 8, '#ffffff'], ['azul', 'Azul mariano', 18, '#8fc4ff'], ['rosa', 'Rosa', 28, '#ff9ec1'], ['verde', 'Esperança', 40, '#7fe0a8'], ['fogo', 'Fogo do Espírito', 'tp:any7', '#ff8a3d', 'Rezar os 5 tipos de terço']];
+const CRUZSVG = (k) => { const g = '#e0bc5a', d = '#5a4210';
+  return ({ simples: `<path d="M-3 -14h6v8h8v6h-8v18h-6v-18h-8v-6h8z" fill="#c8935a" stroke="#4a2a10" stroke-width="1.2"/>`,
+    tau: `<path d="M-12 -12h24v6h-9v24h-6v-24h-9z" fill="#c8935a" stroke="#4a2a10" stroke-width="1.2"/>`,
+    bento: `<path d="M-3 -18h6v8h8v6h-8v8h-6v-8h-8v-6h8z" fill="${g}" stroke="${d}"/><circle cy="-7" r="5" fill="${g}" stroke="${d}"/><path d="M-1 -11v8M-4 -7h8" stroke="${d}" stroke-width="1.2"/>`,
+    raios: `${Array.from({ length: 12 }, (_, i) => { const a = i / 12 * 6.283; return `<path d="M${Math.cos(a) * 9} ${Math.sin(a) * 9 - 3}L${Math.cos(a) * 17} ${Math.sin(a) * 17 - 3}" stroke="#f3db98" stroke-width="1.5"/>`; }).join('')}<path d="M-2.5 -14h5v7h7v5h-7v16h-5v-16h-7v-5h7z" fill="${g}" stroke="${d}"/>`,
+    milagrosa: `<ellipse rx="10" ry="13" fill="#d8ecff" stroke="#2f5fa8" stroke-width="2"/><path d="M-5 5l3 -9 2 5 2 -5 3 9" stroke="#2f5fa8" stroke-width="1.6" fill="none"/><path d="M0 -10v6M-3 -7h6" stroke="#2f5fa8" stroke-width="1.5"/>`,
+    misericordia: `<path d="M0 -4L-8 18h7zM0 -4L8 18h-7z" fill="#f2f6ff" opacity=".9"/><path d="M0 -4L1 18h7z" fill="#d84a4a"/><path d="M-2.5 -16h5v6h6v5h-6v10h-5v-10h-6v-5h6z" fill="#f4f1ea" stroke="#8a8270"/>`,
+    ouro: `<path d="M-3 -16h6v9h9v6h-9v21h-6v-21h-9v-6h9z" fill="url(#cg)" stroke="${d}" stroke-width="1.2"/><circle cy="-4" r="2" fill="${d}"/><defs><linearGradient id="cg"><stop offset="0" stop-color="#fff3c4"/><stop offset="1" stop-color="#b38b3a"/></linearGradient></defs>` })[k] || ''; };
+const TIPOS_IDS = ['mariano', 'misericordia', 'providencia', 'chagas', 'libertacao'];
+const nTp = (tp) => D.log.filter((l) => l.k === 'terco' && (l.min2 || 'mariano') === tp).length;
+const okReq = (r) => { if (typeof r === 'number') return nT() >= r; const [a, b, c] = r.split(':'); if (a === 'tp' && b === 'any7') return TIPOS_IDS.every((t) => nTp(t) > 0); if (a === 'tp') return nTp(b) >= +c; if (a === 'tro') return !!(D.tro && D.tro[b]); return false; };
+const reqTxt = (it) => typeof it[2] === 'number' ? `${it[2]} terços` : it[4] || it[3];
+D.tskin = Object.assign({ conta: 'madeira', fundo: 'noite', cruz: 'nenhuma', brilho: 'ouro' }, D.tskin || {});
+const nT = () => count('terco');
+
+const T = { tipo: 'mariano', i: 0, last: 0 };
+route('terco', {
+  amb: '#1f2b44',
+  r: () => {
+    const St = steps(T.tipo); const i = Math.min(T.i, St.length - 1); const st = St[i]; const dz = st[2];
+    const pos = st[3] === undefined ? -1 : st[3]; const conta = CONTAS.find((c) => c[0] === D.tskin.conta) || CONTAS[0]; const fundo = FUNDOS.find((f) => f[0] === D.tskin.fundo) || FUNDOS[0]; const gl = (BRILHOS.find((x) => x[0] === D.tskin.brilho) || BRILHOS[0])[3]; const cz = D.tskin.cruz;
+    const R = 92, C = 110; const pts = Array.from({ length: 12 }, (_, k) => { const a = -Math.PI / 2 + (k / 12) * 6.283; return [C + Math.cos(a) * R, C + Math.sin(a) * R]; });
+    const tipo = TM[T.tipo];
+    return `${hd(tipo[1], T.tipo === 'mariano' ? `Mistérios ${misterios().n} · ${Math.round((i / (St.length - 1)) * 100)}%` : `${Math.round((i / (St.length - 1)) * 100)}% rezado`, `<button class="ib" id="tsk" aria-label="Personalizar o terço">${ic('sparkle', 18)}</button>`)}
+    ${i === 0 ? `<div class="hs mb">${TIPOS.map((t) => `<button class="ac ${T.tipo === t[0] ? 'on' : ''}" data-tp="${t[0]}">${({ mariano: 'Santo Terço', misericordia: 'Misericórdia', providencia: 'Providência', chagas: 'Santas Chagas', libertacao: 'Libertação' })[t[0]]}</button>`).join('')}</div><div class="glass card mb"><div class="xs">Quando rezar</div><div class="sm" style="margin:2px 0 0;color:var(--ink)">${esc(tipo[2])}</div></div>` : ''}
+    <div style="border-radius:24px;padding:12px 0;background:${fundo[3]};display:flex;align-items:center;gap:6px;flex-direction:column">
+      <div style="position:relative;width:220px;height:220px">${pts.map(([x, y], k) => `<span style="position:absolute;left:${x}px;top:${y}px;width:${k === 0 ? 22 : 15}px;height:${k === 0 ? 22 : 15}px;transform:translate(-50%,-50%);border-radius:50%;background:${conta[3]};opacity:${dz !== undefined && k < pos ? 1 : dz !== undefined && k === pos ? 1 : 0.35};box-shadow:${dz !== undefined && k === pos ? `0 0 0 3px ${gl},0 0 18px ${gl}` : 'none'};transition:all .3s"></span>`).join('')}
+      <div style="position:absolute;inset:40px;display:grid;place-items:center;text-align:center"><div><div class="xs">${dz !== undefined ? (T.tipo === 'mariano' ? `${dz + 1}º mistério` : 'Dezena') : i < 7 ? 'Início' : 'Final'}</div><div style="font:600 15px/1.25 var(--ed);margin-top:4px">${esc(st[4] || st[0])}</div></div></div></div>
+      ${cz !== 'nenhuma' ? `<svg width="44" height="46" viewBox="-22 -22 44 46" style="margin-top:-14px;filter:drop-shadow(0 0 6px ${gl}66)" aria-hidden="true">${CRUZSVG(cz)}</svg>` : ''}<div class="xs" style="color:rgba(255,255,255,.75)">${esc(st[0])}</div>
+    </div>
+    <div class="glass card mt" style="max-height:38vh;overflow:auto"><p style="font:400 18px/1.6 var(--ed);margin:0">${esc(st[1])}</p></div>
+    <div style="display:flex;gap:10px;margin-top:12px"><button class="btn b-ghost" id="bprev" aria-label="Voltar">${ic('back')}</button><button class="btn b-gold w" id="bnext">${i === St.length - 1 ? 'Concluir · +15' : 'Avançar'}</button></div>
+    <div class="between mt"><button class="lnk" id="brst">Recomeçar</button><span class="xs">${nT()} terços rezados</span></div>`;
+  },
+  m: (v) => {
+    const St = steps(T.tipo); const n = St.length;
+    const adv = (d) => {
+      if (d > 0) { const st = St[Math.min(T.i, n - 1)]; const need = Math.min(3000, 400 + st[1].length * 8); if (Date.now() - T.last < need) { toast('Com calma 🙏', 'hands'); return; } }
+      T.last = Date.now(); buzz(8); T.i = Math.max(0, T.i + d);
+      if (T.i >= n) { T.i = 0; registrar('terco', { min2: T.tipo }); render('v-fade'); return; } render('v-fade');
+    };
+    if (!T.last) T.last = Date.now();
+    $('#bnext', v).onclick = () => adv(1); $('#bprev', v).onclick = () => adv(-1); $('#brst', v).onclick = () => { T.i = 0; T.last = Date.now(); render('v-fade'); };
+    $$('[data-tp]', v).forEach((b) => b.onclick = () => { T.tipo = b.dataset.tp; T.i = 0; T.last = Date.now(); render('v-fade'); });
+    $('#tsk', v).onclick = () => FE.go('tercoskin');
+  }
+});
+const GRUPOS = [['conta', 'Contas', CONTAS, (it) => `<span style="width:30px;height:30px;border-radius:50%;background:${it[3]}"></span>`], ['fundo', 'Fundo', FUNDOS, (it) => `<span style="width:44px;height:30px;border-radius:8px;background:${it[3]}"></span>`], ['cruz', 'Crucifixo', CRUZES, (it) => it[0] === 'nenhuma' ? `<span style="width:30px;height:30px;display:grid;place-items:center;opacity:.5">—</span>` : `<svg width="30" height="32" viewBox="-22 -22 44 46">${CRUZSVG(it[0])}</svg>`], ['brilho', 'Brilho da conta atual', BRILHOS, (it) => `<span style="width:22px;height:22px;border-radius:50%;background:#7a4a22;box-shadow:0 0 0 3px ${it[3]},0 0 14px ${it[3]}"></span>`]];
+route('tercoskin', {
+  r: () => { const tot = GRUPOS.reduce((n, g) => n + g[2].length, 0), lib = GRUPOS.reduce((n, g) => n + g[2].filter((it) => okReq(it[2])).length, 0);
+    return `${hd('Personalizar o terço', `${nT()} terços rezados · ${lib} de ${tot} liberados`)}
+  <p class="sm">Cada terço rezado até o fim conta. Alguns prêmios são exclusivos de um tipo de terço.</p>
+  <div class="hs mb">${TIPOS_IDS.map((t) => `<span class="pill">${TM[t][1].replace('Terço d', 'D')}: ${nTp(t)}</span>`).join('')}</div>
+  ${GRUPOS.map(([key, nome, L, sw]) => `<div class="sec"><b>${nome}</b></div><div class="sk">${L.map((it) => { const ok = okReq(it[2]), on = D.tskin[key] === it[0]; return `<button class="${on ? 'on' : ''} ${ok ? '' : 'lk'}" data-g="${key}" data-k="${it[0]}" data-ok="${ok ? 1 : 0}">${sw(it)}<span>${it[1]}</span><small>${ok ? (on ? 'Em uso' : 'Liberado') : esc(reqTxt(it))}</small></button>`; }).join('')}</div>`).join('')}`; },
+  m: (v) => {
+    $$('[data-g]', v).forEach((b) => b.onclick = () => { if (b.dataset.ok !== '1') { toast('Continue rezando para liberar 🙏', 'lock'); return; } D.tskin[b.dataset.g] = b.dataset.k; save(); render('v-fade'); });
+  }
+});
+
+/* ===== Livro de orações ===== */
+const ORA = [
+  ['Essenciais', [
+    ['Sinal da Cruz', 'Ao começar e terminar qualquer oração, ao acordar, ao sair de casa, ao passar diante de uma igreja.', O.sinal],
+    ['Pai-Nosso', 'A oração que o próprio Jesus ensinou (Mt 6,9-13). Em qualquer momento, e em toda Missa.', O.pai],
+    ['Ave-Maria', 'Para pedir a intercessão de Nossa Senhora. É a base do terço.', O.ave],
+    ['Glória ao Pai', 'Para louvar a Santíssima Trindade. Ao fim de cada dezena do terço e dos salmos.', O.gloria],
+    ['Creio (Símbolo dos Apóstolos)', 'É o resumo da nossa fé. No início do terço e para renovar a fé.', O.credo],
+    ['Ato de contrição', 'Na confissão, depois do exame de consciência e antes de dormir.', 'Meu Deus, eu me arrependo de todo o coração de vos ter ofendido, porque sois tão bom e amável. Prometo, com a vossa graça, esforçar-me para ser bom. Meu Jesus, misericórdia!'],
+    ['Ato de esperança', 'Nos dias difíceis. É a oração da virtude que dá nome ao nosso grupo.', 'Meu Deus, espero com firme confiança que, pelos merecimentos de Jesus Cristo, me dareis a graça neste mundo e a glória eterna no outro, porque assim o prometestes, vós que sois fiel às vossas promessas. Amém.']]],
+  ['Espírito Santo', [
+    ['Vinde, Espírito Santo', 'Antes de rezar, estudar, tomar decisões e em todo encontro do grupo. É a oração do carisma Paráclito.', 'Vinde, Espírito Santo, enchei os corações dos vossos fiéis e acendei neles o fogo do vosso amor.\nV. Enviai o vosso Espírito e tudo será criado.\nR. E renovareis a face da terra.\nOremos: Ó Deus, que instruístes os corações dos vossos fiéis com a luz do Espírito Santo, concedei-nos que no mesmo Espírito saibamos o que é reto e gozemos sempre da sua consolação. Por Cristo, Senhor nosso. Amém.']]],
+  ['Nossa Senhora', [
+    ['Salve Rainha', 'Ao final do terço e quando precisar do colo da Mãe.', O.salve],
+    ['O Anjo do Senhor (Angelus)', 'Tradicionalmente às 6h, ao meio-dia e às 18h. No Tempo Pascal, reza-se o Rainha do Céu.', 'V. O Anjo do Senhor anunciou a Maria.\nR. E ela concebeu do Espírito Santo.\nAve Maria…\nV. Eis aqui a serva do Senhor.\nR. Faça-se em mim segundo a vossa palavra.\nAve Maria…\nV. E o Verbo se fez carne.\nR. E habitou entre nós.\nAve Maria…\nV. Rogai por nós, santa Mãe de Deus.\nR. Para que sejamos dignos das promessas de Cristo.\nOremos: Infundi, Senhor, nós vos pedimos, a vossa graça em nossas almas, para que nós, que pela anunciação do Anjo conhecemos a encarnação de Cristo, vosso Filho, por sua paixão e morte na cruz sejamos conduzidos à glória da ressurreição. Pelo mesmo Cristo, Senhor nosso. Amém.'],
+    ['Rainha do Céu (Regina Caeli)', 'Substitui o Angelus no Tempo Pascal, da Páscoa até Pentecostes.', 'Rainha do céu, alegrai-vos, aleluia!\nPorque aquele que merecestes trazer em vosso seio, aleluia!\nRessuscitou como disse, aleluia!\nRogai a Deus por nós, aleluia!\nV. Exultai e alegrai-vos, ó Virgem Maria, aleluia!\nR. Porque o Senhor ressuscitou verdadeiramente, aleluia!\nOremos: Ó Deus, que vos dignastes alegrar o mundo com a ressurreição do vosso Filho, Nosso Senhor Jesus Cristo, concedei-nos, vos suplicamos, que por sua Mãe, a Virgem Maria, alcancemos as alegrias da vida eterna. Pelo mesmo Cristo, Senhor nosso. Amém.'],
+    ['À vossa proteção', 'A oração mais antiga a Nossa Senhora que se conhece (século III). Nos perigos e aflições.', 'À vossa proteção recorremos, santa Mãe de Deus; não desprezeis as nossas súplicas em nossas necessidades, mas livrai-nos sempre de todos os perigos, ó Virgem gloriosa e bendita.'],
+    ['Lembrai-vos (Memorare)', 'Nos pedidos difíceis, com confiança de filho.', 'Lembrai-vos, ó piíssima Virgem Maria, que nunca se ouviu dizer que algum daqueles que têm recorrido à vossa proteção, implorado a vossa assistência e reclamado o vosso socorro fosse por vós desamparado. Animado eu, pois, com igual confiança, a vós, ó Virgem entre todas singular, como a Mãe recorro, de vós me valho e, gemendo sob o peso dos meus pecados, me prostro a vossos pés. Não desprezeis as minhas súplicas, ó Mãe do Verbo de Deus humanado, mas dignai-vos de as ouvir propícia e de me alcançar o que vos rogo. Amém.'],
+    ['Consagração a Nossa Senhora', 'Pela manhã, para entregar o dia inteiro a Maria.', 'Ó minha Senhora e também minha Mãe, eu me ofereço inteiramente todo a vós. E, em prova da minha devoção para convosco, eu vos consagro neste dia meus olhos, meus ouvidos, minha boca, meu coração e inteiramente todo o meu ser. E porque assim sou vosso, ó incomparável Mãe, guardai-me e defendei-me como coisa e propriedade vossa. Amém.']]],
+  ['Proteção', [
+    ['Santo Anjo', 'Ao acordar, ao sair de casa, numa viagem e antes de dormir. Ensine às crianças!', 'Santo Anjo do Senhor, meu zeloso guardador, se a ti me confiou a piedade divina, sempre me rege, me guarda, me governa e me ilumina. Amém.'],
+    ['São Miguel Arcanjo', 'Nas tentações, no medo e no combate espiritual. Muitas paróquias rezam ao fim da Missa.', 'São Miguel Arcanjo, defendei-nos no combate, sede o nosso refúgio contra as maldades e ciladas do demônio. Ordene-lhe Deus, instantemente o pedimos, e vós, príncipe da milícia celeste, pela virtude divina, precipitai no inferno a satanás e a todos os espíritos malignos que andam pelo mundo para perder as almas. Amém.'],
+    ['Oração de São Bento (da Medalha)', 'Para proteção contra o mal e nas tentações. São as palavras gravadas na medalha de São Bento.', 'A Cruz Sagrada seja a minha luz, não seja o dragão o meu guia.\nRetira-te, satanás! Nunca me aconselhes coisas vãs.\nÉ mau o que tu me ofereces: bebe tu mesmo os teus venenos!'],
+    ['Ó meu Jesus (oração de Fátima)', 'Ao fim de cada dezena do terço, como pediu Nossa Senhora em Fátima.', O.fatima]]],
+  ['Eucaristia', [
+    ['Alma de Cristo', 'Depois de comungar, em ação de graças.', 'Alma de Cristo, santificai-me.\nCorpo de Cristo, salvai-me.\nSangue de Cristo, inebriai-me.\nÁgua do lado de Cristo, lavai-me.\nPaixão de Cristo, confortai-me.\nÓ bom Jesus, ouvi-me.\nDentro de vossas chagas, escondei-me.\nNão permitais que eu me separe de vós.\nDo espírito maligno, defendei-me.\nNa hora da minha morte, chamai-me\ne mandai-me ir para vós,\npara que com vossos santos vos louve\npor todos os séculos dos séculos. Amém.'],
+    ['Comunhão espiritual', 'Quando não puder comungar: em casa, numa Missa transmitida ou diante do sacrário.', 'Meu Jesus, eu creio que estais presente no Santíssimo Sacramento. Amo-vos sobre todas as coisas e desejo receber-vos em minha alma. Já que agora não posso receber-vos sacramentalmente, vinde ao menos espiritualmente ao meu coração. Como se já vos tivesse recebido, eu vos abraço e me uno inteiramente a vós. Não permitais que de vós me separe. Amém.']]],
+  ['Momentos do dia', [
+    ['Oferecimento do dia', 'Logo ao acordar, para oferecer tudo a Deus.', 'Ó Jesus, por meio do Coração Imaculado de Maria, eu vos ofereço as orações, os trabalhos, as alegrias e os sofrimentos deste dia, por todas as intenções do vosso Sagrado Coração. Amém.'],
+    ['Antes das refeições', 'Antes de comer, em casa ou fora.', 'Abençoai, Senhor, a nós e a estes alimentos que vamos tomar. Dai pão a quem tem fome e fome de justiça a quem tem pão. Amém.'],
+    ['Oração da noite', 'Antes de dormir, depois de um breve exame do dia.', 'Em vossas mãos, Senhor, entrego o meu espírito. Obrigado por este dia. Perdoai o que fiz de errado, guardai a minha família e dai-me um sono tranquilo. Santo Anjo, velai por mim. Amém.']]],
+  ['Pelos outros', [
+    ['Pelos falecidos (Eterno descanso)', 'Pelos que já partiram, ao passar por um cemitério e em Finados.', 'Dai-lhes, Senhor, o descanso eterno,\ne brilhe para eles a vossa luz.\nDescansem em paz. Amém.'],
+    ['Oração pela paz', 'Por quem está em conflito, por nós mesmos e pelo mundo. Tradicionalmente atribuída a São Francisco.', 'Senhor, fazei-me instrumento de vossa paz.\nOnde houver ódio, que eu leve o amor;\nonde houver ofensa, que eu leve o perdão;\nonde houver discórdia, que eu leve a união;\nonde houver dúvida, que eu leve a fé;\nonde houver erro, que eu leve a verdade;\nonde houver desespero, que eu leve a esperança;\nonde houver tristeza, que eu leve a alegria;\nonde houver trevas, que eu leve a luz.\nÓ Mestre, fazei que eu procure mais\nconsolar que ser consolado;\ncompreender que ser compreendido;\namar que ser amado.\nPois é dando que se recebe,\né perdoando que se é perdoado,\ne é morrendo que se vive para a vida eterna.']]]
+];
+route('oracoes', {
+  r: (p) => { const c = p.c || ORA[0][0]; const L = ORA.find((x) => x[0] === c)[1];
+    return `${hd('Orações', 'Para aprender e rezar quando precisar')}
+    <div class="hs mb">${ORA.map(([n]) => `<button class="ac ${c === n ? 'on' : ''}" data-c="${n}">${n}</button>`).join('')}</div>
+    <div class="stack">${L.map(([n, q], i) => `<button class="glass card li" data-o="${i}" style="border-radius:18px;padding:14px"><span class="ico">${ic('hands', 16)}</span><span class="lx"><b>${n}</b><span>${esc(q)}</span></span>${ic('next', 15)}</button>`).join('')}</div>
+    <button class="btn b-ghost w mt" data-go="terco">${ic('rosary', 16)}Terços: Santo Terço, Misericórdia, Providência e outros</button>`; },
+  m: (v, p) => {
+    $$('[data-c]', v).forEach((b) => b.onclick = () => A.setP({ c: b.dataset.c }));
+    const c = p.c || ORA[0][0]; const L = ORA.find((x) => x[0] === c)[1];
+    $$('[data-o]', v).forEach((b) => b.onclick = () => { const [n, q, t] = L[+b.dataset.o]; const t0 = Date.now();
+      sheet(`<div class="h2">${n}</div><div class="glass card" style="margin:8px 0 12px"><div class="xs">Quando rezar</div><div class="sm" style="margin:2px 0 0;color:var(--ink)">${esc(q)}</div></div><p style="font:400 18px/1.65 var(--ed);white-space:pre-wrap;margin:0">${esc(t)}</p><button class="btn b-gold w mt" id="orz">${ic('check', 16, 2.4)}Rezei${doneToday('oracao') ? '' : ' · +2'}</button>`, (s) => {
+        $('#orz', s).onclick = () => { if (Date.now() - t0 < Math.min(20000, t.length * 40)) { toast('Reze com calma 🙏', 'hands'); return; } closeSheet(); if (!doneToday('oracao')) registrar('oracao', { noToast: true }); toast('Amém 🙏', 'hands'); };
+      }); });
+  }
+});
+}
+
+/* ===== Avisos da coordenação ===== */
+{
+const { $, $$, esc, ic, route, render, sheet, closeSheet, toast, go } = FE;
+const A = FE.APP; const { D, save, hd } = A;
+const TIPO = { aviso: ['Aviso', 'bell', '#d7b46a'], urgente: ['Urgente', 'heart', '#e8907a'], evento: ['Evento', 'star', '#8FB3D9'], servico: ['Escala de serviço', 'hands', '#7fd1a8'] };
+if (!D.avisos) {
+  const t = Date.now();
+  D.avisos = [
+    { id: 'ex1', tipo: 'evento', t: 'Exemplo · Encontro deste sábado', txt: 'Encontro às 19h, na Rua Julio Cesar, 901. Chegue um pouquinho antes para o momento de acolhida. Traga sua Bíblia!', ts: t, fix: true, ex: true },
+    { id: 'ex2', tipo: 'servico', t: 'Exemplo · Escala de serviço', txt: 'Assim aparecerá a escala da semana: quem fica na acolhida, na música, na intercessão e na arrumação do espaço.', ts: t - 3600e3, ex: true },
+    { id: 'ex3', tipo: 'aviso', t: 'Exemplo · Como funcionam os avisos', txt: 'Os coordenadores publicam aqui os avisos do grupo. Eles aparecem na primeira página de todo mundo, com o mais importante fixado no topo.', ts: t - 7200e3, ex: true }
+  ];
+  D.avisosLidos = []; save();
+}
+const hoje = () => new Date().toISOString().slice(0, 10);
+const ativos = () => D.avisos.filter((a) => !a.ate || a.ate >= hoje()).sort((a, b) => (b.fix ? 1 : 0) - (a.fix ? 1 : 0) || (b.tipo === 'urgente') - (a.tipo === 'urgente') || b.ts - a.ts);
+const naoLidos = () => ativos().filter((a) => !D.avisosLidos.includes(a.id)).length;
+const fmt = (s) => { if (!s) return ''; const [y, m, d] = s.split('-'); return new Date(+y, m - 1, +d).toLocaleDateString('pt-BR', { weekday: 'short', day: 'numeric', month: 'short' }); };
+const item = (a, big) => { const [n, i, c] = TIPO[a.tipo] || TIPO.aviso; const novo = !D.avisosLidos.includes(a.id);
+  return `<button class="glass card" data-av="${a.id}" style="display:flex;gap:12px;align-items:flex-start;width:100%;text-align:left;border-left:3px solid ${c};${big ? '' : 'padding:12px 14px'}">
+  <span class="ico" style="color:${c}">${ic(i, 18)}</span><span style="flex:1;min-width:0"><span class="xs" style="color:${c}">${n}${a.fix ? ' · fixado' : ''}${a.data ? ` · ${fmt(a.data)}` : ''}${novo ? ' · <b style="color:var(--gold2)">novo</b>' : ''}</span>
+  <b style="display:block;font-size:15px;margin-top:2px">${esc(a.t)}</b><span class="sm" style="display:-webkit-box;-webkit-line-clamp:${big ? 4 : 2};-webkit-box-orient:vertical;overflow:hidden;margin:2px 0 0">${esc(a.txt)}</span></span></button>`; };
+function abrir(id) {
+  const a = D.avisos.find((x) => x.id === id); if (!a) return; const [n, i, c] = TIPO[a.tipo] || TIPO.aviso;
+  if (!D.avisosLidos.includes(id)) { D.avisosLidos.push(id); save(); }
+  sheet(`<div class="xs" style="color:${c}">${ic(i, 13)} ${n}${a.data ? ` · ${fmt(a.data)}` : ''}</div><div class="h2" style="margin-top:4px">${esc(a.t)}</div>
+  <p style="font-size:16px;line-height:1.6;white-space:pre-wrap">${esc(a.txt)}</p>
+  <div class="xs">Publicado em ${new Date(a.ts).toLocaleDateString('pt-BR')}${a.ate ? ` · vale até ${fmt(a.ate)}` : ''}${a.ex ? ' · aviso de exemplo' : ''}</div>
+  <div class="stack mt"><button class="btn b-ghost w" id="avsh">${ic('share', 16)}Enviar no WhatsApp</button>${D.coord ? `<div style="display:flex;gap:10px"><button class="btn b-ghost w" id="aved">Editar</button><button class="btn b-ghost w" id="avdl" style="color:#e8b2a0">Apagar</button></div>` : ''}</div>`, (s) => {
+    $('#avsh', s).onclick = () => A.openURL ? A.openURL(`https://wa.me/?text=${encodeURIComponent(`*${a.t}*\n${a.txt}\n\nFilhos da Esperança`)}`) : window.open(`https://wa.me/?text=${encodeURIComponent(a.t + '\n' + a.txt)}`);
+    if (D.coord) { $('#aved', s).onclick = () => { closeSheet(true); editor(a); }; $('#avdl', s).onclick = () => { D.avisos = D.avisos.filter((x) => x.id !== id); save(); closeSheet(); toast('Aviso apagado'); render('v-fade'); }; }
+  }, () => render('v-fade'));
+}
+function editor(a) {
+  const e = a || { tipo: 'aviso', t: '', txt: '' };
+  sheet(`<div class="h2">${a ? 'Editar aviso' : 'Novo aviso'}</div>
+  <div class="hs mb">${Object.entries(TIPO).map(([k, [n]]) => `<button class="ac ${e.tipo === k ? 'on' : ''}" data-tp="${k}">${n}</button>`).join('')}</div>
+  <input class="inp mb" id="avt" maxlength="80" placeholder="Título" value="${esc(e.t)}" aria-label="Título">
+  <textarea class="inp mb" id="avx" rows="5" placeholder="Escreva o aviso" aria-label="Texto">${esc(e.txt)}</textarea>
+  <label class="xs">Data do evento (opcional)</label><input class="inp mb" type="date" id="avd" value="${e.data || ''}">
+  <label class="xs">Some da primeira página depois de (opcional)</label><input class="inp mb" type="date" id="ava" value="${e.ate || ''}">
+  <div class="between mb"><b style="font-size:14px">Fixar no topo</b><button class="sw ${e.fix ? 'on' : ''}" id="avf" aria-label="Fixar"></button></div>
+  <button class="btn b-gold w" id="avok">${ic('check', 16, 2.4)}Publicar aviso</button>`, (s) => {
+    let tp = e.tipo, fx = !!e.fix;
+    $$('[data-tp]', s).forEach((b) => b.onclick = () => { tp = b.dataset.tp; $$('[data-tp]', s).forEach((x) => x.classList.toggle('on', x === b)); });
+    $('#avf', s).onclick = (ev) => { fx = !fx; ev.currentTarget.classList.toggle('on', fx); };
+    $('#avok', s).onclick = () => { const t = $('#avt', s).value.trim(), txt = $('#avx', s).value.trim(); if (!t || !txt) { toast('Preencha título e texto', 'x'); return; }
+      const n = { id: e.id || 'av' + Date.now().toString(36), tipo: tp, t, txt, data: $('#avd', s).value || '', ate: $('#ava', s).value || '', fix: fx, ts: e.ts || Date.now() };
+      if (a) Object.assign(a, n, { ex: false }); else D.avisos.unshift(n);
+      D.avisosLidos = D.avisosLidos.filter((x) => x !== n.id); save(); closeSheet(); toast('Aviso publicado', 'bell'); render('v-fade'); };
+  });
+}
+A.avisosCard = () => { const L = ativos(); if (!L.length) return ''; const nl = naoLidos();
+  return `<div class="between" style="margin:0 2px 8px"><b style="font-size:15px">${ic('bell', 15)} Avisos da coordenação${nl ? ` <span class="pill p-gold" style="margin-left:4px">${nl} novo${nl > 1 ? 's' : ''}</span>` : ''}</b><button class="lnk" data-go="avisos">Ver todos</button></div>
+  <div class="stack mb">${L.slice(0, 2).map((a) => item(a)).join('')}</div>`; };
+A.avisosNaoLidos = naoLidos;
+A.avisosMount = (v) => $$('[data-av]', v).forEach((b) => b.onclick = (ev) => { ev.stopPropagation(); abrir(b.dataset.av); });
+route('avisos', {
+  r: () => { const L = ativos(), velhos = D.avisos.filter((a) => a.ate && a.ate < hoje());
+    return `${hd('Avisos', 'Da coordenação do grupo', D.coord ? `<button class="ib" id="avn" aria-label="Novo aviso">${ic('plus', 18)}</button>` : '')}
+    ${D.coord ? `<button class="btn b-gold w mb" id="avn2">${ic('plus', 16)}Novo aviso</button>` : ''}
+    <div class="stack">${L.length ? L.map((a) => item(a, true)).join('') : '<p class="sm">Nenhum aviso no momento.</p>'}</div>
+    ${velhos.length ? `<div class="sec"><b>Avisos antigos</b></div><div class="stack" style="opacity:.6">${velhos.map((a) => item(a)).join('')}</div>` : ''}
+    <div class="glass card mt"><div class="between"><div><b style="font-size:14px">Modo coordenador (teste)</b><div class="xs">Para testar como publicar avisos</div></div><button class="sw ${D.coord ? 'on' : ''}" id="avc" aria-label="Modo coordenador"></button></div></div>
+    <p class="dep">${ic('bell', 14)} Nesta versão de teste os avisos ficam só no seu celular. Na versão do grupo, o aviso publicado pelo coordenador aparece na primeira página de todos.</p>`; },
+  m: (v) => {
+    A.avisosMount(v);
+    $('#avc', v).onclick = () => { D.coord = !D.coord; save(); render('v-fade'); };
+    [$('#avn', v), $('#avn2', v)].forEach((b) => b && (b.onclick = () => editor()));
+  }
+});
+}
+
+/* ===== Biografias completas e imagens dos santos ===== */
+{
+const { $, $$, esc, ic, route, render, toast } = FE;
+const A = FE.APP; const { hd, D, save, doneToday, registrar } = A; const SAN = A.SAN, GR = A.SGR;
+
+/* --- Biografias: [título da seção, texto] e uma lição para hoje --- */
+const BIO = {
+agostinho: [[
+'Um coração inquieto', 'Aurélio Agostinho nasceu em 354, em Tagaste, na Numídia (hoje Argélia), no norte da África. O pai, Patrício, era pagão; a mãe, Mônica, uma cristã de fé profunda. Muito inteligente, estudou retórica em Madaura e em Cartago e se tornou professor. A juventude foi agitada: viveu anos com uma companheira, com quem teve um filho, Adeodato, e se ligou ao maniqueísmo, uma seita que prometia explicar o mal pela razão.'],
+['A busca pela verdade', 'Nada o satisfazia. Ensinou em Roma e depois em Milão, onde foi ouvir o bispo Ambrósio, primeiro só pela beleza da pregação. Aos poucos, as palavras entraram no coração. Leu os filósofos platônicos, depois as cartas de São Paulo, mas ainda se sentia preso aos próprios hábitos: “Dá-me a castidade, mas não agora”, confessou.'],
+['“Toma e lê”', 'Em 386, num jardim em Milão, chorando, ouviu uma voz de criança que repetia: “Toma e lê”. Abriu a Bíblia em Romanos 13: “revesti-vos do Senhor Jesus Cristo”. Foi a virada. Na Vigília Pascal de 387, foi batizado por Santo Ambrósio, junto com o filho e o amigo Alípio. Pouco depois, Mônica morreu em Óstia, feliz por ver o filho convertido.'],
+['Bispo de Hipona', 'De volta à África, Agostinho quis viver em comunidade, em oração e estudo. Mas, numa visita a Hipona, o povo o pediu como padre, e em 395 ele se tornou bispo da cidade. Durante 35 anos pregou, julgou causas, cuidou dos pobres e defendeu a fé contra várias heresias. Escreveu as “Confissões”, uma longa oração em que conta sua história a Deus, e “A Cidade de Deus”. Sua Regra de vida comunitária inspira até hoje muitas ordens religiosas.'],
+['Legado', 'Morreu em 430, enquanto os vândalos cercavam Hipona, rezando os salmos penitenciais escritos na parede do quarto. É doutor da Igreja, chamado “Doutor da Graça”, e um dos pensadores mais influentes da história. É baluarte da Comunidade Católica Paráclito.']],
+catarina: [[
+'Menina de Sena', 'Catarina Benincasa nasceu em 1347, em Sena, na Itália, a vigésima quarta filha de um tintureiro. Aos seis anos teve uma visão de Jesus que marcou sua vida, e ainda menina prometeu a Deus pertencer só a ele. A família queria casá-la; ela resistiu, cortou os cabelos e foi tratada como empregada em casa. Viu nisso uma ocasião de servir: imaginava que o pai era Jesus, a mãe era Maria e os irmãos, os apóstolos.'],
+['Leiga dominicana', 'Por volta dos 16 anos entrou para as “Mantellate”, mulheres leigas ligadas à Ordem de São Domingos, que viviam em suas casas. Passou três anos em silêncio e oração num quartinho. Depois Jesus a mandou para o mundo: cuidou de doentes de peste e de lepra, visitou presos e acompanhou condenados à morte. Em torno dela se formou um grupo de discípulos, padres e leigos, que a chamavam de “mãe”.'],
+['Cartas a reis e papas', 'Embora tenha aprendido a escrever tarde, ditou cerca de 380 cartas a papas, reis, nobres e gente simples. Naquele tempo, os papas moravam em Avignon, na França. Catarina foi até lá e convenceu o Papa Gregório XI a voltar para Roma, o que ele fez em 1377. Trabalhou pela paz entre as cidades italianas e pela unidade da Igreja, ferida pelo Grande Cisma.'],
+['O Diálogo e a morte', 'Ditou “O Diálogo”, uma conversa entre a alma e Deus Pai sobre a misericórdia e a verdade. Recebeu os estigmas de forma invisível. Morreu em Roma em 1380, com apenas 33 anos, oferecendo a vida pela Igreja. Foi canonizada em 1461, declarada padroeira da Itália, doutora da Igreja em 1970 e copadroeira da Europa em 1999. É baluarte da Comunidade Católica Paráclito.']],
+monica: [[
+'Esposa paciente', 'Mônica nasceu em 331, em Tagaste, no norte da África, numa família cristã. Casou-se com Patrício, um homem pagão, generoso mas de temperamento violento e infiel. Ela não respondia com gritos: esperava ele se acalmar para conversar. Com paciência e oração, conquistou o marido, que pediu o batismo pouco antes de morrer, em 371. Até a sogra, que antes a tratava mal, passou a admirá-la.'],
+['As lágrimas de uma mãe', 'O filho mais famoso, Agostinho, se afastou da fé e entrou numa seita. Mônica chorou e rezou por ele durante cerca de dezessete anos. Um bispo, cansado de tantos pedidos, a consolou: “É impossível que se perca o filho de tantas lágrimas”. Quando Agostinho partiu escondido para Roma, ela o seguiu até a Itália.'],
+['Óstia', 'Em Milão, viu a conversão do filho e seu batismo, em 387. Na viagem de volta à África, na janela de uma casa em Óstia, ela e Agostinho conversaram sobre o céu, numa experiência de paz que ele descreve nas “Confissões”. Poucos dias depois, ela adoeceu e morreu, pedindo apenas: “Lembrem-se de mim no altar do Senhor”.'],
+['Para hoje', 'É padroeira das mães, das esposas e de quem reza com perseverança por alguém que se afastou de Deus. Sua festa é celebrada um dia antes da de Santo Agostinho.']],
+jose: [[
+'O homem justo', 'São José era da descendência do rei Davi e vivia em Nazaré, onde trabalhava como carpinteiro ou artesão. Estava prometido em casamento a Maria quando descobriu que ela esperava um filho. O Evangelho o chama de “justo”: decidiu deixá-la em segredo para não expô-la, até que um anjo, em sonho, lhe revelou que a criança vinha do Espírito Santo. José acordou e fez o que o anjo mandou.'],
+['Guardião da Sagrada Família', 'Levou Maria a Belém para o recenseamento, e ali nasceu Jesus. Quando Herodes quis matar o menino, José foi avisado em sonho e fugiu com a família para o Egito, voltando depois para Nazaré. Apresentou Jesus no Templo e, quando o menino tinha 12 anos, procurou-o com Maria, aflito, por três dias em Jerusalém.'],
+['O silêncio que fala', 'Os Evangelhos não registram nenhuma palavra de José, apenas suas atitudes: obediência, coragem, trabalho e cuidado. Ensinou Jesus a trabalhar, tanto que o chamavam “o filho do carpinteiro”. Provavelmente morreu antes da vida pública de Jesus, e por isso é invocado como padroeiro da boa morte.'],
+['Padroeiro da Igreja', 'Em 1870, o Papa Pio IX o proclamou padroeiro da Igreja universal. Em 1955, Pio XII instituiu a festa de São José Operário, em 1º de maio. Em 2020, o Papa Francisco dedicou-lhe a carta “Patris corde” (“Com coração de pai”) e um ano especial.']],
+teresinha: [[
+'Uma família santa', 'Teresa Martin nasceu em 1873, em Alençon, na França, a caçula de nove filhos (cinco meninas chegaram à idade adulta). Seus pais, Luís e Zélia Martin, foram canonizados em 2015. A mãe morreu quando Teresa tinha quatro anos, e a família se mudou para Lisieux. A menina era sensível e chorava por tudo, até que, no Natal de 1886, sentiu que Deus lhe dava força para vencer a si mesma: chamou isso de sua “conversão”.'],
+['O Carmelo aos 15 anos', 'Queria entrar no Carmelo, onde já estavam duas irmãs, mas era jovem demais. Numa peregrinação a Roma, ajoelhou-se diante do Papa Leão XIII e pediu permissão, desobedecendo ao pedido de silêncio. Entrou em 1888, com 15 anos, e recebeu o nome de Teresa do Menino Jesus e da Sagrada Face.'],
+['A pequena via', 'No Carmelo não fez nada extraordinário: lavou roupa, cuidou da sacristia, ajudou as noviças. Descobriu a “pequena via”: ir a Deus como uma criança que confia no pai, fazendo as pequenas coisas com muito amor. Rezava pelos missionários e pelos pecadores e dizia que sua vocação era o amor, “no coração da Igreja”.'],
+['Chuva de rosas', 'Morreu de tuberculose em 1897, aos 24 anos, depois de meses de muito sofrimento e de uma noite escura da fé. Prometeu passar o céu fazendo o bem na terra, e “fazer cair uma chuva de rosas”. Sua autobiografia, “História de uma Alma”, espalhou-se pelo mundo. Foi canonizada em 1925, proclamada padroeira das missões em 1927 e doutora da Igreja em 1997.']],
+francisco: [[
+'O filho do comerciante', 'Francisco nasceu em Assis, na Itália, em 1181 ou 1182, filho de um rico comerciante de tecidos. Jovem alegre e festeiro, sonhava ser cavaleiro. Foi à guerra contra Perúgia, ficou preso por um ano e voltou doente. Aos poucos, as festas perderam o sentido. Um dia, venceu o nojo e abraçou um leproso: o que era amargo se tornou doce.'],
+['“Reconstrói a minha igreja”', 'Rezando diante do crucifixo da igrejinha de São Damião, ouviu: “Francisco, vai e reconstrói a minha casa, que está em ruínas”. Começou a consertar igrejas com as próprias mãos e vendeu tecidos do pai para isso. Diante do bispo, devolveu ao pai até as roupas do corpo e disse que agora só tinha um Pai, o do céu.'],
+['Irmãos menores', 'Ouvindo o Evangelho do envio dos discípulos, sem dinheiro nem duas túnicas, decidiu viver assim. Outros jovens o seguiram, e em 1209 o Papa Inocêncio III aprovou sua forma de vida: nascia a Ordem dos Frades Menores. Com Santa Clara fundou as Clarissas, e depois a Ordem Terceira para leigos. Foi ao Egito e falou com o sultão, em plena cruzada, levando a paz.'],
+['Presépio, estigmas e o Cântico', 'Em 1223 montou em Greccio o primeiro presépio vivo. Em 1224, no monte Alverne, recebeu os estigmas, as chagas de Cristo no corpo. Quase cego e doente, compôs o “Cântico do Irmão Sol”, louvando a Deus por todas as criaturas. Morreu em 1226, deitado no chão, e foi canonizado apenas dois anos depois. É padroeiro da Itália e da ecologia.']],
+antonio: [[
+'De Lisboa para o mundo', 'Fernando de Bulhões nasceu em Lisboa, em Portugal, por volta de 1195, numa família nobre. Entrou para os cônegos regrantes de Santo Agostinho e estudou com profundidade a Bíblia em Coimbra. Quando viu chegar os corpos dos primeiros frades franciscanos martirizados em Marrocos, decidiu se tornar franciscano e ser missionário. Mudou o nome para Antônio.'],
+['O naufrágio e o sermão inesperado', 'Partiu para Marrocos, mas adoeceu e teve de voltar. Uma tempestade levou o navio para a Sicília. Na Itália, viveu escondido num eremitério, fazendo serviços simples. Numa ordenação em Forlì, ninguém quis pregar, e mandaram Antônio falar de improviso: todos ficaram impressionados com sua sabedoria. A partir dali, pregou pela Itália e pela França.'],
+['Martelo dos hereges', 'Era tão bom pregador que as multidões não cabiam nas igrejas, e ele pregava nas praças. Conta-se que, quando não quiseram ouvi-lo em Rímini, pregou aos peixes, que colocaram a cabeça para fora da água. São Francisco o nomeou o primeiro professor de teologia dos frades. Defendia os pobres e combatia a usura.'],
+['Pádua', 'Morreu em 1231, perto de Pádua, com cerca de 36 anos, e foi canonizado em menos de um ano. Em 1946, foi declarado doutor da Igreja. É invocado para achar coisas perdidas, pelos pobres (o “pão de Santo Antônio”) e, no Brasil, também como santo casamenteiro.']],
+carlo: [[
+'Um adolescente normal', 'Carlo Acutis nasceu em Londres em 1991, filho de pais italianos, e cresceu em Milão. Gostava de videogames, futebol, animais e computadores: aprendeu sozinho a programar e a editar vídeos. Os pais não eram muito praticantes, mas Carlo, desde pequeno, pedia para ir à igreja e fez a Primeira Comunhão aos sete anos.'],
+['A autoestrada para o céu', 'Ia à Missa todos os dias, rezava o terço e passava tempo diante do Santíssimo. Dizia que a Eucaristia era sua “autoestrada para o céu”. Confessava-se toda semana. Defendia colegas que sofriam bullying, ajudava os sem-teto da vizinhança com comida e sacos de dormir e levou muita gente, até de casa, a se aproximar da fé.'],
+['O site dos milagres', 'Usou seus talentos digitais para evangelizar: montou uma exposição na internet sobre os milagres eucarísticos reconhecidos no mundo, que depois virou exposição física e passou por milhares de paróquias. Dizia: “Todos nascem originais, mas muitos morrem como fotocópias”.'],
+['Oferecer tudo', 'Em 2006, aos 15 anos, foi diagnosticado com uma leucemia fulminante. Ofereceu seus sofrimentos pelo Papa e pela Igreja e morreu em 12 de outubro, em Monza. Seu corpo repousa em Assis. Foi beatificado em 2020 e canonizado pelo Papa Leão XIV em 7 de setembro de 2025, o primeiro santo “millennial”.']],
+frassati: [[
+'Filho de uma família importante', 'Pier Giorgio Frassati nasceu em Turim, na Itália, em 1901. O pai era dono de um grande jornal e senador; a mãe, pintora. A família era rica e pouco religiosa, mas Pier Giorgio, desde jovem, comungava todos os dias, rezava o terço e passava noites em adoração.'],
+['Amigo dos pobres', 'Estudava engenharia de minas para trabalhar ao lado dos mineiros. Entrou na Sociedade de São Vicente de Paulo e visitava em segredo as casas mais pobres de Turim, levando comida, remédios e até pagando aluguéis. Doava o dinheiro da passagem e voltava a pé. Foi também leigo dominicano e militou na Ação Católica e em movimentos estudantis.'],
+['“Verso l’alto”', 'Adorava montanhas, esqui e brincadeiras com os amigos, com quem formou uma turma bem-humorada. Numa foto de escalada, escreveu “Verso l’alto”, “Para o alto”, que virou o lema de sua vida. Mostrava que santidade e alegria andam juntas.'],
+['Partida aos 24 anos', 'Em 1925, contraiu uma poliomielite fulminante, provavelmente nas visitas aos doentes. Morreu em uma semana, aos 24 anos, sem reclamar, preocupado em mandar remédio para um pobre. No enterro, a família se espantou ao ver as ruas cheias de pobres que ele ajudava. Foi beatificado em 1990 e canonizado com Carlo Acutis em 2025.']],
+rita: [[
+'Esposa e mãe', 'Rita nasceu em Roccaporena, perto de Cássia, na Itália, por volta de 1381. Desejava ser religiosa, mas foi dada em casamento a Paolo Mancini, homem violento. Por anos respondeu com paciência e oração, e ele se converteu. Tiveram dois filhos.'],
+['O perdão', 'Paolo foi assassinado por inimigos políticos. Os filhos quiseram vingar o pai. Rita rezou para que eles não manchassem as mãos de sangue, e os dois morreram de doença pouco depois, reconciliados com Deus. Ela perdoou os assassinos e trabalhou pela paz entre as famílias rivais.'],
+['O mosteiro e o espinho', 'Viúva e sozinha, pediu para entrar no mosteiro agostiniano de Santa Maria Madalena, em Cássia, e foi recusada várias vezes. Segundo a tradição, entrou depois de promover a reconciliação entre as famílias. Rezando diante do crucifixo, recebeu na testa uma ferida, como um espinho da coroa de Cristo, que levou por 15 anos.'],
+['A rosa no inverno', 'Doente no fim da vida, pediu a uma parente uma rosa e dois figos do jardim de Roccaporena, em pleno inverno, e eles foram encontrados. Morreu em 1457. Canonizada em 1900, é chamada “santa das causas impossíveis” e padroeira das famílias em dificuldade.']],
+miguel: [[
+'“Quem como Deus?”', 'Miguel não é um homem, mas um arcanjo. Seu nome em hebraico significa “Quem como Deus?”, uma pergunta que é também um grito de fidelidade: ninguém é igual a Deus. A tradição cristã o vê como o chefe dos anjos que permaneceram fiéis.'],
+['Na Bíblia', 'Aparece no livro de Daniel como o grande príncipe que protege o povo de Deus. Na carta de Judas, disputa com o demônio e diz: “Que o Senhor te repreenda”. No Apocalipse, Miguel e seus anjos combatem o dragão e o expulsam do céu.'],
+['A oração de Leão XIII', 'No fim do século XIX, o Papa Leão XIII compôs a oração a São Miguel Arcanjo e mandou rezá-la depois das Missas. Muitas paróquias a rezam até hoje, e o Papa São João Paulo II pediu que todos a rezassem.'],
+['Os três arcanjos', 'Desde 1970, a Igreja celebra no mesmo dia, 29 de setembro, os três arcanjos com nome na Bíblia: Miguel, Gabriel (“Força de Deus”), que anunciou a Maria, e Rafael (“Deus cura”), que acompanhou Tobias. Miguel é padroeiro dos que combatem, dos policiais e da Igreja.']],
+faustina: [[
+'Helena, a terceira de dez', 'Helena Kowalska nasceu em 1905 em Głogowiec, na Polônia, numa família pobre de camponeses. Estudou menos de três anos e trabalhou como empregada doméstica. Num baile, teve uma visão de Jesus sofredor que lhe perguntou até quando ela o faria esperar. Foi direto para Varsóvia procurar um convento.'],
+['Irmã Maria Faustina', 'Foi recusada em vários conventos até ser aceita, em 1925, pela Congregação das Irmãs de Nossa Senhora da Misericórdia. Recebeu o nome de Maria Faustina. Trabalhou como cozinheira, jardineira e porteira. Por fora, uma vida simples; por dentro, uma união profunda com Deus.'],
+['“Jesus, eu confio em vós”', 'Em 1931, em Płock, Jesus lhe apareceu com dois raios saindo do coração, um pálido e outro vermelho, e pediu que fosse pintada essa imagem com a frase “Jesus, eu confio em vós”. Pediu a Festa da Misericórdia no domingo depois da Páscoa, a oração do Terço da Misericórdia e a lembrança da Hora da Misericórdia, às 15h. Por ordem do confessor, ela registrou tudo no “Diário”.'],
+['Apóstola da Misericórdia', 'Morreu de tuberculose em Cracóvia, em 1938, aos 33 anos. Foi canonizada por São João Paulo II no ano 2000, quando ele instituiu o Domingo da Divina Misericórdia para toda a Igreja.']],
+padrepio: [[
+'Francesco de Pietrelcina', 'Francesco Forgione nasceu em 1887, em Pietrelcina, no sul da Itália, numa família de camponeses. Aos 15 anos entrou para os frades capuchinhos e recebeu o nome de Pio. Teve a saúde frágil a vida inteira e foi ordenado padre em 1910.'],
+['Os estigmas', 'Em 1918, no convento de San Giovanni Rotondo, enquanto rezava diante do crucifixo, recebeu os estigmas: chagas nas mãos, nos pés e no lado, que sangraram por 50 anos. Foi examinado por médicos e, durante um tempo, proibido de celebrar Missa em público e de confessar. Obedeceu sempre, em silêncio.'],
+['O confessionário', 'Passava até dez horas por dia confessando. Pessoas vinham do mundo inteiro, e muitos contam que ele lia o coração. Suas Missas podiam durar horas, de tanto que ele se unia ao sacrifício de Jesus. Fundou os Grupos de Oração e o hospital “Casa Alívio do Sofrimento”.'],
+['“Reze, espere e não se preocupe”', 'Morreu em 1968. Foi canonizado por São João Paulo II em 2002. Sua frase mais famosa resume sua espiritualidade: “Reze, espere e não se preocupe. A preocupação é inútil”.']],
+calcuta: [[
+'Gonxha, de Skopje', 'Agnes Gonxha Bojaxhiu nasceu em 1910 em Skopje (hoje Macedônia do Norte), numa família albanesa católica. Aos 18 anos entrou para as Irmãs de Loreto, na Irlanda, e foi enviada à Índia, onde foi professora e diretora de escola em Calcutá por quase 20 anos, com o nome de Teresa.'],
+['O chamado dentro do chamado', 'Em 1946, numa viagem de trem, sentiu Jesus pedir que servisse os mais pobres dos pobres. Em 1948 deixou o convento, vestiu um sári branco com bordas azuis e foi morar nas favelas. Em 1950 fundou as Missionárias da Caridade, que hoje estão no mundo todo.'],
+['Tocar Jesus nos pobres', 'Abriu a casa Nirmal Hriday, onde os moribundos recolhidos nas ruas podiam morrer com dignidade, além de abrigos para leprosos, órfãos e doentes. Começava cada dia com a Missa e uma hora de adoração. Dizia que via Jesus “no disfarce angustiante dos pobres”. Recebeu o Prêmio Nobel da Paz em 1979.'],
+['A noite escura', 'Depois da sua morte, em 1997, soube-se que por quase 50 anos ela viveu uma grande escuridão interior, sem sentir a presença de Deus, mas continuou a amar e servir. Foi canonizada pelo Papa Francisco em 2016.']],
+bosco: [[
+'O sonho dos nove anos', 'João Bosco nasceu em 1815, perto de Castelnuovo, no Piemonte, Itália. O pai morreu quando ele tinha dois anos, e a mãe, Margarida, o criou com fé e firmeza. Aos nove anos teve um sonho: meninos brigando e xingando, que se transformavam em feras e depois em cordeiros. Uma senhora lhe disse que ele os conquistaria “não com pancadas, mas com mansidão”.'],
+['O saltimbanco de Deus', 'Para reunir os amigos, aprendeu malabarismo e mágica; depois do espetáculo, rezava o terço com eles. Estudou com muito sacrifício, trabalhando em vários ofícios, e foi ordenado padre em 1841, em Turim.'],
+['O Oratório', 'Turim estava cheia de meninos pobres que vinham trabalhar nas fábricas. Dom Bosco os reunia aos domingos para brincar, rezar e aprender. Criou escolas, oficinas e uma casa para os sem-família. Seu método educativo se baseava em razão, religião e bondade.'],
+['A família salesiana', 'Fundou a Congregação Salesiana (1859) e, com Santa Maria Mazzarello, as Filhas de Maria Auxiliadora (1872). Morreu em 1888 e foi canonizado em 1934. É padroeiro dos jovens e dos educadores. Teve um sonho missionário com a futura capital do Brasil, por isso é padroeiro de Brasília.']],
+savio: [[
+'Pequeno e decidido', 'Domingos Sávio nasceu em 1842, em Riva, perto de Chieri, na Itália. Ajudava a Missa desde muito pequeno. No dia da Primeira Comunhão, aos sete anos, escreveu seus propósitos, entre eles: “A morte, mas não o pecado”.'],
+['Com Dom Bosco', 'Aos 12 anos conheceu Dom Bosco e pediu para estudar no Oratório: “Eu sou o pano, o senhor seja o alfaiate”. Ouvindo uma pregação, entendeu que era possível ser santo sendo alegre e fazendo bem os deveres de cada dia.'],
+['A Companhia da Imaculada', 'Fundou com amigos a Companhia da Imaculada, um grupo de meninos que ajudavam os novos colegas, cuidavam dos doentes e evitavam brigas. Certa vez, impediu uma briga de pedras entre dois colegas colocando-se no meio com um crucifixo.'],
+['Santo aos 14 anos', 'Ficou doente e voltou para casa, onde morreu em 1857, com apenas 14 anos, dizendo que via coisas belíssimas. Dom Bosco escreveu a sua biografia. Foi canonizado em 1954 e é padroeiro dos coroinhas, dos jovens e das gestantes.']],
+clara: [[
+'Uma jovem nobre de Assis', 'Clara nasceu em Assis em 1193 ou 1194, numa família nobre. Desde menina era piedosa e ajudava os pobres. Ouviu as pregações de Francisco e quis viver como ele, na pobreza, só para Deus.'],
+['A fuga no Domingo de Ramos', 'Na noite do Domingo de Ramos de 1212, com 18 anos, saiu escondida de casa e foi à Porciúncula, onde Francisco cortou seus cabelos e a consagrou. A família tentou trazê-la de volta à força, sem sucesso. Logo sua irmã Inês e, mais tarde, a mãe e outra irmã se juntaram a ela.'],
+['São Damião', 'Clara e as irmãs se instalaram na igreja de São Damião, a mesma que Francisco havia reconstruído. Viviam em oração, trabalho e pobreza total. Clara foi a primeira mulher a escrever uma Regra para mulheres aprovada pelo Papa, e lutou para que suas irmãs pudessem não ter posses.'],
+['O Santíssimo e os invasores', 'Quando soldados sarracenos atacaram Assis, por volta de 1240, Clara, doente, mandou levar o Santíssimo Sacramento até a entrada do convento e rezou; os soldados fugiram. Morreu em 1253 e foi canonizada dois anos depois. Como, doente, chegou a ver a Missa projetada na parede do quarto, Pio XII a declarou padroeira da televisão.']],
+pedro: [[
+'Simão, o pescador', 'Simão era pescador em Cafarnaum, na Galileia, casado e irmão de André. André o levou até Jesus, que lhe deu um novo nome: Cefas, Pedro, que quer dizer “pedra”. Depois de uma pesca milagrosa, Jesus lhe disse: “De agora em diante serás pescador de homens”, e Pedro deixou tudo.'],
+['“Tu és o Cristo”', 'Impetuoso e generoso, Pedro foi o primeiro a professar: “Tu és o Cristo, o Filho do Deus vivo”. Jesus respondeu: “Tu és Pedro, e sobre esta pedra edificarei a minha Igreja”, e lhe deu as chaves do Reino. Estava com Jesus na Transfiguração e no Getsêmani. Andou sobre as águas e afundou quando teve medo.'],
+['A negação e o perdão', 'Na noite da Paixão, negou três vezes conhecer Jesus e chorou amargamente. Depois da Ressurreição, Jesus lhe perguntou três vezes: “Tu me amas?”, e confiou a ele o seu rebanho. Em Pentecostes, cheio do Espírito Santo, Pedro pregou e cerca de três mil pessoas foram batizadas.'],
+['Roma', 'Guiou a Igreja nascente, presidiu o Concílio de Jerusalém e levou o Evangelho até Roma. Morreu mártir na perseguição de Nero, por volta do ano 64; a tradição diz que pediu para ser crucificado de cabeça para baixo, por não se sentir digno de morrer como Jesus. Seu túmulo está sob a Basílica de São Pedro. Foi o primeiro Papa.']],
+paulo: [[
+'Saulo, o perseguidor', 'Saulo nasceu em Tarso, na Cilícia (atual Turquia), judeu da tribo de Benjamim e cidadão romano. Estudou em Jerusalém com o mestre Gamaliel e era fariseu zeloso. Aprovou a morte de Santo Estêvão e perseguia os cristãos.'],
+['O caminho de Damasco', 'Indo prender cristãos em Damasco, foi derrubado por uma luz e ouviu: “Saulo, Saulo, por que me persegues?”. Ficou cego por três dias, até que Ananias impôs as mãos sobre ele. Foi batizado e passou a anunciar Jesus com a mesma paixão com que antes o combatia.'],
+['O apóstolo dos gentios', 'Fez pelo menos três grandes viagens missionárias pela Ásia Menor e pela Grécia, fundando comunidades em Antioquia, Filipos, Corinto, Éfeso e muitas outras. Sofreu prisões, açoites, naufrágios e apedrejamento. Trabalhava fazendo tendas para não pesar a ninguém. Suas cartas formam grande parte do Novo Testamento.'],
+['“Combati o bom combate”', 'Foi preso em Jerusalém e levado a Roma. Morreu decapitado por volta do ano 67, na perseguição de Nero. Escreveu a Timóteo: “Combati o bom combate, terminei a corrida, guardei a fé”. É celebrado com São Pedro em 29 de junho, as duas colunas da Igreja.']],
+madalena: [[
+'De Magdala', 'Maria era de Magdala, uma cidade à beira do lago da Galileia. O Evangelho de Lucas diz que Jesus expulsou dela sete demônios. Curada, passou a seguir Jesus com outras mulheres que o ajudavam com seus bens.'],
+['Ao pé da cruz', 'Quando quase todos os discípulos fugiram, Maria Madalena ficou ao pé da cruz com Maria, mãe de Jesus, e o discípulo amado. Viu onde Jesus foi sepultado.'],
+['“Mestre!”', 'Na madrugada do domingo, foi ao túmulo e o encontrou vazio. Chorando, viu Jesus e pensou que fosse o jardineiro, até que ele a chamou pelo nome: “Maria!”. Ela respondeu: “Rabûni!”, que quer dizer Mestre. Jesus a enviou a anunciar a Ressurreição aos discípulos.'],
+['Apóstola dos apóstolos', 'Por isso é chamada “apóstola dos apóstolos”. Em 2016, o Papa Francisco elevou sua memória à categoria de festa, a mesma dos apóstolos. Uma antiga tradição a confundiu com a pecadora que ungiu os pés de Jesus, mas os Evangelhos não dizem isso.']],
+vianney: [[
+'Um camponês que queria ser padre', 'João Maria Vianney nasceu em 1786, em Dardilly, perto de Lyon, na França, em plena Revolução Francesa, quando as Missas eram feitas às escondidas. Trabalhou no campo e só começou a estudar tarde. Tinha enorme dificuldade com o latim e quase foi recusado, mas foi ordenado em 1815.'],
+['Ars, uma aldeia esquecida', 'Em 1818 foi enviado para Ars, uma aldeia de cerca de 230 habitantes onde quase ninguém ia à igreja. Rezava, jejuava e visitava todas as famílias. Combateu as bebedeiras e o trabalho aos domingos e reformou a igreja. Fundou um orfanato para meninas, a “Providência”.'],
+['Prisioneiro do confessionário', 'Aos poucos, Ars mudou, e começaram a chegar pessoas de toda a França: nos últimos anos, dezenas de milhares por ano. O Cura d’Ars confessava de 11 a 16 horas por dia, comendo pouco e dormindo poucas horas. Sofreu também ataques do demônio, que ele chamava de “o grappin”.'],
+['Padroeiro dos padres', 'Morreu em 1859, aos 73 anos, depois de 41 anos em Ars. Foi canonizado em 1925 e é padroeiro dos párocos. Dizia: “O sacerdócio é o amor do Coração de Jesus”.']],
+teresaavila: [[
+'A menina que queria ser mártir', 'Teresa de Ahumada nasceu em Ávila, na Espanha, em 1515. Aos sete anos fugiu com o irmão para ir “à terra dos mouros” morrer por Cristo, mas um tio os trouxe de volta. Na adolescência, gostava de romances de cavalaria e de se arrumar.'],
+['A conversão diante do Cristo chagado', 'Entrou no Carmelo da Encarnação em 1535. Por quase 20 anos viveu uma vida religiosa morna, dividida entre Deus e as conversas no parlatório, e ficou gravemente doente. Em 1554, diante de uma imagem de Cristo muito ferido, sentiu uma conversão profunda e começou uma vida de oração intensa.'],
+['A reforma do Carmelo', 'Em 1562 fundou em Ávila o pequeno convento de São José, com uma vida mais pobre, silenciosa e orante. Apesar de oposições, fundou 17 conventos em 20 anos, viajando em carroças pela Espanha, e com São João da Cruz iniciou a reforma dos frades: nasciam os Carmelitas Descalços.'],
+['Mestra de oração', 'Escreveu o “Livro da Vida”, o “Caminho de Perfeição” e o “Castelo Interior”, que descrevem a oração como uma amizade com Deus. Morreu em 1582. Foi a primeira mulher declarada doutora da Igreja, em 1970. Sua poesia diz: “Nada te perturbe, nada te espante… só Deus basta”.']],
+tomas: [[
+'Fugir para ser frade', 'Tomás nasceu por volta de 1225 no castelo de Roccasecca, perto de Aquino, na Itália, numa família nobre. Estudou com os beneditinos de Monte Cassino e em Nápoles. Quando decidiu entrar para os dominicanos, uma ordem nova e mendicante, a família o sequestrou e o manteve preso por cerca de um ano, mas ele não desistiu.'],
+['O boi mudo', 'Estudou com Santo Alberto Magno em Paris e Colônia. Era grande e calado, e os colegas o chamavam de “boi mudo”. Alberto respondeu: “Os mugidos deste boi vão ressoar no mundo inteiro”.'],
+['A Suma Teológica', 'Foi professor em Paris e em várias cidades da Itália. Escreveu dezenas de obras, entre elas a “Suma Teológica”, que mostra como fé e razão não se contradizem. A pedido do Papa, compôs os textos da festa de Corpus Christi, incluindo o “Tantum Ergo” e o “Adoro te devote”.'],
+['“Só a ti, Senhor”', 'Conta-se que Jesus lhe disse do crucifixo: “Escreveste bem de mim, Tomás. Que recompensa queres?”, e ele respondeu: “Só a ti, Senhor”. Pouco depois de uma experiência mística em 1273, parou de escrever, dizendo que tudo o que escrevera parecia palha. Morreu em 1274 a caminho do Concílio de Lyon. É doutor da Igreja e padroeiro dos estudantes católicos.']],
+bento: [[
+'Fuga de Roma', 'Bento nasceu por volta de 480 em Núrsia, na Itália, numa família nobre, e tinha uma irmã gêmea, Santa Escolástica. Foi estudar em Roma, mas se decepcionou com a vida desregrada da cidade e foi viver sozinho numa gruta em Subiaco, onde passou três anos em oração.'],
+['O veneno e a cruz', 'A fama de santidade atraiu discípulos. Um grupo de monges o escolheu como abade, mas não aguentou sua exigência e tentou envenená-lo. Quando Bento fez o sinal da cruz sobre o cálice, ele se partiu. Daí vem a força da cruz na medalha de São Bento.'],
+['“Ora et labora”', 'Por volta de 529 fundou o mosteiro de Monte Cassino. Escreveu a Regra, que organiza o dia do monge entre oração, trabalho e leitura da Palavra: “ora et labora”, reza e trabalha. A Regra é marcada pelo equilíbrio, pela escuta (“Escuta, filho”) e pela acolhida dos hóspedes “como o próprio Cristo”.'],
+['Pai da Europa', 'Morreu por volta de 547, de pé, na igreja, depois de receber a Eucaristia. Os mosteiros beneditinos guardaram a cultura, a agricultura e a fé por séculos. Em 1964, São Paulo VI o declarou padroeiro da Europa.']],
+inacio: [[
+'O cavaleiro ferido', 'Íñigo López de Loyola nasceu em 1491 no País Basco, na Espanha. Foi pajem na corte e soldado, vaidoso e sonhador. Em 1521, na defesa de Pamplona, uma bala de canhão quebrou sua perna.'],
+['Os livros da convalescença', 'Durante a recuperação, pediu romances de cavalaria, mas só havia uma vida de Cristo e uma vida dos santos. Percebeu que, quando sonhava com glórias mundanas, ficava depois vazio, e quando pensava em imitar os santos, ficava em paz. Assim aprendeu a discernir os movimentos do coração.'],
+['Manresa e os Exercícios', 'Deixou a espada diante de Nossa Senhora em Montserrat e viveu quase um ano em Manresa, em oração e penitência. Ali começou a escrever os “Exercícios Espirituais”, um caminho de oração para buscar e encontrar a vontade de Deus.'],
+['A Companhia de Jesus', 'Estudou em Paris, onde reuniu amigos como São Francisco Xavier e São Pedro Fabro. Em 1540, o Papa aprovou a Companhia de Jesus, os jesuítas, que se espalharam pelo mundo em escolas e missões. Morreu em Roma em 1556 e foi canonizado em 1622. Seu lema: “Para a maior glória de Deus”.']],
+kolbe: [[
+'As duas coroas', 'Raimundo Kolbe nasceu em 1894, na Polônia. Aos dez anos, Nossa Senhora lhe apareceu com duas coroas, uma branca, da pureza, e outra vermelha, do martírio, e perguntou qual ele queria. Ele respondeu: as duas.'],
+['A Milícia da Imaculada', 'Entrou para os franciscanos conventuais com o nome de Maximiliano. Estudando em Roma, fundou em 1917 a Milícia da Imaculada, para levar o mundo a Cristo por meio de Maria. Fundou a “Cidade da Imaculada” (Niepokalanów), com centenas de frades, uma editora, jornais e uma rádio, e foi missionário no Japão.'],
+['Auschwitz', 'Na Segunda Guerra, abrigou refugiados, inclusive judeus. Foi preso pelos nazistas em 1941 e levado a Auschwitz. Quando um prisioneiro fugiu, os guardas escolheram dez homens para morrer de fome. Um deles, Franciszek Gajowniczek, chorou por causa da esposa e dos filhos.'],
+['“Sou um padre católico”', 'Maximiliano deu um passo à frente e se ofereceu para morrer no lugar dele. No bunker, rezava e cantava com os condenados. Duas semanas depois, foi morto com uma injeção, em 14 de agosto de 1941. Franciszek sobreviveu e esteve na sua canonização, em 1982.']],
+luzia: [[
+'Siracusa', 'Luzia viveu em Siracusa, na Sicília, no fim do século III. Segundo a tradição, consagrou sua virgindade a Deus em segredo e desejava dar seus bens aos pobres.'],
+['A cura da mãe', 'Sua mãe, Eutíquia, sofria de uma doença grave. As duas foram em peregrinação ao túmulo de Santa Águeda, em Catânia, e a mãe foi curada. Luzia então pediu para distribuir o dote aos pobres, e a mãe consentiu.'],
+['O martírio', 'O jovem a quem Luzia havia sido prometida a denunciou como cristã. Na perseguição de Diocleciano, por volta de 304, ela foi condenada. A tradição conta que nada conseguiu movê-la do lugar e que morreu ferida por uma espada, sem negar a fé.'],
+['A luz', 'Seu nome lembra “luz”. Por isso, e por uma tradição posterior, é padroeira dos olhos e da visão, sendo representada com os olhos num prato. É uma das mártires lembradas na Oração Eucarística I.']],
+jorge: [[
+'Soldado da Capadócia', 'Jorge foi um soldado do exército romano, provavelmente nascido na Capadócia (atual Turquia), no fim do século III. As informações históricas seguras são poucas, mas seu culto é muito antigo e espalhado pelo Oriente e pelo Ocidente.'],
+['O martírio', 'Na perseguição de Diocleciano, por volta de 303, recusou-se a sacrificar aos deuses e professou abertamente ser cristão. Foi torturado e decapitado, provavelmente em Lida, na Palestina, onde seu túmulo era venerado.'],
+['O dragão', 'A famosa história do dragão é uma lenda da Idade Média: Jorge liberta uma princesa e uma cidade do monstro. O dragão simboliza o mal, e a vitória de Jorge mostra a força da fé contra ele.'],
+['Padroeiro', 'É padroeiro da Inglaterra, de Portugal, da Geórgia, dos soldados e dos escoteiros. No Brasil, é muito querido e sua festa, em 23 de abril, reúne multidões.']],
+jp2: [[
+'Karol, de Wadowice', 'Karol Józef Wojtyła nasceu em 1920, em Wadowice, na Polônia. Perdeu a mãe aos oito anos, o irmão mais velho, que era médico, aos doze, e o pai aos vinte. Gostava de teatro, poesia, futebol e montanhas, e estudava literatura na Universidade de Cracóvia.'],
+['A guerra e o seminário clandestino', 'Durante a ocupação nazista, as universidades foram fechadas. Karol trabalhou numa pedreira e numa fábrica química e participou de um teatro clandestino que preservava a cultura polonesa. Em 1942 entrou no seminário clandestino do cardeal de Cracóvia e foi ordenado padre em 1946.'],
+['Padre, professor e bispo', 'Foi um padre muito próximo dos jovens: fazia com eles passeios de caiaque, acampamentos e longas conversas. Doutorou-se em teologia e filosofia e foi professor. Tornou-se bispo auxiliar de Cracóvia aos 38 anos e depois arcebispo e cardeal. Participou do Concílio Vaticano II.'],
+['“Não tenhais medo!”', 'Em 1978 foi eleito Papa, o primeiro não italiano em mais de 450 anos. Fez 104 viagens internacionais, inclusive ao Brasil, e criou as Jornadas Mundiais da Juventude. Em 1981 sofreu um atentado na Praça de São Pedro, atribuiu sua sobrevivência a Nossa Senhora de Fátima e perdoou o agressor. Ajudou a Polônia e o Leste Europeu a reconquistarem a liberdade.'],
+['Legado', 'Escreveu sobre a dignidade humana e a família, ensinou a “Teologia do Corpo”, acrescentou os Mistérios Luminosos ao Rosário e instituiu o Domingo da Divina Misericórdia. Nos últimos anos, doente de Parkinson, mostrou ao mundo o valor do sofrimento vivido com fé. Morreu em 2005 e foi canonizado em 2014, junto com São João XXIII.']],
+ambrosio: [[
+'O governador que virou bispo', 'Ambrósio nasceu por volta de 340, em Trier (hoje Alemanha), filho de um alto funcionário romano. Estudou direito e tornou-se governador da região de Milão. Em 374, quando católicos e arianos brigavam pela escolha do novo bispo, Ambrósio foi à igreja para manter a ordem. Uma voz gritou “Ambrósio bispo!”, e o povo o aclamou.'],
+['De catecúmeno a pastor', 'Ele ainda nem era batizado. Tentou fugir, mas aceitou: em uma semana foi batizado e ordenado bispo. Deu seus bens aos pobres e se dedicou a estudar a Escritura. Pregava todos os domingos e escreveu hinos que o povo cantava, alguns usados até hoje na Liturgia das Horas.'],
+['Firme diante do imperador', 'Defendeu a liberdade da Igreja diante dos imperadores. Quando o imperador Teodósio ordenou um massacre em Tessalônica, Ambrósio exigiu que fizesse penitência pública antes de voltar à Eucaristia, e ele obedeceu.'],
+['O pai na fé de Agostinho', 'Foi pela sua pregação que Agostinho se converteu, e foi Ambrósio quem o batizou, em 387. Morreu em 397 e é doutor da Igreja. É representado com uma colmeia, porque se diz que suas palavras eram doces como mel.']]
+};
+const LICAO = { agostinho: 'Nunca é tarde para se converter, e Deus usa até as nossas inquietações para nos atrair.', catarina: 'Uma leiga de oração mudou a história: o fogo do amor de Deus não depende de cargo.', monica: 'Não desista de rezar por quem você ama.', jose: 'Fidelidade se mostra mais em atitudes do que em palavras.', teresinha: 'As pequenas coisas feitas com amor são o caminho da santidade.', francisco: 'A verdadeira alegria nasce de ter Deus como único tesouro.', antonio: 'Os planos de Deus podem passar por naufrágios.', carlo: 'Dá para ser santo com celular, internet e calça jeans.', frassati: 'Santidade e alegria andam juntas: “para o alto”!', rita: 'O perdão é mais forte do que a vingança.', miguel: 'No combate espiritual, ninguém luta sozinho.', faustina: 'Jesus, eu confio em vós.', padrepio: 'Reze, espere e não se preocupe.', calcuta: 'Servir os pobres é tocar o próprio Jesus.', bosco: 'Educar com bondade conquista os corações.', savio: 'Ser santo é ser alegre e fazer bem as coisas de cada dia.', clara: 'Quem tem Jesus no centro não teme nada.', pedro: 'Jesus confia em nós mesmo depois das nossas quedas.', paulo: 'Deus transforma até o maior perseguidor em apóstolo.', madalena: 'Quem é amado por Jesus vira anunciador.', vianney: 'Uma vida de oração pode transformar uma cidade inteira.', teresaavila: 'Rezar é conversar com quem sabemos que nos ama.', tomas: 'Fé e razão caminham juntas.', bento: 'Rezar e trabalhar: equilíbrio e escuta.', inacio: 'Prestar atenção ao coração ajuda a encontrar a vontade de Deus.', kolbe: 'Não há amor maior do que dar a vida pelo outro.', luzia: 'A luz da fé não se apaga com a perseguição.', jorge: 'A fé é mais forte do que o dragão do mal.', jp2: 'Não tenhais medo de abrir as portas a Cristo.', ambrosio: 'Um pastor fiel pode gerar grandes santos.' };
+
+/* --- Imagens: figura em estilo vitral, com os atributos de cada santo --- */
+// [hábito, manto, fundo, cobertura (veu|capuz|mitra|nada|cabelo), atributos, barba]
+const LOOK = {
+  agostinho: ['#f2eadb', '#8a2b2b', '#3b2512', 'mitra', ['coracao', 'livro'], 1], catarina: ['#f4f1ea', '#1c1c1c', '#2b1a24', 'veu', ['lirio']], monica: ['#4a4f6b', '#2a2a36', '#24202e', 'veu', ['terco']],
+  jose: ['#6b4a8a', '#c9a54a', '#2b2412', 'nada', ['lirio'], 1], teresinha: ['#6b4a2b', '#f2ede2', '#3a1a24', 'veu', ['rosas', 'cruz']], francisco: ['#6b4a2b', '#5a3d22', '#1f2a18', 'capuz', ['tau', 'passaro'], 1],
+  antonio: ['#6b4a2b', '#5a3d22', '#2b2412', 'capuz', ['lirio', 'livro']], carlo: ['#b23a3a', '#2a3b5c', '#14283b', 'cabelo', ['hostia', 'tela']], frassati: ['#2b2f38', '#40444f', '#1c2a3a', 'cabelo', ['montanha']],
+  rita: ['#1c1c1c', '#2a2a2a', '#2b1a12', 'veu', ['rosas', 'cruz']], miguel: ['#c9a54a', '#8a2b2b', '#12213b', 'cabelo', ['asas', 'espada']], faustina: ['#2b2b3a', '#1c1c24', '#1a2236', 'veu', ['raios']],
+  padrepio: ['#6b4a2b', '#5a3d22', '#2b1e12', 'capuz', ['terco'], 2], calcuta: ['#f4f4f4', '#3a62b8', '#1f2a3a', 'sari', ['terco']], bosco: ['#1c1c1c', '#2a2a2a', '#1a2a20', 'cabelo', ['livro', 'estrela']],
+  savio: ['#2a2f3a', '#3a3f4a', '#1a2a20', 'cabelo', ['lirio']], clara: ['#6b4a2b', '#1c1c1c', '#2b2412', 'veu', ['ostensorio']], pedro: ['#3a5a8a', '#c9a54a', '#1a2236', 'nada', ['chaves'], 2],
+  paulo: ['#3a6b4a', '#8a2b2b', '#2a1a12', 'nada', ['espada', 'livro'], 2], madalena: ['#e8dccb', '#a32b3a', '#2b1218', 'cabelo', ['vaso']], vianney: ['#1c1c1c', '#f2ede2', '#20182b', 'nada', ['estola']],
+  teresaavila: ['#6b4a2b', '#f2ede2', '#2b2412', 'veu', ['pena', 'livro']], tomas: ['#f4f1ea', '#1c1c1c', '#1a1a2b', 'capuz', ['sol', 'livro']], bento: ['#1c1c1c', '#2a2a2a', '#1a1a1a', 'capuz', ['medalha', 'livro'], 2],
+  inacio: ['#1c1c1c', '#2a2a2a', '#2b1a12', 'nada', ['ihs'], 1], kolbe: ['#5a3d22', '#4a3220', '#24120f', 'capuz', ['coroas']], luzia: ['#c9a54a', '#a32b3a', '#2b1418', 'veu', ['lampada', 'palma']],
+  jorge: ['#8a96a3', '#a32b3a', '#1a1f2b', 'cabelo', ['escudo', 'espada']], ambrosio: ['#f2eadb', '#c9a54a', '#2b2412', 'mitra', ['colmeia', 'livro'], 1], jp2: ['#f4f4f4', '#f4f4f4', '#2b2412', 'solideu', ['cruz', 'terco']]
+};
+const ATR = {
+  livro: (x, y) => `<g transform="translate(${x},${y})"><rect x="-13" y="-10" width="26" height="20" rx="2" fill="#7a2b2b" stroke="#2a1a0a" stroke-width="1.5"/><path d="M-11 -8h22M0 -10v20" stroke="#f3db98" stroke-width="1.2"/></g>`,
+  coracao: (x, y) => `<g transform="translate(${x},${y})"><path d="M0 12 C-16 0 -12 -12 -4 -10 C-1 -9 0 -6 0 -6 C0 -6 1 -9 4 -10 C12 -12 16 0 0 12Z" fill="#c0392b" stroke="#4a0f0f" stroke-width="1.5"/><path d="M0 -8 C-5 -14 -1 -20 0 -24 C2 -19 6 -15 0 -8Z" fill="#f3b33d"/></g>`,
+  lirio: (x, y) => `<g transform="translate(${x},${y})"><path d="M0 26 V-12" stroke="#2f7a4a" stroke-width="2.5"/><path d="M0 6 q-8 -2 -10 -9 M0 12 q8 -2 10 -9" stroke="#2f7a4a" stroke-width="2" fill="none"/>${[-14, -22, -30].map((yy) => `<g transform="translate(0,${yy + 10})"><path d="M0 0 C-7 -4 -7 -10 0 -12 C7 -10 7 -4 0 0Z" fill="#fff" stroke="#c9c2b0" stroke-width="1"/></g>`).join('')}</g>`,
+  rosas: (x, y) => `<g transform="translate(${x},${y})">${[[-8, 0], [6, -4], [0, 8], [10, 8]].map(([a, b]) => `<circle cx="${a}" cy="${b}" r="6.5" fill="#d1465f" stroke="#6b1a2a" stroke-width="1.2"/><path d="M${a - 3} ${b} q3 -4 6 0" stroke="#6b1a2a" fill="none"/>`).join('')}</g>`,
+  cruz: (x, y) => `<g transform="translate(${x},${y})"><path d="M-2.5 -16h5v8h8v5h-8v19h-5v-19h-8v-5h8z" fill="#c9a54a" stroke="#5a4210" stroke-width="1.2"/></g>`,
+  terco: (x, y) => `<g transform="translate(${x},${y})">${Array.from({ length: 12 }, (_, k) => { const a = k / 12 * 6.283; return `<circle cx="${Math.cos(a) * 11}" cy="${Math.sin(a) * 9 - 4}" r="2.2" fill="#e9dfc8"/>`; }).join('')}<path d="M0 5v8" stroke="#e9dfc8" stroke-width="1.5"/><path d="M-1.5 13h3v4h3v2.5h-3v6h-3v-6h-3v-2.5h3z" fill="#c9a54a"/></g>`,
+  tau: (x, y) => `<g transform="translate(${x},${y})"><path d="M-11 -12h22v5h-8.5v22h-5v-22h-8.5z" fill="#c9a54a" stroke="#5a4210" stroke-width="1.2"/></g>`,
+  passaro: (x, y) => `<g transform="translate(${x},${y})"><path d="M-10 0 q6 -10 14 -4 q4 -6 8 -2 q-4 2 -6 6 q-6 8 -16 0z" fill="#e9e4d8" stroke="#6a6458" stroke-width="1"/><circle cx="9" cy="-3" r="1" fill="#222"/></g>`,
+  hostia: (x, y) => `<g transform="translate(${x},${y})">${Array.from({ length: 12 }, (_, k) => { const a = k / 12 * 6.283; return `<path d="M${Math.cos(a) * 11} ${Math.sin(a) * 11}L${Math.cos(a) * 18} ${Math.sin(a) * 18}" stroke="#f3db98" stroke-width="1.6"/>`; }).join('')}<circle r="9" fill="#fff8e6" stroke="#c9a54a" stroke-width="1.5"/><path d="M0 -5v10M-4 -1h8" stroke="#c9a54a" stroke-width="1.4"/></g>`,
+  tela: (x, y) => `<g transform="translate(${x},${y})"><rect x="-12" y="-9" width="24" height="16" rx="2" fill="#1c2230" stroke="#9aa3b5" stroke-width="1.5"/><path d="M-4 -4l5 3-5 3z" fill="#f3db98"/><rect x="-15" y="7" width="30" height="3" rx="1" fill="#9aa3b5"/></g>`,
+  montanha: (x, y) => `<g transform="translate(${x},${y})"><path d="M-18 12 L-4 -10 L4 2 L9 -4 L20 12Z" fill="#6b7a8f" stroke="#2a3240" stroke-width="1.3"/><path d="M-4 -10 l-4 7 h5 l2 -3 z" fill="#fff"/></g>`,
+  asas: () => `<path d="M76 108 C40 90 22 120 18 160 C34 140 46 138 60 140 C46 150 40 162 38 176 C54 160 66 154 80 150Z" fill="#e8e2d3" stroke="#8a8270" stroke-width="1.5"/><path d="M124 108 C160 90 178 120 182 160 C166 140 154 138 140 140 C154 150 160 162 162 176 C146 160 134 154 120 150Z" fill="#e8e2d3" stroke="#8a8270" stroke-width="1.5"/>`,
+  espada: (x, y) => `<g transform="translate(${x},${y}) rotate(-20)"><path d="M-2 -30h4v38h-4z" fill="#d6dde5" stroke="#5a6470" stroke-width="1"/><path d="M-9 8h18v4h-18z" fill="#c9a54a"/><path d="M-2 12h4v9h-4z" fill="#6b4a2b"/></g>`,
+  raios: () => `<path d="M100 120 L78 200 L96 200Z" fill="#f2f6ff" opacity=".85"/><path d="M100 120 L104 200 L124 200Z" fill="#d84a4a" opacity=".8"/>`,
+  ostensorio: (x, y) => `<g transform="translate(${x},${y})">${Array.from({ length: 16 }, (_, k) => { const a = k / 16 * 6.283; return `<path d="M${Math.cos(a) * 9} ${Math.sin(a) * 9 - 6}L${Math.cos(a) * 17} ${Math.sin(a) * 17 - 6}" stroke="#e0bc5a" stroke-width="1.8"/>`; }).join('')}<circle cy="-6" r="7" fill="#fff8e6" stroke="#c9a54a" stroke-width="1.5"/><path d="M0 2v14M-8 18h16" stroke="#c9a54a" stroke-width="3"/></g>`,
+  chaves: (x, y) => `<g transform="translate(${x},${y})"><g transform="rotate(25)"><circle cy="-14" r="5" fill="none" stroke="#e0bc5a" stroke-width="2.5"/><path d="M0 -9v24M0 10h5M0 14h5" stroke="#e0bc5a" stroke-width="2.5"/></g><g transform="rotate(-25)"><circle cy="-14" r="5" fill="none" stroke="#c9ccd2" stroke-width="2.5"/><path d="M0 -9v24M0 10h-5M0 14h-5" stroke="#c9ccd2" stroke-width="2.5"/></g></g>`,
+  vaso: (x, y) => `<g transform="translate(${x},${y})"><path d="M-7 -12h14v4c6 4 8 10 6 16c-2 5-6 7-13 7s-11-2-13-7c-2-6 0-12 6-16z" fill="#efe6d0" stroke="#8a7a5a" stroke-width="1.4"/><path d="M-8 -14h16v3h-16z" fill="#c9a54a"/></g>`,
+  estola: () => `<path d="M88 104 L82 200 L92 200 L96 108Z M112 104 L118 200 L108 200 L104 108Z" fill="#6b3a8a"/><path d="M84 180h8M108 180h8" stroke="#c9a54a" stroke-width="2"/>`,
+  pena: (x, y) => `<g transform="translate(${x},${y}) rotate(25)"><path d="M0 18 C-2 4 -8 -10 0 -24 C8 -10 2 4 0 18Z" fill="#f4f1ea" stroke="#8a8270" stroke-width="1"/><path d="M0 18 V-20" stroke="#8a8270"/></g>`,
+  sol: () => `<g transform="translate(100,132)">${Array.from({ length: 12 }, (_, k) => { const a = k / 12 * 6.283; return `<path d="M${Math.cos(a) * 7} ${Math.sin(a) * 7}L${Math.cos(a) * 13} ${Math.sin(a) * 13}" stroke="#e0bc5a" stroke-width="2"/>`; }).join('')}<circle r="6" fill="#f3db98"/></g>`,
+  medalha: (x, y) => `<g transform="translate(${x},${y})"><circle r="13" fill="#c9a54a" stroke="#5a4210" stroke-width="1.5"/><circle r="10" fill="none" stroke="#5a4210" stroke-width=".8"/><path d="M-1.5 -8h3v16h-3zM-8 -1.5h16v3h-16z" fill="#5a4210"/></g>`,
+  ihs: (x, y) => `<g transform="translate(${x},${y})">${Array.from({ length: 12 }, (_, k) => { const a = k / 12 * 6.283; return `<path d="M${Math.cos(a) * 13} ${Math.sin(a) * 13}L${Math.cos(a) * 19} ${Math.sin(a) * 19}" stroke="#e0bc5a" stroke-width="1.6"/>`; }).join('')}<circle r="12" fill="#2a1a0a" stroke="#e0bc5a" stroke-width="1.5"/><text y="3.5" text-anchor="middle" font-size="9" font-weight="700" fill="#f3db98" font-family="Georgia,serif">IHS</text></g>`,
+  coroas: (x, y) => `<g transform="translate(${x},${y})"><path d="M-18 -2l3 -9 4 5 3 -7 3 7 4 -5 3 9z" fill="#fff" stroke="#8a8270" stroke-width="1"/><path d="M0 12l3 -9 4 5 3 -7 3 7 4 -5 3 9z" fill="#c0392b" stroke="#4a0f0f" stroke-width="1"/></g>`,
+  lampada: (x, y) => `<g transform="translate(${x},${y})"><path d="M-14 4 C-12 -4 10 -4 14 2 L18 0 C16 8 -8 12 -14 4Z" fill="#c9a54a" stroke="#5a4210" stroke-width="1.2"/><path d="M16 -1 C14 -8 18 -12 19 -16 C22 -10 22 -5 16 -1Z" fill="#f3b33d"/></g>`,
+  palma: (x, y) => `<g transform="translate(${x},${y}) rotate(-15)"><path d="M0 24 V-22" stroke="#2f7a4a" stroke-width="2"/>${[-18, -12, -6, 0, 6].map((yy) => `<path d="M0 ${yy} q-8 2 -12 8 M0 ${yy} q8 2 12 8" stroke="#2f7a4a" stroke-width="2" fill="none"/>`).join('')}</g>`,
+  escudo: (x, y) => `<g transform="translate(${x},${y})"><path d="M-14 -14h28v12c0 12 -8 18 -14 22c-6 -4 -14 -10 -14 -22z" fill="#f4f1ea" stroke="#5a6470" stroke-width="1.5"/><path d="M-2.5 -14h5v34h-5zM-14 -4h28v5h-28z" fill="#c0392b"/></g>`,
+  colmeia: (x, y) => `<g transform="translate(${x},${y})"><path d="M-12 12 C-14 -2 -8 -14 0 -14 C8 -14 14 -2 12 12Z" fill="#d9a43a" stroke="#6b4a10" stroke-width="1.4"/><path d="M-12 4h24M-11 -3h22M-8 -9h16" stroke="#6b4a10" stroke-width="1"/><circle cy="9" r="2.5" fill="#3a2a10"/></g>`,
+  estrela: (x, y) => `<g transform="translate(${x},${y})"><path d="M0 -11 3 -3 11 -3 5 2 7 10 0 5 -7 10 -5 2 -11 -3 -3 -3z" fill="#f3db98" stroke="#8a6a20" stroke-width="1"/></g>`
+};
+const POS = [[136, 150], [64, 152]];
+function santoSVG(id, size = 200) {
+  const L = LOOK[id] || ['#e9dfc8', '#8a2b2b', '#2b2412', 'nada', ['cruz']]; const [habito, manto, bg, cob, atr, barba] = L;
+  const pele = ['agostinho', 'monica'].includes(id) ? '#b8895f' : id === 'calcuta' ? '#c99a74' : '#dcb38e';
+  const u = 'g' + id; const pre = atr.filter((a) => ['asas'].includes(a)); const body = atr.filter((a) => ['raios', 'estola', 'sol'].includes(a)); const hand = atr.filter((a) => !pre.includes(a) && !body.includes(a));
+  const cab = cob === 'veu' ? `<path d="M74 80 Q72 46 100 44 Q128 46 126 80 L132 124 L68 124Z" fill="${['teresinha', 'teresaavila', 'clara'].includes(id) ? '#1c1c1c' : manto}" stroke="#14100a" stroke-width="2"/>${['catarina', 'teresinha', 'teresaavila', 'clara', 'faustina', 'rita'].includes(id) ? `<path d="M82 92 Q100 108 118 92 L118 100 Q100 116 82 100Z" fill="#f4f1ea"/>` : ''}`
+    : cob === 'sari' ? `<path d="M74 80 Q72 46 100 44 Q128 46 126 80 L132 124 L68 124Z" fill="#f4f4f4" stroke="#14100a" stroke-width="2"/><path d="M76 60 Q100 42 124 60" stroke="#3a62b8" stroke-width="4" fill="none"/><path d="M72 84 L68 124 M128 84 L132 124" stroke="#3a62b8" stroke-width="3.5"/>`
+    : cob === 'capuz' ? `<path d="M72 88 Q70 52 100 50 Q130 52 128 88 L124 110 L76 110Z" fill="${habito}" stroke="#14100a" stroke-width="2"/>`
+    : cob === 'cabelo' ? `<path d="M80 76 Q78 48 100 48 Q122 48 120 76 ${id === 'madalena' ? 'L126 120 L74 120Z' : 'Q112 60 100 62 Q88 60 80 76Z'}" fill="${id === 'madalena' ? '#6b3a1a' : id === 'miguel' ? '#c9933a' : '#3a2a1a'}"/>` : '';
+  const mitra = cob === 'mitra' ? `<path d="M81 70 L83 50 L100 30 L117 50 L119 70 Q100 64 81 70Z" fill="#f4f1ea" stroke="#14100a" stroke-width="1.8"/><path d="M100 32 V66 M91 48 H109 M82 66 Q100 60 118 66" stroke="#c9a54a" stroke-width="2.4" fill="none"/>` : cob === 'solideu' ? `<path d="M86 66 Q100 54 114 66 Q100 62 86 66Z" fill="#fff" stroke="#14100a" stroke-width="1.5"/>` : '';
+  const bar = barba ? `<path d="M86 84 Q100 ${barba > 1 ? 112 : 104} 114 84 Q110 94 100 96 Q90 94 86 84Z" fill="${barba > 1 ? '#d9d4ca' : '#4a3422'}"/>` : '';
+  return `<svg viewBox="0 0 200 200" width="${size}" height="${size}" role="img" aria-label="Imagem em estilo vitral" style="display:block">
+  <defs><radialGradient id="${u}b" cx="50%" cy="35%" r="70%"><stop offset="0" stop-color="${bg}" stop-opacity=".55"/><stop offset="1" stop-color="${bg}"/></radialGradient><radialGradient id="${u}h"><stop offset="0" stop-color="#fff3c4"/><stop offset=".7" stop-color="#e0bc5a"/><stop offset="1" stop-color="#9a7428"/></radialGradient><clipPath id="${u}c"><circle cx="100" cy="100" r="96"/></clipPath></defs>
+  <circle cx="100" cy="100" r="98" fill="#14100a"/>
+  <g clip-path="url(#${u}c)"><rect width="200" height="200" fill="url(#${u}b)"/>
+   <g stroke="#14100a" stroke-width="2" fill="none" opacity=".55"><path d="M0 60 L60 0 M200 60 L140 0 M0 140 L40 200 M200 140 L160 200 M30 100 H0 M170 100 H200"/></g>
+   <g opacity=".22"><path d="M0 0 L60 0 L0 60Z" fill="#8FB3D9"/><path d="M200 0 L140 0 L200 60Z" fill="#c98b8b"/><path d="M0 200 L0 140 L40 200Z" fill="#2FA36F"/><path d="M200 200 L200 140 L160 200Z" fill="#d7b46a"/></g>
+   ${pre.map((a) => ATR[a]()).join('')}
+   <circle cx="100" cy="72" r="36" fill="url(#${u}h)" stroke="#14100a" stroke-width="2"/>
+   ${cab}
+   <path d="M56 200 Q58 124 100 106 Q142 124 144 200Z" fill="${habito}" stroke="#14100a" stroke-width="2.2"/>
+   <path d="M56 200 Q56 130 90 110 L80 200Z M144 200 Q144 130 110 110 L120 200Z" fill="${manto}" stroke="#14100a" stroke-width="2"/>
+   ${body.map((a) => ATR[a]()).join('')}
+   <circle cx="100" cy="78" r="19" fill="${pele}" stroke="#14100a" stroke-width="2"/>${bar}${mitra}
+   ${hand.map((a, k) => ATR[a](...POS[k % 2])).join('')}
+  </g><circle cx="100" cy="100" r="96" fill="none" stroke="#c9a54a" stroke-width="3"/></svg>`;
+}
+A.santoSVG = santoSVG;
+const img = (id, size) => `<span style="position:relative;display:inline-block;width:${size}px;height:${size}px;border-radius:50%;overflow:hidden;flex:none">${santoSVG(id, size)}<img data-ph="santo-${id}" alt="" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover"></span>`;
+
+route('santos', {
+  r: (p) => { const g = p.g || 'Todos'; const q = (p.q || '').toLowerCase(); const L = SAN.filter((s) => (g === 'Todos' || s[4] === g) && (!q || (s[1] + s[5]).toLowerCase().includes(q)));
+    return `${hd('Vida dos Santos', `${SAN.length} biografias`)}
+    <input class="inp mb" id="sq" placeholder="Buscar santo" value="${esc(p.q || '')}" aria-label="Buscar santo">
+    <div class="hs mb">${['Todos', ...GR].map((x) => `<button class="ac ${g === x ? 'on' : ''}" data-g="${x}">${x}</button>`).join('')}</div>
+    <div class="stack">${L.map((s) => `<button class="glass card li" data-go="santo" data-p='${JSON.stringify({ id: s[0] })}' style="border-radius:18px;padding:10px 14px">${img(s[0], 52)}<span class="lx"><b>${s[1]}</b><span>${s[2]} · padroeiro ${s[5]}</span></span>${ic('next', 15)}</button>`).join('')}</div>
+    <p class="dep">${ic('book', 14)} Sugira outros santos em “Ideias para o app”. Você pode trocar a imagem de cada santo por uma foto da sua imagem de devoção.</p>`; },
+  m: (v, p) => { $$('[data-g]', v).forEach((b) => b.onclick = () => A.setP({ ...p, g: b.dataset.g })); const q = $('#sq', v); q.onchange = () => A.setP({ ...p, q: q.value }); }
+});
+route('santo', {
+  amb: '#2b2416',
+  r: (p) => { const s = SAN.find((x) => x[0] === p.id); if (!s) return hd('Santo');
+    const nov = A.novInfo && A.novInfo(s[0]); const B = BIO[s[0]] || [['Vida', s[6]]];
+    const min = Math.max(2, Math.round(B.reduce((n, x) => n + x[1].split(' ').length, 0) / 200));
+    return `${hd(s[1], `${s[3]} · leitura de ${min} min`)}
+    <div class="glass card" style="text-align:center;background:linear-gradient(160deg,#3a2f12,#141005);padding:20px 16px">
+      <div style="display:flex;justify-content:center">${img(s[0], 190)}</div>
+      <div class="h1" style="margin:12px 0 0">${s[1]}</div><div class="xs mt">Festa: ${s[2]} · Padroeiro ${s[5]}</div>
+      <label class="lnk" style="display:inline-block;margin-top:8px;cursor:pointer">${ic('image', 14)} Usar foto da minha imagem<input type="file" accept="image/*" id="sfoto" hidden></label></div>
+    ${s[7] ? `<div class="glass card mt" style="text-align:center"><div class="ital goldtx" style="font-size:20px;line-height:1.3">“${esc(s[7])}”</div></div>` : ''}
+    ${B.map(([t, x], i) => `<div class="sec"><b>${esc(t)}</b></div><p class="${i === 0 ? 'drop' : ''}" style="font-size:16px;line-height:1.72;margin:0">${esc(x)}</p>`).join('')}
+    ${LICAO[s[0]] ? `<div class="glass card mt" style="border-left:3px solid var(--gold2)"><div class="xs">Para a nossa vida</div><div style="font:500 17px/1.45 var(--ed);margin-top:4px">${esc(LICAO[s[0]])}</div></div>` : ''}
+    <div class="stack mt"><button class="btn b-gold w" id="sint">${ic('hands', 16)}Pedir a intercessão</button>${nov ? `<button class="btn b-ghost w" data-go="novena" data-p='${JSON.stringify({ id: s[0] })}'>${ic('star', 16)}Novena (${esc(nov)})</button>` : ''}<button class="btn b-ghost w" id="sdev">${ic('heart', 16)}${D.saint === s[1] ? 'É meu santo de devoção' : 'Escolher como santo de devoção'}</button></div>
+    <p class="dep">${ic('book', 14)} A imagem é uma ilustração em estilo vitral, com os símbolos com que cada santo costuma ser representado.</p>`; },
+  m: (v, p) => { const s = SAN.find((x) => x[0] === p.id); if (!s) return; const t0 = Date.now();
+    $('#sint', v).onclick = () => { toast(`${s[1]}, rogai por nós 🙏`, 'hands'); if (Date.now() - t0 > 20000 && !doneToday('santo')) registrar('santo'); };
+    $('#sdev', v).onclick = () => { D.saint = s[1]; save(); toast('Santo de devoção escolhido'); render('v-fade'); };
+    $('#sfoto', v).onchange = (e) => { const f = e.target.files[0]; if (!f) return; const fr = new FileReader(); fr.onload = () => { const im = new Image(); im.onload = async () => { const c = document.createElement('canvas'); const k = Math.min(1, 600 / Math.max(im.width, im.height)); c.width = im.width * k; c.height = im.height * k; c.getContext('2d').drawImage(im, 0, 0, c.width, c.height); await A.phPut('santo-' + s[0], c.toDataURL('image/jpeg', 0.82)); toast('Imagem salva'); render('v-fade'); }; im.src = fr.result; }; fr.readAsDataURL(f); };
+    const iv = setTimeout(() => { if (!doneToday('santo')) registrar('santo'); }, 45000); FE.S.anims.push(() => clearTimeout(iv));
+  }
+});
+}
+
+/* ===== Perfil completo de cada pessoa ===== */
+{
+const { $, $$, esc, ic, route, render, toast } = FE;
+const A = FE.APP; const { D, save, hd, count } = A;
+const { TRO, EXM, MIN } = A;
+D.perf = Object.assign({ frase: '', estado: '', vocacao: [], apt: [], profissao: '', trabalho: '', escol: '', curso: '', inst: '', bairro: '', paroquia: '', desde: '', idiomas: '', instrumentos: '', hobbies: '', livro: '', musica: '', sonho: '', palavra: '', insta: '', mostrar: { niver: true, local: true, insta: true, prof: true } }, D.perf || {});
+const ESTADOS = ['Solteiro(a)', 'Namorando', 'Noivo(a)', 'Casado(a)', 'Seminarista', 'Em discernimento vocacional', 'Consagrado(a)', 'Viúvo(a)'];
+const VOC = ['Matrimônio', 'Sacerdócio', 'Vida consagrada', 'Vida em comunidade', 'Missão', 'Ainda discernindo'];
+const APT = ['Canto', 'Instrumento musical', 'Pregação', 'Intercessão', 'Acolhida', 'Escuta', 'Liderança', 'Catequese e ensino', 'Comunicação', 'Fotografia', 'Vídeo', 'Design', 'Redes sociais', 'Dança', 'Teatro', 'Escrita', 'Cozinha', 'Decoração', 'Organizar eventos', 'Tecnologia', 'Esportes', 'Cuidar de crianças', 'Saúde e primeiros socorros', 'Artesanato', 'Línguas', 'Liturgia'];
+const ESCOL = ['Ensino fundamental', 'Ensino médio em andamento', 'Ensino médio completo', 'Curso técnico', 'Graduação em andamento', 'Graduação completa', 'Pós-graduação', 'Mestrado', 'Doutorado'];
+// perfis de exemplo para os nomes de exemplo do ranking
+const EXP = [
+  { frase: 'Minha esperança está no Senhor, e ela não decepciona.', bio: 'Gosto de chegar cedo no encontro para acolher quem chega pela primeira vez.', estado: 'Solteiro(a)', vocacao: ['Ainda discernindo'], apt: ['Acolhida', 'Escuta', 'Organizar eventos', 'Cozinha'], profissao: 'Enfermeira', escol: 'Graduação completa', curso: 'Enfermagem', bairro: 'Jardim América', desde: '2024', idiomas: 'Português, inglês básico', hobbies: 'Ler, cozinhar e caminhar na praia', livro: 'História de uma Alma', musica: 'Ninguém te ama como eu', sonho: 'Fazer uma missão fora do Brasil', palavra: 'Paz', saint: 'Santa Teresinha do Menino Jesus', verse: 'Tudo posso naquele que me fortalece. Fl 4,13', mins: ['intercessao'], tro: [0, 1, 3, 5, 7, 9, 12], niver: '14/03' },
+  { frase: 'Servir é a forma mais bonita de rezar.', bio: 'Coroinha desde criança, hoje sirvo também na música.', estado: 'Namorando', vocacao: ['Matrimônio'], apt: ['Instrumento musical', 'Canto', 'Liturgia', 'Tecnologia'], profissao: 'Estudante', escol: 'Graduação em andamento', curso: 'Engenharia de Computação', bairro: 'Benfica', desde: '2023', instrumentos: 'Violão e teclado', idiomas: 'Português, espanhol', hobbies: 'Futebol e videogame', livro: 'Confissões', musica: 'Hino ao Espírito Santo', sonho: 'Montar um ministério de música para jovens', palavra: 'Fidelidade', saint: 'São Carlo Acutis', verse: 'Não vos deixarei órfãos. Jo 14,18', mins: ['musica', 'coroinha'], tro: [0, 1, 2, 4, 6, 8, 10, 11, 14], niver: '02/07' },
+  { frase: 'Quem reza se salva.', bio: 'Apaixonada por Nossa Senhora e por fotografia.', estado: 'Em discernimento vocacional', vocacao: ['Vida consagrada', 'Ainda discernindo'], apt: ['Fotografia', 'Redes sociais', 'Design', 'Intercessão'], profissao: 'Designer', escol: 'Graduação completa', curso: 'Design Gráfico', bairro: 'Parquelândia', desde: '2025', idiomas: 'Português, italiano', hobbies: 'Fotografar e desenhar', livro: 'O Diálogo', musica: 'Maria, Mãe da Esperança', sonho: 'Conhecer Sena e Assis', palavra: 'Entrega', saint: 'Santa Catarina de Sena', verse: 'Fazei tudo o que Ele vos disser. Jo 2,5', mins: ['comunicacao'], tro: [0, 3, 5, 9, 13], niver: '29/04' },
+  { frase: 'Combati o bom combate, guardei a fé.', bio: 'Casado, pai de dois, e sempre presente nos sábados.', estado: 'Casado(a)', vocacao: ['Matrimônio'], apt: ['Pregação', 'Liderança', 'Catequese e ensino', 'Escuta'], profissao: 'Professor', escol: 'Mestrado', curso: 'História', bairro: 'Damas', desde: '2022', idiomas: 'Português, inglês', hobbies: 'Pedalar e ler sobre os Padres da Igreja', livro: 'A Cidade de Deus', musica: 'Te louvarei', sonho: 'Ver meus filhos servindo a Deus', palavra: 'Perseverança', saint: 'Santo Agostinho', verse: 'Combati o bom combate. 2Tm 4,7', mins: ['intercessao', 'artes'], tro: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 15, 18], niver: '20/11' },
+  { frase: 'Cheguei agora, mas já me sinto em casa.', bio: 'Vim ao primeiro encontro a convite de uma amiga.', estado: 'Solteiro(a)', vocacao: ['Ainda discernindo'], apt: ['Dança', 'Teatro'], profissao: 'Estudante', escol: 'Ensino médio completo', bairro: 'Montese', desde: '2026', hobbies: 'Dançar e ouvir música', palavra: 'Recomeço', saint: '', verse: 'Eis que faço novas todas as coisas. Ap 21,5', mins: [], tro: [0], niver: '' }
+];
+const pessoa = (p) => {
+  if (p.me) { const P = D.perf; const got = TRO.filter((t) => D.tro[t[0]]);
+    return { me: 1, n: D.name || 'Você', bio: D.bio, ...P, saint: D.saint, verse: D.verse, mins: D.mins || [], skin: D.skin, I: A.intensity(), tro: got, vit: (D.vitrine && D.vitrine.length ? D.vitrine.map((id) => TRO.find((x) => x[0] === id)) : got.slice(-3)).filter(Boolean),
+      pts: A.total(), sem: A.ptsSince(+A.weekStart()), pos: A.rankPos('g'), enc: count('encontro'), missa: count('missa'), terco: count('terco'), serv: count('servir'), semanas: Object.keys(D.weeks || {}).length, niver: D.nasc || '' }; }
+  const m = EXM[p.ex] || EXM[0]; const e = EXP[p.ex] || EXP[0]; const tro = e.tro.map((i) => TRO[i]).filter(Boolean);
+  return { ex: 1, ...m, ...e, tro, vit: tro.slice(-3), mostrar: { niver: true, local: true, insta: true, prof: true }, I: 0.75, pts: m.g, sem: m.w, pos: A.rankList('g').findIndex((x) => x.n === m.n) + 1, enc: Math.round(m.g / 110), missa: Math.round(m.g / 70), terco: Math.round(m.g / 90), serv: Math.round(m.g / 400), semanas: Math.round(m.g / 260) };
+};
+const row = (i, l, v) => v ? `<div class="li" style="cursor:default;align-items:flex-start"><span class="ico">${ic(i, 15)}</span><span class="lx"><span>${l}</span><b style="white-space:normal">${esc(v)}</b></span></div>` : '';
+const chips = (L, gold) => L.map((x) => `<span class="pill ${gold ? 'p-gold' : ''}">${esc(x)}</span>`).join('');
+route('pessoa', {
+  amb: '#163a2a',
+  r: (p) => { const P = pessoa(p); const pr = P.mostrar || {}; const primeiro = P.n.split(' ')[0];
+    const form = [P.escol, P.curso, P.inst].filter(Boolean).join(' · ');
+    const santoId = A.SAN && (A.SAN.find((s) => s[1] === P.saint) || [])[0];
+    const ficha = [row('pen', 'Profissão', pr.prof !== false ? [P.profissao, P.trabalho].filter(Boolean).join(' · ') : ''), row('book', 'Formação', pr.prof !== false ? form : ''), row('heart', 'Estado de vida', P.estado), row('map', 'Mora em', pr.local !== false ? P.bairro : ''), row('church', 'Paróquia', pr.local !== false ? P.paroquia : ''), row('people', 'No grupo desde', P.desde), row('gift', 'Aniversário', pr.niver !== false ? P.niver : ''), row('music', 'Instrumentos', P.instrumentos), row('chat', 'Idiomas', P.idiomas)].join('');
+    const gostos = [row('sparkle', 'Hobbies', P.hobbies), row('book', 'Livro que marcou', P.livro), row('music', 'Música que toca o coração', P.musica), row('star', 'Um sonho', P.sonho), row('fire2', 'Deus na minha vida em uma palavra', P.palavra)].join('');
+    return `<div class="hd"><button class="ib" data-back aria-label="Voltar">${ic('back')}</button><span class="sp"></span>${P.me ? `<button class="ib" data-go="perfiledit" aria-label="Editar perfil">${ic('pen', 18)}</button>` : ''}</div>
+    <div class="glass card" style="text-align:center;margin-top:-6px;padding:20px 16px;background:linear-gradient(170deg,#1c4a35,#0a1a12)">
+      ${P.me ? A.avatarHTML(112) : A.avatarHTML(112, false, P)}
+      <div class="h1" style="margin:12px 0 2px">${esc(P.n)}</div>
+      <div class="wrap" style="justify-content:center">${chips(['Integrante'], true)}${P.estado ? chips([P.estado]) : ''}${P.mins.map((m) => `<span class="pill">${esc((MIN.find((x) => x[0] === m) || [0, m])[1])}</span>`).join('')}</div>
+      ${P.frase ? `<div class="ital goldtx" style="font-size:22px;line-height:1.3;margin:16px 4px 2px">“${esc(P.frase)}”</div>` : P.me ? `<button class="lnk mt" data-go="perfiledit">+ Escrever minha frase destaque</button>` : ''}
+      ${P.ex ? `<div class="xs mt">Perfil de exemplo</div>` : ''}
+    </div>
+    <div class="bento mt">${[[P.pts, 'pontos'], [`${P.pos}º`, 'no ranking geral'], [P.tro.length, 'troféus'], [P.enc, 'encontros']].map(([n, l]) => `<div class="c3 glass card" style="text-align:center;padding:12px 6px"><div style="font:600 26px var(--ed)">${n}</div><div class="xs">${l}</div></div>`).join('')}</div>
+    <div class="glass card mt" style="display:flex;align-items:center;gap:12px"><span style="flex:none">${A.fogo(96, P.skin, P.I)}</span><span style="flex:1"><b>A chama ${P.me ? 'da sua' : 'de ' + esc(primeiro) + ' na'} caminhada</b><span class="sm" style="display:block;margin-top:4px">${P.missa} Missas · ${P.terco} terços · ${P.serv} serviços · ${P.semanas} semanas completas · ${P.sem} pts nesta semana</span></span></div>
+    <div class="sec"><b>Troféus</b><span class="xs">${P.tro.length} de ${TRO.length}</span></div>
+    ${P.vit.length ? `<div class="hs" style="gap:14px;margin-bottom:10px">${P.vit.map((x) => `<div style="width:86px;text-align:center"><div class="tro m-${x[3]}" style="color:#06140e">${ic(x[4], 24, 2)}</div><div class="xs" style="color:var(--ink)">${esc(x[1])}</div></div>`).join('')}</div>` : ''}
+    ${P.tro.length > P.vit.length ? `<div class="wrap">${P.tro.filter((x) => !P.vit.includes(x)).map((x) => `<span class="pill" title="${esc(x[2])}">${ic(x[4], 12)} ${esc(x[1])}</span>`).join('')}</div>` : !P.tro.length ? '<p class="sm">Ainda sem troféus. A caminhada está começando!</p>' : ''}
+    ${P.bio ? `<div class="sec"><b>Sobre ${P.me ? 'mim' : esc(primeiro)}</b></div><div class="glass card"><p style="margin:0;font-size:15.5px;line-height:1.6">${esc(P.bio)}</p></div>` : ''}
+    ${(P.vocacao || []).length || (P.apt || []).length ? `<div class="sec"><b>Vocação e aptidões</b></div><div class="glass card">${(P.vocacao || []).length ? `<div class="xs">Vocação</div><div class="wrap" style="margin:6px 0 12px">${chips(P.vocacao, true)}</div>` : ''}${(P.apt || []).length ? `<div class="xs">Dons e aptidões</div><div class="wrap" style="margin-top:6px">${chips(P.apt)}</div>` : ''}</div>` : ''}
+    ${ficha ? `<div class="sec"><b>Quem ${P.me ? 'sou' : 'é'}</b></div><div class="glass card" style="padding:4px 14px">${ficha}</div>` : ''}
+    ${P.saint || P.verse ? `<div class="sec"><b>Fé</b></div><div class="glass card" style="padding:4px 14px">${P.saint ? `<div class="li" ${santoId ? `data-go="santo" data-p='${JSON.stringify({ id: santoId })}'` : 'style="cursor:default"'}><span class="ico">${ic('crown', 15)}</span><span class="lx"><span>Santo de devoção</span><b>${esc(P.saint)}</b></span>${santoId ? ic('next', 14) : ''}</div>` : ''}${row('book', 'Versículo', P.verse)}</div>` : ''}
+    ${gostos ? `<div class="sec"><b>Um pouco mais</b></div><div class="glass card" style="padding:4px 14px">${gostos}</div>` : ''}
+    <div class="stack mt">${P.me ? `<button class="btn b-gold w" data-go="perfiledit">${ic('pen', 16)}Completar meu perfil</button>` : `<button class="btn b-gold w" id="prez">${ic('hands', 16)}Rezar por ${esc(primeiro)}</button>`}${P.insta && pr.insta !== false ? `<button class="btn b-ghost w" id="pins">${ic('share', 16)}Instagram @${esc(P.insta.replace(/^@/, ''))}</button>` : ''}</div>
+    ${P.me ? `<p class="dep">${ic('shield', 14)} Isto é o que os outros integrantes veem. Diário, promessas, exame de consciência e pedidos reservados nunca aparecem aqui.</p>` : ''}`; },
+  m: (v, p) => { const P = pessoa(p);
+    const r = $('#prez', v); if (r) r.onclick = () => { toast(`Você rezou por ${P.n.split(' ')[0]} 🙏`, 'hands'); };
+    const i = $('#pins', v); if (i) i.onclick = () => (A.openURL || window.open)(`https://instagram.com/${P.insta.replace(/^@/, '')}`);
+  }
+});
+
+/* ----- editar o perfil completo ----- */
+const inp = (id, l, v, ph = '', max = 80) => `<span class="lbl">${l}</span><input class="inp" id="${id}" value="${esc(v || '')}" placeholder="${esc(ph)}" maxlength="${max}">`;
+const sel = (id, l, L, v) => `<span class="lbl">${l}</span><select class="inp" id="${id}"><option value="">Prefiro não dizer</option>${L.map((x) => `<option ${x === v ? 'selected' : ''}>${x}</option>`).join('')}</select>`;
+const pick = (key, L, on) => `<div class="wrap" style="margin-top:6px">${L.map((x) => `<button class="ac ${on.includes(x) ? 'on' : ''}" data-pk="${key}" data-v="${esc(x)}">${esc(x)}</button>`).join('')}</div>`;
+const sw = (k, l) => `<div class="between" style="padding:10px 0;border-bottom:1px solid var(--line)"><span class="sm" style="margin:0;color:var(--ink)">${l}</span><button class="sw ${D.perf.mostrar[k] !== false ? 'on' : ''}" data-sw="${k}" aria-label="${l}"></button></div>`;
+route('perfiledit', {
+  r: () => { const P = D.perf;
+    return `${hd('Meu perfil', 'Tudo é opcional · preencha o que quiser')}
+    <div style="text-align:center"><button id="pfft" style="background:none;border:0;padding:0;cursor:pointer" aria-label="Trocar foto">${A.avatarHTML(88)}</button><div class="xs mt">Toque para trocar a foto</div></div>
+    <div class="sec"><b>Destaque</b></div><div class="glass card">
+      <span class="lbl">Frase destaque</span><textarea class="inp" id="pf_frase" maxlength="140" rows="2" placeholder="Uma frase que te representa">${esc(P.frase)}</textarea>
+      ${inp('pf_nome', 'Nome', D.name)}
+      <span class="lbl">Sobre mim</span><textarea class="inp" id="pf_bio" rows="3" maxlength="400" placeholder="Quem é você na caminhada?">${esc(D.bio)}</textarea></div>
+    <div class="sec"><b>Vocação e aptidões</b></div><div class="glass card">
+      ${sel('pf_estado', 'Estado de vida', ESTADOS, P.estado)}
+      <span class="lbl">Vocação</span>${pick('vocacao', VOC, P.vocacao)}
+      <span class="lbl" style="margin-top:12px;display:block">Dons e aptidões</span>${pick('apt', APT, P.apt)}
+      ${inp('pf_instrumentos', 'Instrumentos que toca', P.instrumentos, 'Ex.: violão, teclado')}
+      ${inp('pf_idiomas', 'Idiomas', P.idiomas, 'Ex.: português, inglês')}</div>
+    <div class="sec"><b>Profissão e estudos</b></div><div class="glass card">
+      ${inp('pf_profissao', 'Profissão', P.profissao, 'Ex.: enfermeira, estudante')}${inp('pf_trabalho', 'Onde trabalha (opcional)', P.trabalho)}
+      ${sel('pf_escol', 'Escolaridade', ESCOL, P.escol)}${inp('pf_curso', 'Curso', P.curso, 'Ex.: Direito')}${inp('pf_inst', 'Instituição', P.inst, 'Ex.: UFC, UECE, Unifor')}</div>
+    <div class="sec"><b>Onde e desde quando</b></div><div class="glass card">
+      ${inp('pf_bairro', 'Bairro', P.bairro)}${inp('pf_paroquia', 'Paróquia', P.paroquia)}${inp('pf_desde', 'No grupo desde (ano)', P.desde, String(new Date().getFullYear()), 4)}
+      ${inp('pf_nasc', 'Aniversário (dia/mês)', D.nasc, 'Ex.: 14/03', 5)}${inp('pf_insta', 'Instagram', P.insta, '@seuperfil', 40)}</div>
+    <div class="sec"><b>Fé e gostos</b></div><div class="glass card">
+      ${inp('pf_verse', 'Versículo', D.verse, '', 140)}
+      <span class="lbl">Santo de devoção</span><select class="inp" id="pf_saint"><option value="">Nenhum ainda</option>${(A.SAN || []).map((s) => `<option ${s[1] === D.saint ? 'selected' : ''}>${s[1]}</option>`).join('')}</select>
+      ${inp('pf_musica', 'Música que toca o coração', P.musica)}${inp('pf_livro', 'Livro que marcou', P.livro)}${inp('pf_hobbies', 'Hobbies', P.hobbies)}${inp('pf_sonho', 'Um sonho', P.sonho, '', 120)}${inp('pf_palavra', 'Deus na minha vida em uma palavra', P.palavra, '', 30)}</div>
+    <div class="sec"><b>O que os outros veem</b></div><div class="glass card" style="padding:4px 14px">${sw('prof', 'Mostrar profissão e estudos')}${sw('local', 'Mostrar bairro e paróquia')}${sw('niver', 'Mostrar aniversário')}${sw('insta', 'Mostrar Instagram')}</div>
+    <div class="stack mt"><button class="btn b-gold w" id="pfsv">${ic('check', 16, 2.4)}Salvar perfil</button><button class="btn b-ghost w" data-go="pessoa" data-p='{"me":1}'>${ic('eye', 16)}Ver como os outros veem</button></div>`; },
+  m: (v) => { const P = D.perf; const sets = { vocacao: [...P.vocacao], apt: [...P.apt] };
+    $('#pfft', v).onclick = () => A.fotoEditor();
+    $$('[data-pk]', v).forEach((b) => b.onclick = () => { const k = b.dataset.pk, x = b.dataset.v; sets[k] = sets[k].includes(x) ? sets[k].filter((y) => y !== x) : [...sets[k], x]; b.classList.toggle('on'); });
+    $$('[data-sw]', v).forEach((b) => b.onclick = () => { const k = b.dataset.sw; P.mostrar[k] = P.mostrar[k] === false; b.classList.toggle('on', P.mostrar[k]); });
+    $('#pfsv', v).onclick = () => { const g = (id) => ($('#pf_' + id, v).value || '').trim();
+      ['frase', 'estado', 'instrumentos', 'idiomas', 'profissao', 'trabalho', 'escol', 'curso', 'inst', 'bairro', 'paroquia', 'desde', 'musica', 'livro', 'hobbies', 'sonho', 'palavra'].forEach((k) => { P[k] = g(k); });
+      P.insta = g('insta').replace(/^@/, ''); P.vocacao = sets.vocacao; P.apt = sets.apt;
+      if (g('nome')) D.name = g('nome'); D.bio = g('bio'); D.verse = g('verse') || D.verse; D.saint = g('saint');
+      const nz = g('nasc'); if (/^\d{1,2}\/\d{1,2}$/.test(nz)) { const [a, b] = nz.split('/').map(Number); D.nasc = `${String(a).padStart(2, '0')}/${String(b).padStart(2, '0')}`; } else if (!nz) D.nasc = '';
+      save(); toast('Perfil salvo'); FE.go('pessoa', { me: 1 }); };
   }
 });
 }
