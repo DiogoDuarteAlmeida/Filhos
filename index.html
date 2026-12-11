@@ -507,6 +507,7 @@ function curTab() { const id = S.stack[0]?.id || 'home'; return ['home', 'spirit
 function renderNav(def) {
   const app = $('#app');
   app.querySelectorAll('.dock,.navc,.orb').forEach((x) => x.remove());
+  if (FE.navHook && FE.navHook(def)) return;
   if (def && def.nonav) return;
   if (S.scen === 'retiro' && !(def && def.retiroOk)) { /* modo retiro reduz navegação */ }
   const t = curTab();
@@ -2922,7 +2923,7 @@ if (R.quiz) { const om = R.quiz.m; R.quiz.m = (v, p) => { om && om(v, p); if ((p
 FE.avatar = (p, big = true) => avatarHTML(big ? 86 : 40);
 
 FE.APP = { fogoHTML: (n) => fogo(n), shrink, phPut, novInfo: (id) => { const n = NOVM[id]; if (!n) return null; const w = novWin(n); return w ? (w.open ? 'aberta agora' : `em ${w.inDays} dias`) : null; }, D, save, registrar, doneToday, dkey, hd, EX, novoPost, count, tempoHoje, evangelhoSheet, weekStart, uid, setP };
-Object.assign(FE.APP, { fogoMini, TRO, EXM, MIN, rankList, rankPos, avatarHTML, fogo, total, ptsSince, fotoEditor, intensity, PRM, provaFoto, nextSkin, SK, skinOk, allSkins, COMP, checkTro, tempoMin });
+Object.assign(FE.APP, { tempoHoje, fogoMini, TRO, EXM, MIN, rankList, rankPos, avatarHTML, fogo, total, ptsSince, fotoEditor, intensity, PRM, provaFoto, nextSkin, SK, skinOk, allSkins, COMP, checkTro, tempoMin });
 /* ---------- início ---------- */
 (async () => {
   await new Promise((r) => setTimeout(r, 0));
@@ -7528,6 +7529,286 @@ add('leitura', 'pe_liv100', 'Cem livros', '100 livros lidos', 'vitral', 'book', 
 // Temporadas (2)
 add('temp', 'pe_tvis', 'Atento ao tempo', 'Abriu a página da temporada litúrgica', 'bronze', 'sun', 'mf', () => rota('temporada'), null, null);
 add('temp', 'pe_t2', 'Dois tempos', 'Rezou em 2 tempos litúrgicos diferentes', 'prata', 'cal', 'f', () => temposComOracao() >= 2, P(temposComOracao, 2), null);
+}
+
+{
+const { $, $$, esc, ic, route } = FE; const A = FE.APP; const { D } = A;
+const orig = FE.R.home;
+function organizar() { const N = { cantinho: 'Cantinho de Oração', jogos: 'Central de Jogos', atelie: 'Meus Ateliês', estante: 'Minha Estante' }; let L = (D.espacos && D.espacos.length === 4) ? D.espacos.slice() : ['cantinho', 'jogos', 'atelie', 'estante'];
+  const desenha = (s) => { FE.$('#eslist', s).innerHTML = L.map((k, i) => `<div class="glass card between" style="margin-bottom:8px"><b style="font-size:15px">${i + 1}. ${N[k]}</b><span style="display:flex;gap:6px"><button class="ib" data-u="${i}" aria-label="Subir" style="width:36px;height:36px" ${i ? '' : 'disabled'}>↑</button><button class="ib" data-d="${i}" aria-label="Descer" style="width:36px;height:36px" ${i < 3 ? '' : 'disabled'}>↓</button></span></div>`).join('');
+    FE.$$('[data-u]', s).forEach((b) => b.onclick = () => { const i = +b.dataset.u; [L[i - 1], L[i]] = [L[i], L[i - 1]]; desenha(s); }); FE.$$('[data-d]', s).forEach((b) => b.onclick = () => { const i = +b.dataset.d; [L[i + 1], L[i]] = [L[i], L[i + 1]]; desenha(s); }); };
+  FE.sheet(`<div class="h2">Organizar seus espaços</div><p class="sm">Escolha a ordem em que aparecem na tela inicial.</p><div id="eslist"></div><button class="btn b-gold w mt" id="esok">Salvar</button>`, (s) => { desenha(s); FE.$('#esok', s).onclick = () => { D.espacos = L; A.save(); FE.closeSheet(true); FE.render(''); }; }); }
+route('home', { tabroot: true, amb: orig.amb,
+  r: () => { const o = orig.r(); const av = A.avisosCard(); const topo = o.slice(0, o.indexOf(av));
+    const pega = (mk) => { const i = o.indexOf(mk); if (i < 0) return ''; const a = o.lastIndexOf('<button', i); return o.slice(a, o.indexOf('</button>', i) + 9); }; const nov = pega('data-go="novena"'); const feedBtn = pega('data-go="feed" style="min-height:96px'); const wi = o.indexOf('<span class="wrap"><span class="pill'); const semana = wi > -1 ? o.slice(wi, o.indexOf('Semana completa: +50</span></span>', wi) + 34) : '';
+    const t = A.total(); const I = A.intensity(); const st = I > 0.8 ? 'Chama alta' : I > 0.5 ? 'Chama acesa' : I > 0.25 ? 'Chama baixa' : 'Brasa guardada';
+    const ESP = [['cantinho', 'fire2', 'Cantinho de Oração', 'Seu espaço com Deus', '#3a2a12,#140e06'], ['jogos', 'bulb', 'Central de Jogos', 'Jogue e aprenda', '#1f3a5a,#0b1824'], ['atelie', 'sparkle', 'Meus Ateliês', 'Chama e terço', '#3a1f12,#140a05'], ['estante', 'book', 'Minha Estante', 'Sua leitura', '#3a2414,#140a05']]; const ord = (D.espacos || []).filter((k) => ESP.some((e) => e[0] === k)); const esp = [...ord.map((k) => ESP.find((e) => e[0] === k)), ...ESP.filter((e) => !ord.includes(e[0]))];
+    const J = o.indexOf('data-go="jornada"') > -1 ? o.slice(o.lastIndexOf('<button', o.indexOf('data-go="jornada"')), o.indexOf('</button>', o.indexOf('data-go="jornada"')) + 9) : '';
+    return topo + av + A.temporadaCard() + J +
+    `<div class="sec"><b>Seus espaços</b><button class="lnk" id="horg">Organizar</button></div>
+    <div class="bento">${esp.map(([r, i, n, s, g]) => `<button class="c3 tile" data-go="${r}" style="background:linear-gradient(160deg,${g})"><span class="ti">${ic(i, 18)}</span><span><b>${n}</b><small>${s}</small></span></button>`).join('')}</div>
+    ${A.dailyCard ? A.dailyCard() : ''}
+    <div class="bento mt">
+      <button class="c6 tile" id="hev" style="min-height:96px;background:linear-gradient(160deg,#173d2c,#0c2219)"><span class="xs">Palavra do dia · Evangelho</span><span><b style="font:500 19px var(--ed)">Ler e rezar o Evangelho de hoje</b><small>+15 pontos</small></span></button>
+      <button class="c3 tile" data-go="tempo"><span class="ti">${ic('timer', 18)}</span><span><b>Tempo com Deus</b><small>${A.tempoHoje ? A.tempoHoje() : 0} min hoje · privado</small></span></button>
+      ${nov || `<button class="c3 tile" data-go="terco"><span class="ti">${ic('rosary', 18)}</span><span><b>Santo Terço</b><small>Mistérios do dia</small></span></button>`}
+    </div>
+    ${A.curCard ? A.curCard() : ''}
+    <div class="sec"><b>Sua caminhada</b></div>
+    <button class="glass card" id="hch" data-go="chama" style="width:100%;display:flex;gap:14px;align-items:center;text-align:left"><span style="flex:none">${A.fogo(64)}</span><span style="flex:1"><span class="xs">Minha chama · ${st}</span><b style="display:block;font:600 24px var(--ed)">${t} pontos</b><span class="xs">${A.ptsSince(Date.now() - 7 * 864e5)} nos últimos 7 dias</span></span>${ic('next', 15)}</button>${semana ? `<div style="margin:10px 2px 4px">${semana}</div>` : ''}
+    <div class="hs mt">${[['conquistas', 'trophy', `Troféus ${Object.keys(D.tro).length}/500`], ['colecoes', 'grid', 'Coleções'], ['ranking', 'chart', `Ranking · ${A.rankPos('w')}º`], ['atividades', 'check', 'Como ganhar pontos']].map(([r, i, n]) => `<button class="ac" data-go="${r}">${ic(i, 14)}${n}</button>`).join('')}</div>
+    <div class="sec"><b>Comunidade</b><button class="lnk" data-go="feed">Ver feed</button></div>
+    ${feedBtn}
+    <div class="hs mt">${[['aniversarios', 'gift', 'Aniversariantes'], ['chamas', 'fire2', 'Passar a Chama'], ['sos', 'heart', 'SOS Esperança']].map(([r, i, n]) => `<button class="ac" data-go="${r}">${ic(i, 14)}${n}</button>`).join('')}</div>
+    <button id="hreg" hidden></button>`; },
+  m: (v) => { try { orig.m(v); } catch (e) {} const og = FE.$('#horg', v); if (og) og.onclick = () => organizar(); }
+});
+}
+{
+const A = FE.APP; const { D } = A; const { esc, ic } = FE;
+/* avisos finos, em vidro grafite */
+const TIPO = { aviso: ['Aviso', 'bell', '#a9c7ff'], urgente: ['Urgente', 'alert', '#ff9a8a'], evento: ['Evento', 'star', '#8fb8ff'], servico: ['Escala de serviço', 'hands', '#7fe0b0'] };
+if (!document.getElementById('propcss')) { const s = document.createElement('style'); s.id = 'propcss'; s.textContent = `
+.avf{position:relative;display:flex;gap:11px;align-items:center;width:100%;text-align:left;padding:10px 12px;border-radius:16px;background:linear-gradient(180deg,rgba(255,255,255,.06),rgba(255,255,255,.015)),rgba(20,22,24,.72);border:1px solid rgba(255,255,255,.08);box-shadow:inset 0 1px 0 rgba(255,255,255,.07),0 6px 18px rgba(0,0,0,.28);backdrop-filter:blur(14px) saturate(120%);-webkit-backdrop-filter:blur(14px) saturate(120%);color:var(--ink)}
+.avf .d{flex:none;width:32px;height:32px;border-radius:10px;display:grid;place-items:center;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.06)}
+.avf .n{position:absolute;top:10px;right:12px;width:7px;height:7px;border-radius:50%;background:#e9c46a;box-shadow:0 0 8px #e9c46a}
+@keyframes advfl{0%,100%{transform:scale(1,1) skewX(0)}25%{transform:scale(.94,1.06) skewX(2deg)}50%{transform:scale(1.04,.96) skewX(-1.5deg)}75%{transform:scale(.97,1.04) skewX(1deg)}}
+@keyframes advgl{0%,100%{opacity:.55}50%{opacity:.9}}
+@keyframes advbk{0%{transform:translateY(0);opacity:0}20%{opacity:.8}100%{transform:translateY(-46px);opacity:0}}
+@keyframes advsh{0%{transform:translateX(-120%)}100%{transform:translateX(220%)}}
+.advc{position:relative;overflow:hidden;width:100%;display:flex;align-items:center;gap:14px;text-align:left;padding:14px 16px 14px 12px;border-radius:22px;border:1px solid rgba(201,178,240,.22);color:var(--ink);background:radial-gradient(circle at 16% 55%,rgba(255,190,110,.28),transparent 32%),radial-gradient(circle at 90% 0%,rgba(150,110,220,.35),transparent 45%),linear-gradient(135deg,#2b1a4a,#160d2a 60%,#0e0819);box-shadow:inset 0 1px 0 rgba(255,255,255,.08),0 10px 28px rgba(20,8,40,.45)}
+.advc .fl{transform-origin:50% 100%;animation:advfl 1.6s ease-in-out infinite}
+.advc .gl{animation:advgl 2.2s ease-in-out infinite}
+.advc .bk{position:absolute;border-radius:50%;background:radial-gradient(circle,rgba(255,220,160,.9),rgba(255,220,160,0) 70%);animation:advbk 4s linear infinite}
+.advc .sh{position:absolute;top:0;bottom:0;width:40%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.06),transparent);animation:advsh 6s ease-in-out infinite}
+@media (prefers-reduced-motion:reduce){.advc *{animation:none!important}}
+`; document.head.appendChild(s); }
+const lidos = () => D.avisosLidos || [];
+const ativos = () => (D.avisos || []).filter((a) => !a.ate || a.ate >= new Date().toISOString().slice(0, 10)).sort((a, b) => (b.fix ? 1 : 0) - (a.fix ? 1 : 0) || b.ts - a.ts);
+A.avisosCard = () => { const L = ativos(); if (!L.length) return ''; const nl = L.filter((a) => !lidos().includes(a.id)).length;
+  return `<div class="between" style="margin:22px 2px 10px"><b style="font-size:15px">${ic('bell', 15)} Avisos da coordenação${nl ? ` <span class="pill p-gold" style="margin-left:4px">${nl} novo${nl > 1 ? 's' : ''}</span>` : ''}</b><button class="lnk" data-go="avisos">Ver todos</button></div>
+  <div style="display:grid;gap:8px" class="mb">${L.slice(0, 2).map((a) => { const [n, i, c] = TIPO[a.tipo] || TIPO.aviso; return `<button class="avf" data-av="${a.id}">${lidos().includes(a.id) ? '' : '<i class="n"></i>'}<span class="d" style="color:${c}">${ic(i, 16)}</span><span style="flex:1;min-width:0;padding-right:10px"><span style="display:block;font:600 14.5px/1.25 var(--ui);white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(a.t.replace(/^Exemplo · /, ''))}</span><span class="xs" style="display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#9aa3ab">${n}${a.fix ? ' · fixado' : ''} · ${esc(a.txt)}</span></span></button>`; }).join('')}</div>`; };
+/* coroa do Advento realista */
+function coroa(acesas) {
+  const C = [[30, 62, '#7a4cc0', '#3a1d66', 0], [42, 54, '#7a4cc0', '#3a1d66', 1], [58, 54, '#e79ac0', '#a8456f', 2], [70, 62, '#7a4cc0', '#3a1d66', 3]];
+  const ordem = [0, 1, 2, 3];
+  const vela = ([x, y, c1, c2, k]) => { const lit = ordem.indexOf(k) < acesas; const h = 26 - (k % 2) * 3; return `<g>
+    <rect x="${x - 5}" y="${y - h}" width="10" height="${h}" rx="1.6" fill="url(#vg${k})"/>
+    <ellipse cx="${x}" cy="${y - h}" rx="5" ry="1.5" fill="${c1}" opacity=".9"/><path d="M${x + 2} ${y - h + 1}q.8 4 0 7" stroke="rgba(255,255,255,.35)" stroke-width="1" fill="none"/>
+    <path d="M${x} ${y - h}v-2.4" stroke="#2a1a10" stroke-width=".8"/>
+    ${lit ? `<circle class="gl" cx="${x}" cy="${y - h - 7}" r="9" fill="url(#halo)"/><g class="fl" style="animation-delay:-${k * 0.37}s"><path d="M${x} ${y - h - 13}c2.6 3.6 3.6 6 3.6 8.2a3.6 3.6 0 0 1-7.2 0c0-2.2 1-4.6 3.6-8.2z" fill="url(#chama)"/><path d="M${x} ${y - h - 8}c1.1 1.6 1.6 2.7 1.6 3.7a1.6 1.6 0 0 1-3.2 0c0-1 .5-2.1 1.6-3.7z" fill="#fffbe8"/></g>` : ''}
+    <defs><linearGradient id="vg${k}" x1="0" x2="1"><stop offset="0" stop-color="${c2}"/><stop offset=".45" stop-color="${c1}"/><stop offset=".7" stop-color="${c1}"/><stop offset="1" stop-color="${c2}"/></linearGradient></defs></g>`; };
+  let folhas = ''; for (let i = 0; i < 34; i++) { const a = i / 34 * 6.283; const rx = 34, ry = 11; const x = 50 + Math.cos(a) * rx, y = 64 + Math.sin(a) * ry; const r = (a * 57.3 + 90 + (i % 3) * 25); folhas += `<ellipse cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" rx="7" ry="2.6" transform="rotate(${r.toFixed(0)} ${x.toFixed(1)} ${y.toFixed(1)})" fill="${['#1f5a34', '#2e7a46', '#174a2a', '#3b8a54'][i % 4]}"/>`; }
+  let bagas = ''; [[22, 66], [36, 72], [55, 74], [74, 70], [80, 62], [46, 56], [64, 57]].forEach(([x, y]) => { bagas += `<circle cx="${x}" cy="${y}" r="2" fill="#c0283a"/><circle cx="${x - .6}" cy="${y - .7}" r=".6" fill="#ffb3bb"/>`; });
+  const atras = C.filter((c) => c[1] < 60), frente = C.filter((c) => c[1] >= 60);
+  return `<svg width="96" height="92" viewBox="4 4 92 84" aria-hidden="true" style="flex:none;filter:drop-shadow(0 6px 10px rgba(0,0,0,.45))"><defs>
+    <radialGradient id="halo"><stop offset="0" stop-color="rgba(255,214,140,.85)"/><stop offset="1" stop-color="rgba(255,214,140,0)"/></radialGradient>
+    <linearGradient id="chama" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffd27a"/><stop offset=".6" stop-color="#ff9a3c"/><stop offset="1" stop-color="#e2541a"/></linearGradient></defs>
+    <ellipse cx="50" cy="70" rx="40" ry="10" fill="rgba(0,0,0,.35)"/>
+    ${atras.map(vela).join('')}<ellipse cx="50" cy="64" rx="34" ry="11" fill="none" stroke="#123a22" stroke-width="9"/>${folhas}${bagas}${frente.map(vela).join('')}</svg>`; }
+const tc0 = A.temporadaCard;
+A.temporadaCard = () => { if (FE.litKey() !== 'advento') return tc0();
+  const natal = new Date(new Date().getFullYear(), 11, 25); const falta = Math.max(0, Math.ceil((natal - new Date()) / 864e5));
+  const n25 = new Date(natal); const ini = new Date(natal); ini.setDate(25 - (n25.getDay() || 7) - 21); const sem = Math.min(4, Math.max(1, Math.floor((new Date() - ini) / (7 * 864e5)) + 1));
+  const bk = [[14, 70, 5, 0], [24, 80, 3, 1.3], [8, 58, 4, 2.4], [30, 66, 2.5, 3.1]].map(([l, t, s, d]) => `<i class="bk" style="left:${l}%;top:${t}%;width:${s}px;height:${s}px;animation-delay:-${d}s"></i>`).join('');
+  return `<button class="advc mt" data-go="temporada"><i class="sh"></i>${bk}${coroa(sem)}<span style="flex:1;min-width:0;position:relative">
+    <span style="font:600 11px var(--ui);letter-spacing:.14em;color:#c9b2f0">TEMPO DO ADVENTO</span>
+    <b style="display:block;font:600 21px/1.15 var(--ed);margin:3px 0 4px">${sem}ª semana</b>
+    <span style="display:flex;gap:5px;align-items:center;margin-bottom:5px">${[0, 1, 2, 3].map((k) => `<i style="width:18px;height:4px;border-radius:4px;background:${k < sem ? (k === 2 ? '#e79ac0' : '#a57be0') : 'rgba(255,255,255,.14)'};${k < sem ? 'box-shadow:0 0 6px rgba(200,160,255,.6)' : ''}"></i>`).join('')}</span>
+    <span class="xs" style="color:#b9acd0">Faltam ${falta} dias para o Natal</span></span>${ic('next', 16)}</button>`; };
+}
+{
+const A = FE.APP; const { ic } = FE;
+const st = document.getElementById('propcss'); st.textContent += `
+@keyframes tpTw{0%,100%{opacity:.25}50%{opacity:1}}@keyframes tpSw{0%,100%{transform:rotate(-3deg)}50%{transform:rotate(3deg)}}@keyframes tpRy{to{transform:rotate(360deg)}}@keyframes tpSand{0%{transform:translateX(0);opacity:0}20%{opacity:.7}100%{transform:translateX(60px);opacity:0}}
+.advc .tw{animation:tpTw 2.4s ease-in-out infinite}.advc .sw{transform-origin:50% 100%;animation:tpSw 3.2s ease-in-out infinite}.advc .ry{transform-origin:50% 50%;animation:tpRy 30s linear infinite}.advc .sand{position:absolute;height:1.5px;width:10px;border-radius:2px;background:rgba(240,210,160,.6);animation:tpSand 3.5s linear infinite}`;
+const D0 = (d) => new Date(d.getFullYear(), d.getMonth(), d.getDate());
+const dias = (a, b) => Math.round((D0(b) - D0(a)) / 864e5);
+const halo = '<radialGradient id="tpHalo"><stop offset="0" stop-color="rgba(255,226,160,.9)"/><stop offset="1" stop-color="rgba(255,226,160,0)"/></radialGradient><linearGradient id="tpCh" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffe08a"/><stop offset=".6" stop-color="#ff9a3c"/><stop offset="1" stop-color="#e2541a"/></linearGradient>';
+const chama = (x, y, s = 1, d = 0) => `<circle class="gl" cx="${x}" cy="${y - 5 * s}" r="${9 * s}" fill="url(#tpHalo)"/><g class="fl" style="animation-delay:-${d}s"><path d="M${x} ${y - 13 * s}c${2.6 * s} ${3.6 * s} ${3.6 * s} ${6 * s} ${3.6 * s} ${8.2 * s}a${3.6 * s} ${3.6 * s} 0 0 1-${7.2 * s} 0c0-${2.2 * s} ${1 * s}-${4.6 * s} ${3.6 * s}-${8.2 * s}z" fill="url(#tpCh)"/><path d="M${x} ${y - 8 * s}c${1.1 * s} ${1.6 * s} ${1.6 * s} ${2.7 * s} ${1.6 * s} ${3.7 * s}a${1.6 * s} ${1.6 * s} 0 0 1-${3.2 * s} 0c0-${1 * s} ${.5 * s}-${2.1 * s} ${1.6 * s}-${3.7 * s}z" fill="#fffbe8"/></g>`;
+const svg = (inner, fade) => `<svg width="96" height="92" viewBox="4 4 92 84" aria-hidden="true" style="flex:none;filter:drop-shadow(0 6px 10px rgba(0,0,0,.45))${fade ? ';-webkit-mask-image:radial-gradient(ellipse 58% 60% at 50% 50%,#000 62%,transparent 100%);mask-image:radial-gradient(ellipse 58% 60% at 50% 50%,#000 62%,transparent 100%)' : ''}"><defs>${halo}</defs>${inner}</svg>`;
+const ICON = {
+  natal: () => svg(`<g class="ry" style="transform-origin:50px 30px">${Array.from({ length: 12 }, (_, i) => `<path d="M50 30L${50 + Math.cos(i / 12 * 6.283) * 40} ${30 + Math.sin(i / 12 * 6.283) * 40}" stroke="rgba(255,230,160,${i % 2 ? .12 : .25})" stroke-width="${i % 2 ? 1 : 2}"/>`).join('')}</g>
+    <circle class="gl" cx="50" cy="30" r="16" fill="url(#tpHalo)"/><path d="M50 14l3 12 12 4-12 4-3 18-3-18-12-4 12-4z" fill="#fff4cc"/><path d="M50 22l1.4 6 6 2-6 2-1.4 6-1.4-6-6-2 6-2z" fill="#fff"/>
+    ${[[18, 18], [80, 22], [26, 40], [74, 44], [86, 12]].map(([x, y], i) => `<circle class="tw" style="animation-delay:-${i * .5}s" cx="${x}" cy="${y}" r="1.2" fill="#fff"/>`).join('')}
+    <path d="M22 80l28-18 28 18z" fill="#2a1a10"/><path d="M28 80l22-14 22 14" fill="none" stroke="#6b4a2b" stroke-width="2"/><path d="M38 80v-8h24v8" fill="#4a3018"/><ellipse cx="50" cy="73" rx="7" ry="2.5" fill="#e8c890"/><circle cx="50" cy="71" r="2.2" fill="#f2d2b4"/><ellipse cx="50" cy="73" rx="10" ry="4" fill="rgba(255,226,160,.25)"/>`),
+  quaresma: () => svg(`<circle cx="70" cy="40" r="14" fill="rgba(255,170,110,.35)"/><circle cx="70" cy="40" r="8" fill="#f2b06a" opacity=".8"/>
+    <path d="M4 70Q30 58 52 66T96 62V88H4Z" fill="#7a5a3a"/><path d="M4 76Q36 66 60 74T96 72V88H4Z" fill="#5a3f26"/>
+    <rect x="34" y="18" width="7" height="54" rx="1.5" fill="#6b4422"/><rect x="22" y="30" width="31" height="7" rx="1.5" fill="#7a4e28"/><path d="M36 20v50M24 32h27" stroke="rgba(255,255,255,.12)" stroke-width="1"/>
+    <path d="M30 31c4-3 10-3 14 0" stroke="#c9a0e0" stroke-width="2.4" fill="none" stroke-linecap="round"/><path d="M33 33l-2 10M42 33l2 10" stroke="#a87cc8" stroke-width="1.6"/>
+    <ellipse cx="37" cy="73" rx="12" ry="2.5" fill="rgba(0,0,0,.35)"/>`, 1),
+  triduo: () => svg(`<circle class="gl" cx="50" cy="34" r="22" fill="rgba(200,60,40,.35)"/><rect x="45" y="12" width="10" height="66" rx="2" fill="#4a2a18"/><rect x="28" y="28" width="44" height="9" rx="2" fill="#5a3320"/>
+    <ellipse cx="50" cy="31" rx="11" ry="5" fill="none" stroke="#6b5a3a" stroke-width="2.6"/>${[0, 1, 2, 3, 4, 5, 6, 7].map((i) => { const a = i / 8 * 6.283; return `<path d="M${50 + Math.cos(a) * 11} ${31 + Math.sin(a) * 5}l${Math.cos(a) * 4} ${Math.sin(a) * 3 - 1}" stroke="#8a7a5a" stroke-width="1.2"/>`; }).join('')}
+    <path d="M4 82Q50 70 96 82V88H4Z" fill="#2a1410"/>`, 1),
+  pascoa: () => svg(`<g class="ry" style="transform-origin:50px 22px">${Array.from({ length: 16 }, (_, i) => `<path d="M50 22L${50 + Math.cos(i / 16 * 6.283) * 44} ${22 + Math.sin(i / 16 * 6.283) * 44}" stroke="rgba(255,240,200,${i % 2 ? .1 : .22})" stroke-width="${i % 2 ? 1 : 2.2}"/>`).join('')}</g>
+    <rect x="41" y="26" width="18" height="52" rx="2" fill="url(#tpCir)"/><defs><linearGradient id="tpCir" x1="0" x2="1"><stop offset="0" stop-color="#d8cfbd"/><stop offset=".45" stop-color="#fffdf6"/><stop offset="1" stop-color="#cfc4ae"/></linearGradient></defs>
+    <path d="M50 34v18M44 40h12" stroke="#c0392b" stroke-width="2"/><text x="44.5" y="62" font-size="6" fill="#b38b3a" font-family="Georgia">Α</text><text x="51.5" y="62" font-size="6" fill="#b38b3a" font-family="Georgia">Ω</text>
+    ${[[45, 38], [55, 38], [50, 44], [45, 50], [55, 50]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="1.1" fill="#c0392b"/>`).join('')}<path d="M50 26v-3" stroke="#2a1a10" stroke-width="1"/>${chama(50, 24, 1.15)}
+    <rect x="36" y="76" width="28" height="6" rx="1.5" fill="#c9a54a"/><ellipse cx="50" cy="84" rx="20" ry="3" fill="rgba(0,0,0,.3)"/>`),
+  pentecostes: () => svg(`<circle class="gl" cx="50" cy="46" r="26" fill="rgba(255,140,60,.25)"/>
+    <path d="M48 50C38 38 22 32 8 36c10 3 17 7 21 11-8 0-14 4-16 8 10-3 20-3 31 1z" fill="#fffaf0"/><path d="M52 50C62 38 78 32 92 36c-10 3-17 7-21 11 8 0 14 4 16 8-10-3-20-3-31 1z" fill="#fffaf0"/><path d="M30 44l6 1M24 40l6 2M70 44l-6 1M76 40l-6 2" stroke="rgba(180,150,120,.5)" stroke-width="1"/><ellipse cx="50" cy="57" rx="6" ry="11" fill="#fffaf0"/><circle cx="50" cy="45" r="5" fill="#fffaf0"/><path d="M45 65l5 13 5-13z" fill="#f2ead8"/><circle cx="48.4" cy="44.2" r=".8" fill="#2a1a10"/><circle cx="51.6" cy="44.2" r=".8" fill="#2a1a10"/><path d="M49.2 47.4l.8 1.4.8-1.4z" fill="#e0a040"/>${chama(50, 30, 1)}${chama(28, 26, .7, .4)}${chama(72, 26, .7, .8)}${chama(38, 18, .6, 1.2)}${chama(62, 18, .6, .2)}`),
+  comum: () => svg(`<path d="M4 80Q50 72 96 80V88H4Z" fill="#1f4a2a"/>${[[30, 0], [42, .5], [54, 1], [66, 1.5], [36, .8], [60, .3]].map(([x, d], i) => `<g class="sw" style="animation-delay:-${d}s;transform-origin:${x}px 80px"><path d="M${x} 80Q${x - 2} 50 ${x + (i % 2 ? 3 : -2)} 26" stroke="#b38b3a" stroke-width="1.6" fill="none"/>${Array.from({ length: 6 }, (_, k) => `<ellipse cx="${x + (i % 2 ? 3 : -2) + (k % 2 ? 2.4 : -2.4)}" cy="${28 + k * 4}" rx="2" ry="3.4" transform="rotate(${k % 2 ? 25 : -25} ${x + (k % 2 ? 2.4 : -2.4)} ${28 + k * 4})" fill="${k < 2 ? '#f3db98' : '#e0bc5a'}"/>`).join('')}</g>`).join('')}
+    <circle cx="80" cy="20" r="8" fill="rgba(255,230,160,.5)"/><circle class="gl" cx="80" cy="20" r="14" fill="url(#tpHalo)"/>`)
+};
+const CFG = { natal: ['TEMPO DO NATAL', '#f3db98', 'radial-gradient(circle at 16% 40%,rgba(255,220,140,.3),transparent 35%),linear-gradient(135deg,#1f2a4a,#0e1428 60%,#080b18)', 'rgba(255,230,170,.9)'], quaresma: ['QUARESMA', '#d8b8e8', 'radial-gradient(circle at 20% 40%,rgba(255,170,110,.25),transparent 35%),linear-gradient(135deg,#3a2440,#1a1020 60%,#0f0a14)', 'rgba(240,210,160,.9)'], triduo: ['TRÍDUO PASCAL', '#ff9a8a', 'radial-gradient(circle at 18% 40%,rgba(200,60,40,.3),transparent 35%),linear-gradient(135deg,#3a1410,#1a0806 60%,#0e0403)', 'rgba(255,150,120,.8)'], pascoa: ['TEMPO PASCAL', '#f3db98', 'radial-gradient(circle at 16% 40%,rgba(255,240,200,.32),transparent 38%),linear-gradient(135deg,#4a3d1a,#221b0a 60%,#120e05)', 'rgba(255,240,200,.9)'], pentecostes: ['PENTECOSTES', '#ffb38a', 'radial-gradient(circle at 18% 45%,rgba(255,140,60,.32),transparent 36%),linear-gradient(135deg,#5a1a10,#2a0805 60%,#150403)', 'rgba(255,170,90,.9)'], comum: ['TEMPO COMUM', '#9fe0b8', 'radial-gradient(circle at 18% 40%,rgba(243,219,152,.22),transparent 35%),linear-gradient(135deg,#14452c,#08241a 60%,#04130d)', 'rgba(243,219,152,.8)'] };
+function textos(k, d = new Date()) { const y = d.getFullYear(); const P = FE.easter(y); const cinzas = new Date(P); cinzas.setDate(P.getDate() - 46); const pent = new Date(P); pent.setDate(P.getDate() + 49);
+  if (k === 'natal') { const n = d.getMonth() === 11 ? new Date(y, 11, 25) : new Date(y - 1, 11, 25); return ['Feliz Natal!', `${dias(n, d) + 1}º dia do Tempo do Natal`, 0, 0]; }
+  if (k === 'quaresma') { const s = Math.floor(dias(cinzas, d) / 7) + 1; return [s >= 6 ? 'Semana Santa' : `${s}ª semana`, `Faltam ${dias(d, P)} dias para a Páscoa`, Math.min(6, s), 6]; }
+  if (k === 'triduo') { const n = ['Quinta-feira Santa', 'Sexta-feira da Paixão', 'Sábado Santo']; return [n[Math.min(2, Math.max(0, 3 - dias(d, P)))], 'O coração do ano litúrgico', 0, 0]; }
+  if (k === 'pascoa') { const s = Math.floor(dias(P, d) / 7) + 1; return [`${s}ª semana da Páscoa`, `Faltam ${dias(d, pent)} dias para Pentecostes`, Math.min(7, s), 7]; }
+  if (k === 'pentecostes') return ['Vinde, Espírito Santo!', 'A festa do Paráclito', 0, 0];
+  const adv = new Date(y, 11, 25); adv.setDate(25 - (adv.getDay() || 7) - 21); const prox = d < cinzas ? ['a Quaresma', cinzas] : ['o Advento', adv]; return ['Santidade no cotidiano', `Faltam ${dias(d, prox[1])} dias para ${prox[0]}`, 0, 0]; }
+A.tpCard = (k, d) => { const [lab, cor, bg, pc] = CFG[k]; const [t1, t2, sem, tot] = textos(k, d);
+  const part = k === 'quaresma' ? [10, 30, 50].map((t, i) => `<i class="sand" style="left:6%;top:${60 + i * 8}%;animation-delay:-${i * 1.1}s"></i>`).join('') : [[14, 70, 5, 0], [24, 80, 3, 1.3], [8, 58, 4, 2.4], [30, 66, 2.5, 3.1]].map(([l, t, s, dd]) => `<i class="bk" style="left:${l}%;top:${t}%;width:${s}px;height:${s}px;animation-delay:-${dd}s;background:radial-gradient(circle,${pc},transparent 70%)"></i>`).join('');
+  return `<button class="advc mt" data-go="temporada" style="background:${bg};border-color:${cor}33"><i class="sh"></i>${part}${ICON[k]()}<span style="flex:1;min-width:0;position:relative">
+    <span style="font:600 11px var(--ui);letter-spacing:.14em;color:${cor}">${lab}</span><b style="display:block;font:600 ${t1.length > 15 ? 18 : 21}px/1.15 var(--ed);margin:3px 0 4px">${t1}</b>
+    ${tot ? `<span style="display:flex;gap:4px;margin-bottom:5px">${Array.from({ length: tot }, (_, i) => `<i style="width:${tot > 6 ? 12 : 14}px;height:4px;border-radius:4px;background:${i < sem ? cor : 'rgba(255,255,255,.14)'}"></i>`).join('')}</span>` : ''}
+    <span class="xs" style="color:rgba(255,255,255,.62)">${t2}</span></span>${ic('next', 16)}</button>`; };
+const tc1 = A.temporadaCard; A.temporadaCard = () => FE.litKey() === 'advento' ? tc1() : A.tpCard(FE.litKey());
+}
+
+/* ===== Navegação circular (roda giratória na borda da tela) ===== */
+{
+const { $, $$, esc, ic, route, render, go, tab, toast } = FE;
+const A = FE.APP; const { D, save, hd } = A; const S = FE.S;
+D.nav = Object.assign({ pos: 'direita', tam: 'm', alpha: 0.9, brilho: 0.7, anim: 'completa', vib: true }, D.nav || {});
+const NC = () => D.nav;
+/* universos e subdivisões: só rotas que já existem */
+const U = [
+  ['inicio', 'Início', 'home', [['home', 'Início', 'home']]],
+  ['espiritual', 'Espiritual', 'spirit', [['spirit', 'Vida Espiritual', 'spirit'], ['cantinho', 'Cantinho', 'fire2'], ['terco', 'Terços', 'rosary'], ['oracoes', 'Orações', 'book'], ['tempo', 'Tempo com Deus', 'timer'], ['lectio', 'Lectio Divina', 'bible'], ['novenas', 'Novenas', 'star'], ['santos', 'Santos', 'crown'], ['diario', 'Diário', 'pen'], ['liturgia', 'Liturgia', 'cal']]],
+  ['jogos', 'Jogos', 'bulb', [['jogos', 'Central de Jogos', 'bulb'], ['jstats', 'Recordes', 'chart'], ['jrank', 'Ranking', 'trophy'], ['jdesafio', 'Desafiar', 'people'], ['jcamp', 'Campeonato', 'star']]],
+  ['atelies', 'Ateliês', 'sparkle', [['atelie', 'Chama', 'fire2'], ['tercoskin', 'Terço', 'rosary'], ['cantedit', 'Cantinho', 'home'], ['perfilvisual', 'Perfil', 'user'], ['estedit', 'Estante', 'book'], ['colecoes', 'Coleções', 'grid']]],
+  ['comunidade', 'Comunidade', 'people', [['feed', 'Feed', 'grid'], ['avisos', 'Avisos', 'bell'], ['chamas', 'Passar a Chama', 'fire2'], ['interc', 'Intercessão', 'hands'], ['aniversarios', 'Aniversários', 'gift'], ['sos', 'SOS Esperança', 'heart'], ['ranking', 'Ranking', 'chart'], ['ministerios', 'Ministérios', 'music']]],
+  ['caminhada', 'Caminhada', 'route', [['chama', 'Minha chama', 'fire2'], ['conquistas', 'Troféus', 'trophy'], ['temporada', 'Temporada', 'sun'], ['jornada', 'Jornada', 'route'], ['atividades', 'Atividades', 'check'], ['memorial', 'Memorial', 'star'], ['progresso', 'Progresso', 'chart']]],
+  ['registrar', 'Registrar', 'plus', [['@quick', 'Registrar o que vivi', 'plus'], ['checkin', 'Check-in', 'qr'], ['servi', 'Servir', 'hands'], ['nota', 'Nota da formação', 'pen']]],
+  ['perfil', 'Perfil', 'user', [['pessoa', 'Meu perfil', 'user', { me: 1 }], ['me', 'Meu espaço', 'home'], ['perfiledit', 'Editar dados', 'pen'], ['perfilvisual', 'Aparência', 'sparkle'], ['navcfg', 'Navegação', 'compass'], ['config', 'Configurações', 'gear']]]
+].map((u) => [u[0], u[1], u[2], u[3].filter((x) => x[0] === '@quick' || FE.R[x[0]])]);
+const HUB = { espiritual: 'spirit', jogos: 'jogos', atelies: 'atelie', comunidade: 'feed', caminhada: 'chama', registrar: 'home', perfil: 'me' };
+const universoAtual = () => { const r = (S.stack[0] || {}).id || 'home'; const id = (S.stack[S.stack.length - 1] || {}).id; for (const u of U) if (u[3].some((x) => x[0] === id)) return u[0]; for (const u of U) if (u[3].some((x) => x[0] === r)) return u[0]; return 'inicio'; };
+/* geometria por posição */
+const GEO = { direita: { a0: 270, dir: -1, span: 180 }, esquerda: { a0: -90, dir: 1, span: 180 }, baixo: { a0: 180, dir: 1, span: 180 }, cantoDir: { a0: 180, dir: 1, span: 90 }, cantoEsq: { a0: 270, dir: 1, span: 90 } };
+const centro = (W, H) => ({ direita: [W, H * 0.58], esquerda: [0, H * 0.58], baixo: [W / 2, H], cantoDir: [W, H], cantoEsq: [0, H] })[NC().pos];
+const ESC = { p: 0.86, m: 1, g: 1.14 };
+const rm = () => S.rm || NC().anim === 'off' || (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
+const vib = (p) => { if (NC().vib && navigator.vibrate) try { navigator.vibrate(p); } catch (e) {} };
+if (!document.getElementById('rodacss')) { const st = document.createElement('style'); st.id = 'rodacss'; st.textContent = `
+.rd-core{position:absolute;z-index:60;border-radius:50%;display:grid;place-items:center;border:1px solid rgba(243,219,152,.35);background:radial-gradient(circle at 50% 40%,rgba(30,110,72,.95),rgba(6,20,14,.96) 70%);box-shadow:0 0 calc(22px * var(--rg)) rgba(243,200,110,calc(.45 * var(--rg))),inset 0 1px 0 rgba(255,255,255,.15);cursor:pointer;padding:0;color:var(--ink);-webkit-tap-highlight-color:transparent;transition:transform .35s cubic-bezier(.3,1.4,.5,1)}
+.rd-core:active{transform:scale(.94)}.rd-core:focus-visible{outline:2px solid var(--gold2);outline-offset:3px}
+.rd-core .fogo{pointer-events:none}
+.rd-veu{position:absolute;inset:0;z-index:58;background:rgba(2,8,5,.5);backdrop-filter:blur(5px);-webkit-backdrop-filter:blur(5px);opacity:0;transition:opacity .35s}
+.rd-veu.on{opacity:1}
+.rd-roda{position:absolute;z-index:59;transform:scale(.2);opacity:0;transition:transform var(--rd-d,.55s) var(--rd-e,cubic-bezier(.2,1.25,.35,1)),opacity .3s;touch-action:none;pointer-events:none}
+.rd-roda.on{transform:scale(1);opacity:1;pointer-events:auto}
+.rd-roda>svg{position:absolute;inset:0;overflow:visible}
+.rd-it{position:absolute;left:0;top:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;text-align:center;background:none;border:0;padding:0;color:var(--ink);font:600 11px/1.15 var(--ui);cursor:pointer;-webkit-tap-highlight-color:transparent;transition:opacity .2s}
+.rd-it .rd-ic{width:34px;height:34px;border-radius:12px;display:grid;place-items:center;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.08);transition:background .2s,box-shadow .2s,color .2s}
+.rd-it.on .rd-ic,.rd-it:active .rd-ic,.rd-it:focus-visible .rd-ic{background:linear-gradient(120deg,#b38b3a,#f1d891 45%,#c99f45);color:#2a1d05;box-shadow:0 0 calc(16px * var(--rg)) rgba(243,200,110,calc(.6 * var(--rg)))}
+.rd-it:focus-visible{outline:none}
+.rd-it span.l{max-width:var(--lw);text-shadow:0 1px 3px rgba(0,0,0,.7)}
+.rd-tit{position:absolute;z-index:61;pointer-events:none;font:600 11px var(--ui);letter-spacing:.12em;text-transform:uppercase;color:var(--gold2);text-shadow:0 1px 3px rgba(0,0,0,.8);white-space:nowrap;transition:opacity .25s}
+@keyframes rdIn{from{opacity:0;transform:translate(var(--x),var(--y)) scale(.6)}to{opacity:1;transform:translate(var(--x),var(--y)) scale(1)}}
+`; document.head.appendChild(st); }
+/* estado */
+let aberto = false, nivel = null, off = 0, vel = 0, raf = 0, empurrou = false; let els = null;
+function medidas() { const app = $('#app'); const W = app.clientWidth, H = app.clientHeight; const g = GEO[NC().pos]; const k = ESC[NC().tam] || 1;
+  const quarto = g.span === 90; const R = Math.min((quarto ? 238 : 190) * k, (quarto ? Math.min(W, H) * 0.86 : (NC().pos === 'baixo' ? W * 0.5 : H * 0.38))); const r0 = 40 * k;
+  const [cx, cy] = centro(W, H); const vis = quarto ? 3 : 5; const step = g.span / vis; return { W, H, g, R, r0, cx, cy, step, vis, k }; }
+const itens = () => nivel ? U.find((u) => u[0] === nivel)[3].map((x) => ({ id: x[0], n: x[1], i: x[2], p: x[3] })) : U.map((u) => ({ id: u[0], n: u[1], i: u[2], u: 1 }));
+const lim = (m, N) => { const sobra = N - m.vis; return sobra > 0 ? [-sobra * m.step, 0] : [(m.vis - N) * m.step / 2, (m.vis - N) * m.step / 2]; };
+const rad = (a) => a * Math.PI / 180;
+function wedge(cx, cy, r0, r1, a, b) { const p = (r, t) => `${(cx + r * Math.cos(rad(t))).toFixed(1)} ${(cy + r * Math.sin(rad(t))).toFixed(1)}`; const lg = Math.abs(b - a) > 180 ? 1 : 0; const sw = b > a ? 1 : 0; return `M${p(r1, a)}A${r1} ${r1} 0 ${lg} ${sw} ${p(r1, b)}L${p(r0, b)}A${r0} ${r0} 0 ${lg} ${1 - sw} ${p(r0, a)}Z`; }
+function desenhar() { if (!els) return; const m = medidas(); const L = itens(); const N = L.length; const [mn, mx] = lim(m, N); if (N <= m.vis) off = mn;
+  const ri = m.r0 + 12, ro = m.R; const rm2 = (ri + ro) / 2; const box = m.R + 20;
+  const ua = universoAtual(); const cur = (S.stack[S.stack.length - 1] || {}).id;
+  let path = ''; const ang = [];
+  L.forEach((it, i) => { const t = m.g.a0 + m.g.dir * (m.step / 2 + i * m.step + off); ang.push(t); const rel = m.g.dir * (t - m.g.a0); const dentro = rel > -m.step * 0.5 && rel < m.g.span + m.step * 0.5;
+    const a = t - m.step / 2 + 1.2, b = t + m.step / 2 - 1.2; const ativo = it.u ? it.id === ua : it.id === cur;
+    if (dentro) path += `<path d="${wedge(box, box, ri, ro, Math.min(a, b), Math.max(a, b))}" fill="${ativo ? 'rgba(243,219,152,.16)' : `rgba(10,30,21,${(0.62 + 0.3 * NC().alpha).toFixed(2)})`}" stroke="rgba(243,219,152,${ativo ? .55 : .14})" stroke-width="1"/>`; });
+  els.svg.innerHTML = `<defs><radialGradient id="rdg"><stop offset=".55" stop-color="rgba(243,200,110,0)"/><stop offset="1" stop-color="rgba(243,200,110,${(0.14 * NC().brilho).toFixed(2)})"/></radialGradient></defs><circle cx="${box}" cy="${box}" r="${ro + 8}" fill="url(#rdg)"/>${path}<circle cx="${box}" cy="${box}" r="${ro}" fill="none" stroke="rgba(243,219,152,.22)"/><circle cx="${box}" cy="${box}" r="${ri}" fill="none" stroke="rgba(243,219,152,.18)"/>`;
+  const lw = Math.max(54, rm2 * rad(m.step) - 6);
+  L.forEach((it, i) => { const el = els.its[i]; if (!el) return; const t = ang[i]; const rel = m.g.dir * (t - m.g.a0); const vis = rel > -m.step * 0.35 && rel < m.g.span + m.step * 0.35;
+    const x = box + rm2 * Math.cos(rad(t)), y = box + rm2 * Math.sin(rad(t)); el.style.setProperty('--x', `${(x - lw / 2).toFixed(1)}px`); el.style.setProperty('--y', `${(y - 32).toFixed(1)}px`);
+    el.style.width = `${lw}px`; el.style.height = '64px'; el.style.setProperty('--lw', `${lw}px`); if (!el.dataset.anim) el.style.transform = `translate(${(x - lw / 2).toFixed(1)}px,${(y - 32).toFixed(1)}px)`;
+    el.style.opacity = vis ? 1 : 0; el.style.pointerEvents = vis ? 'auto' : 'none'; el.tabIndex = vis ? 0 : -1; el.classList.toggle('on', it.u ? it.id === ua : it.id === cur); });
+  // título no núcleo (submenu)
+  if (els.tit) { const u = nivel && U.find((x) => x[0] === nivel); els.tit.textContent = u ? u[1] : ''; els.tit.style.opacity = u ? 1 : 0; }
+  if (els.back) { els.back.style.opacity = nivel ? 1 : 0; els.fl.style.opacity = nivel ? 0 : 1; els.core.setAttribute('aria-label', nivel ? 'Voltar aos universos' : aberto ? 'Fechar navegação' : 'Abrir navegação'); }
+}
+function montarItens() { const L = itens(); els.wrap.querySelectorAll('.rd-it').forEach((x) => x.remove()); els.its = L.map((it, i) => { const b = document.createElement('button'); b.className = 'rd-it'; b.type = 'button'; b.setAttribute('aria-label', it.n); b.innerHTML = `<span class="rd-ic">${ic(it.i, 18)}</span><span class="l">${esc(it.n)}</span>`;
+    if (!rm()) { b.dataset.anim = 1; b.style.animation = `rdIn .42s ${(i * 0.035).toFixed(3)}s cubic-bezier(.2,1.3,.4,1) both`; b.addEventListener('animationend', () => { delete b.dataset.anim; b.style.animation = ''; desenhar(); }, { once: true }); }
+    b.onclick = (e) => { e.stopPropagation(); if (arrastou) return; escolher(it); }; b.onkeydown = (e) => { const m = medidas(); if (e.key === 'ArrowDown' || e.key === 'ArrowRight') { girar(-m.step); e.preventDefault(); } if (e.key === 'ArrowUp' || e.key === 'ArrowLeft') { girar(m.step); e.preventDefault(); } };
+    els.wrap.appendChild(b); return b; }); desenhar(); }
+function girar(d) { const m = medidas(); const [mn, mx] = lim(m, itens().length); off = Math.max(mn, Math.min(mx, Math.round((off + d) / m.step) * m.step)); desenhar(); }
+function escolher(it) { vib(12);
+  if (it.u) { const u = U.find((x) => x[0] === it.id); if (u[3].length === 1) { fechar(); ir(u[3][0], u[0]); return; } nivel = it.id; off = 0; montarItens(); return; }
+  const uid = nivel; fechar(); ir([it.id, it.n, it.i, it.p], uid); }
+function ir(x, uid) { const [id, , , p] = x; if (id === '@quick') { setTimeout(() => FE.quick(), rm() ? 0 : 280); return; }
+  setTimeout(() => { const tabs = ['home', 'spirit', 'feed', 'me']; if (tabs.includes(id)) { tab(id); return; } const hub = HUB[uid]; const raiz = tabs.includes(hub) ? hub : 'home';
+    S.stack = [{ id: raiz, p: {} }]; if (hub && !tabs.includes(hub) && hub !== id && uid !== 'registrar') S.stack.push({ id: hub, p: {} }); S.stack.push({ id, p: p || {} }); render('v-fade'); }, rm() ? 0 : 220); }
+/* gestos de giro com inércia e encaixe */
+let arrastou = false;
+function gestos(el) { let ativo = false, ultA = 0, ultT = 0, x0 = 0, y0 = 0;
+  const angulo = (e) => { const m = medidas(); const r = $('#app').getBoundingClientRect(); return Math.atan2(e.clientY - r.top - m.cy, e.clientX - r.left - m.cx) * 180 / Math.PI; };
+  el.addEventListener('pointerdown', (e) => { if (e.button > 0) return; ativo = true; arrastou = false; cancelAnimationFrame(raf); vel = 0; ultA = angulo(e); ultT = performance.now(); x0 = e.clientX; y0 = e.clientY; });
+  el.addEventListener('pointermove', (e) => { if (!ativo) return; if (!arrastou && Math.hypot(e.clientX - x0, e.clientY - y0) < 7) return; if (!arrastou) { arrastou = true; try { el.setPointerCapture(e.pointerId); } catch (er) {} }
+    const a = angulo(e); let d = a - ultA; if (d > 180) d -= 360; if (d < -180) d += 360; const m = medidas(); const [mn, mx] = lim(m, itens().length); const dd = d * m.g.dir; const fora = off > mx || off < mn; off += fora ? dd * 0.35 : dd; const now = performance.now(); vel = dd / Math.max(8, now - ultT) * 16; ultA = a; ultT = now; desenhar(); });
+  const solta = () => { if (!ativo) return; ativo = false; if (!arrastou) return; inercia(); setTimeout(() => { arrastou = false; }, 60); };
+  el.addEventListener('pointerup', solta); el.addEventListener('pointercancel', solta);
+  el.addEventListener('wheel', (e) => { e.preventDefault(); girar(e.deltaY > 0 ? -medidas().step : medidas().step); }, { passive: false }); }
+function inercia() { const m = medidas(); const [mn, mx] = lim(m, itens().length);
+  if (rm()) { off = Math.max(mn, Math.min(mx, Math.round(off / m.step) * m.step)); desenhar(); return; }
+  let last = -1; const passo = () => { vel *= 0.93; off += vel; if (off > mx || off < mn) { vel *= 0.5; } if (Math.abs(vel) < 0.25) { const alvo = Math.max(mn, Math.min(mx, Math.round(off / m.step) * m.step)); off += (alvo - off) * 0.22; const idx = Math.round(off / m.step); if (idx !== last) { last = idx; } if (Math.abs(alvo - off) < 0.05) { off = alvo; desenhar(); vib(6); return; } } desenhar(); raf = requestAnimationFrame(passo); }; raf = requestAnimationFrame(passo); }
+/* abrir / fechar / voltar */
+function abrir() { if (aberto) return; aberto = true; nivel = null; const u = universoAtual(); const idx = U.findIndex((x) => x[0] === u); const m = medidas(); const [mn, mx] = lim(m, U.length); off = Math.max(mn, Math.min(mx, -Math.max(0, idx - Math.floor(m.vis / 2)) * m.step));
+  vib(10); montarItens(); requestAnimationFrame(() => { els.veu.classList.add('on'); els.wrap.classList.add('on'); }); els.core.setAttribute('aria-expanded', 'true'); els.core.setAttribute('aria-label', 'Fechar navegação');
+  try { history.pushState({ roda: 1 }, ''); empurrou = true; } catch (e) {} }
+function fechar(semHist) { if (!aberto) return; aberto = false; nivel = null; if (els && els.back) { els.back.style.opacity = 0; els.fl.style.opacity = 1; } cancelAnimationFrame(raf); if (els) { els.veu.classList.remove('on'); els.wrap.classList.remove('on'); els.core.setAttribute('aria-expanded', 'false'); els.core.setAttribute('aria-label', 'Abrir navegação'); if (els.tit) els.tit.style.opacity = 0; }
+  if (empurrou && !semHist) { empurrou = false; try { history.back(); } catch (e) {} } else empurrou = false; }
+function nucleo() { if (!aberto) { abrir(); return; } if (nivel) { nivel = null; off = 0; const u = universoAtual(); const idx = U.findIndex((x) => x[0] === u); const m = medidas(); const [mn, mx] = lim(m, U.length); off = Math.max(mn, Math.min(mx, -Math.max(0, idx - Math.floor(m.vis / 2)) * m.step)); vib(8); montarItens(); return; } fechar(); }
+addEventListener('popstate', () => { if (aberto) { if (nivel) { nivel = null; montarItens(); try { history.pushState({ roda: 1 }, ''); } catch (e) {} } else { empurrou = false; fechar(true); } } });
+addEventListener('keydown', (e) => { if (e.key === 'Escape' && aberto) { if (nivel) nucleo(); else fechar(); } });
+/* montar na tela */
+function montar(def) { const app = $('#app'); app.querySelectorAll('.rd-core,.rd-veu,.rd-roda,.rd-tit').forEach((x) => x.remove()); els = null; aberto = false; nivel = null;
+  if (def && def.nonav) return; const m = medidas(); const box = m.R + 20; const cs = m.r0 * 2;
+  app.style.setProperty('--rg', String(NC().brilho)); app.style.setProperty('--rd-d', NC().anim === 'suave' ? '.38s' : rm() ? '0s' : '.55s'); app.style.setProperty('--rd-e', NC().anim === 'suave' ? 'ease-out' : 'cubic-bezier(.2,1.25,.35,1)');
+  const veu = document.createElement('div'); veu.className = 'rd-veu'; veu.onclick = () => fechar();
+  const wrap = document.createElement('div'); wrap.className = 'rd-roda'; wrap.style.cssText = `left:${m.cx - box}px;top:${m.cy - box}px;width:${box * 2}px;height:${box * 2}px;transform-origin:${box}px ${box}px`;
+  wrap.innerHTML = `<svg width="${box * 2}" height="${box * 2}" aria-hidden="true"></svg>`;
+  const core = document.createElement('button'); core.className = 'rd-core'; core.type = 'button'; core.setAttribute('aria-label', 'Abrir navegação'); core.setAttribute('aria-expanded', 'false');
+  core.style.cssText = `left:${m.cx - m.r0}px;top:${m.cy - m.r0}px;width:${cs}px;height:${cs}px;opacity:${aberto ? 1 : (0.55 + 0.45 * NC().alpha).toFixed(2)}`;
+  // a chama aparece na parte visível do núcleo
+  const off2 = { direita: [-m.r0 * 0.42, 0], esquerda: [m.r0 * 0.42, 0], baixo: [0, -m.r0 * 0.42], cantoDir: [-m.r0 * 0.36, -m.r0 * 0.36], cantoEsq: [m.r0 * 0.36, -m.r0 * 0.36] }[NC().pos];
+  core.innerHTML = `<span class="rd-fl" style="transform:translate(${off2[0]}px,${off2[1]}px);display:grid;place-items:center;transition:opacity .25s">${A.fogo(Math.round(m.r0 * 0.95), D.skin, Math.max(0.7, A.intensity()))}</span><span class="rd-bk" style="position:absolute;transform:translate(${off2[0]}px,${off2[1]}px);opacity:0;transition:opacity .25s;color:var(--gold2)">${ic('back', 22, 2.2)}</span>`;
+  core.onclick = (e) => { e.stopPropagation(); nucleo(); }; core.onkeydown = (e) => { if (e.key === 'ArrowDown' && aberto && els.its[0]) els.its[0].focus(); };
+  const tit = document.createElement('div'); tit.className = 'rd-tit'; tit.style.opacity = 0;
+  const tp = { direita: `right:14px;top:${m.cy - m.R - 30}px`, esquerda: `left:14px;top:${m.cy - m.R - 30}px`, baixo: `left:0;right:0;text-align:center;top:${m.cy - m.R - 30}px`, cantoDir: `right:14px;top:${m.cy - m.R - 30}px`, cantoEsq: `left:14px;top:${m.cy - m.R - 30}px` }[NC().pos];
+  tit.style.cssText += ';' + tp;
+  app.append(veu, wrap, tit, core); els = { veu, wrap, svg: wrap.querySelector('svg'), core, tit, its: [], back: core.querySelector('.rd-bk'), fl: core.querySelector('.rd-fl') }; gestos(wrap);
+  return true; }
+FE.navHook = (def) => { const app = $('#app'); app.querySelectorAll('.rd-core,.rd-veu,.rd-roda,.rd-tit').forEach((x) => x.remove()); if (NC().pos === 'classica') return false; if (def && def.nonav) return true; montar(def); return true; };
+addEventListener('resize', () => { if (NC().pos !== 'classica' && $('#app') && $('#app .rd-core')) { const ab = aberto; FE.navHook(FE.R[(S.stack[S.stack.length - 1] || {}).id] || {}); if (ab) abrir(); } });
+A.rodaAbrir = abrir;
+/* configurações da navegação */
+const POS = [['direita', 'Lateral direita'], ['esquerda', 'Lateral esquerda'], ['baixo', 'Inferior central'], ['cantoDir', 'Canto inferior direito'], ['cantoEsq', 'Canto inferior esquerdo'], ['classica', 'Barra clássica (a de antes)']];
+route('navcfg', {
+  r: () => { const n = NC(); const op = (k, v, l) => `<button class="ac ${n[k] === v ? 'on' : ''}" data-k="${k}" data-v="${v}">${l}</button>`;
+    return `${hd('Navegação', 'A roda que leva a todo o app')}
+    <div class="sec"><b>Posição</b></div><div class="wrap">${POS.map(([v, l]) => op('pos', v, l)).join('')}</div>
+    <div class="sec"><b>Tamanho da roda</b></div><div class="wrap">${op('tam', 'p', 'Pequena')}${op('tam', 'm', 'Média')}${op('tam', 'g', 'Grande')}</div>
+    <div class="glass card mt"><div class="between"><span class="sm" style="margin:0">Opacidade</span><span class="xs">${Math.round(n.alpha * 100)}%</span></div><input type="range" min="0.2" max="1" step="0.05" value="${n.alpha}" data-r="alpha" style="width:100%;accent-color:#d7b46a">
+      <div class="between mt"><span class="sm" style="margin:0">Brilho dos efeitos</span><span class="xs">${Math.round(n.brilho * 100)}%</span></div><input type="range" min="0" max="1" step="0.05" value="${n.brilho}" data-r="brilho" style="width:100%;accent-color:#d7b46a"></div>
+    <div class="sec"><b>Animações</b></div><div class="wrap">${op('anim', 'completa', 'Completas')}${op('anim', 'suave', 'Suaves')}${op('anim', 'off', 'Desligadas')}</div>
+    <div class="glass card mt between"><span class="sm" style="margin:0">Vibração ao tocar e girar</span><button class="sw ${n.vib ? 'on' : ''}" id="nvib" aria-label="Vibração"></button></div>
+    <button class="btn b-gold w mt" id="nteste">${ic('compass', 16)}Abrir a roda para testar</button>
+    <p class="dep">${ic('sparkle', 14)}<span>Toque na sua chama para abrir. Arraste em círculo para girar, toque num setor para entrar e no centro para voltar. Tocar fora fecha.</span></p>`; },
+  m: (v) => { const n = NC();
+    $$('[data-k]', v).forEach((b) => b.onclick = () => { n[b.dataset.k] = b.dataset.v; if (b.dataset.k === 'pos') S.nav = 'dock'; save(); render(''); });
+    $$('[data-r]', v).forEach((r) => { r.oninput = () => { n[r.dataset.r] = +r.value; r.previousElementSibling.lastElementChild.textContent = Math.round(r.value * 100) + '%'; }; r.onchange = () => { save(); render(''); }; });
+    $('#nvib', v).onclick = () => { n.vib = !n.vib; save(); render(''); };
+    $('#nteste', v).onclick = () => { if (n.pos === 'classica') { toast('A barra clássica está ativa. Escolha uma posição da roda.', 'compass'); return; } abrir(); };
+  }
+});
 }
 
 </script>
