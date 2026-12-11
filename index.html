@@ -7871,9 +7871,26 @@ const assinatura = () => `<div class="cp-ass"><i class="cp-sep"></i><img data-a=
 const CD_RE = /<div style="display:flex;gap:8px;align-items:flex-end">[\s\S]*?<\/div><\/div><\/div>/;
 const cdHTML = () => { const c = FE.cd(); const u = (n, l, k) => `<span class="hx-u"><span class="hx-ti" data-cd="${k}">${String(n).padStart(2, '0')}</span><span class="hx-l">${l}</span></span>`; return `<div class="hx-cd">${u(c.dd, 'dias', 'dd')}<i class="hx-dp">:</i>${u(c.hh, 'horas', 'hh')}<i class="hx-dp">:</i>${u(c.mm, 'min', 'mm')}</div>`; };
 const brasas = () => Array.from({ length: 12 }, (_, i) => `<i class="hx-br" style="left:${[42, 47, 52, 57, 38, 61, 45, 55, 50, 35, 64, 49][i]}%;animation-delay:-${(i * 0.73).toFixed(2)}s;animation-duration:${(4.2 + (i % 4) * 0.9).toFixed(1)}s;--dx:${((i % 5) - 2) * 9}px;width:${2 + (i % 3)}px;height:${2 + (i % 3)}px"></i>`).join('');
+// a própria arte ganha vida: luzes desenhadas exatamente sobre as partes do desenho (coordenadas da arte, 1254×1254)
+const LINGUAS = [[435, 390], [485, 435], [553, 465], [625, 495], [700, 465], [765, 430], [815, 390]];
+const arteViva = () => `<span class="hx-vw"><svg class="hx-vivo" viewBox="0 0 1254 1254" preserveAspectRatio="xMidYMid meet" aria-hidden="true"><defs>
+  <radialGradient id="hvF"><stop offset="0" stop-color="#fff2b0" stop-opacity=".95"/><stop offset=".35" stop-color="#ffb347" stop-opacity=".6"/><stop offset="1" stop-color="#ff6a1a" stop-opacity="0"/></radialGradient>
+  <radialGradient id="hvB"><stop offset="0" stop-color="#ffffff" stop-opacity=".75"/><stop offset=".5" stop-color="#e8fff4" stop-opacity=".18"/><stop offset="1" stop-color="#e8fff4" stop-opacity="0"/></radialGradient>
+  <linearGradient id="hvR" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#fff6c8" stop-opacity="0"/><stop offset=".5" stop-color="#fff6c8"/><stop offset="1" stop-color="#fff6c8" stop-opacity="0"/></linearGradient>
+  <linearGradient id="hvV" x1="0" y1="0" x2="1" y2="1"><stop offset=".4" stop-color="#fff" stop-opacity="0"/><stop offset=".5" stop-color="#fff" stop-opacity=".16"/><stop offset=".6" stop-color="#fff" stop-opacity="0"/></linearGradient></defs>
+  <ellipse class="hv-pomba" cx="615" cy="250" rx="300" ry="190" fill="url(#hvB)"/>
+  <ellipse class="hv-coroa" cx="610" cy="95" rx="90" ry="85" fill="url(#hvF)"/>
+  ${LINGUAS.map(([x, y], i) => `<ellipse class="hv-lingua" style="animation-delay:-${(i * 0.37).toFixed(2)}s;animation-duration:${(1.1 + (i % 3) * 0.25).toFixed(2)}s" cx="${x}" cy="${y}" rx="34" ry="42" fill="url(#hvF)"/>`).join('')}
+  <path class="hv-fita" d="M620 392C618 470 680 520 760 575S880 650 885 718" fill="none" stroke="url(#hvR)" stroke-width="16" stroke-linecap="round"/>
+  <path class="hv-fita hv-f2" d="M880 742C800 800 700 790 620 768S520 790 494 838" fill="none" stroke="url(#hvR)" stroke-width="14" stroke-linecap="round"/>
+  <ellipse class="hv-cor hv-maos" cx="885" cy="728" rx="70" ry="80" fill="url(#hvF)"/>
+  <ellipse class="hv-cor hv-peito" cx="492" cy="848" rx="58" ry="62" fill="url(#hvF)"/>
+  <ellipse class="hv-acende" cx="560" cy="590" rx="70" ry="50" fill="url(#hvF)"/>
+  <rect class="hv-vento" x="-1254" y="0" width="1254" height="1254" fill="url(#hvV)"/>
+</svg></span>`;
 const vivoHero = (topo) => topo.replace('class="c6 tile hero"', 'class="c6 tile hero hx"')
   .replace('style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 20%;opacity:.55"', 'class="hx-arte" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 50%;opacity:.9"').replace('src="' + IMG.arte + '" alt="Arte do grupo Filhos da Esperança"', 'src="' + IMG.artel + '" alt="Arte do grupo Filhos da Esperança: a pomba do Espírito Santo derrama línguas de fogo e uma pessoa acende a chama no coração de quem está desanimado"')
-  .replace('<div style="position:absolute;inset:0;background:linear-gradient(180deg,rgba(6,20,14,.1),rgba(6,20,14,.92) 85%)"></div>', '<i class="hx-raios"></i><i class="hx-halo"></i><span class="hx-brasas">' + brasas() + '</span><div style="position:absolute;inset:0;background:linear-gradient(90deg,rgba(6,28,18,.6),rgba(6,28,18,.12) 40%,transparent 60%),linear-gradient(180deg,transparent 50%,rgba(6,20,14,.8) 100%)"></div><i class="hx-grao"></i><i class="hx-borda"></i>')
+  .replace('<div style="position:absolute;inset:0;background:linear-gradient(180deg,rgba(6,20,14,.1),rgba(6,20,14,.92) 85%)"></div>', '<i class="hx-raios"></i><i class="hx-halo"></i>' + arteViva() + '<span class="hx-brasas">' + brasas() + '</span><div style="position:absolute;inset:0;background:linear-gradient(90deg,rgba(6,28,18,.6),rgba(6,28,18,.12) 40%,transparent 60%),linear-gradient(180deg,transparent 50%,rgba(6,20,14,.8) 100%)"></div><i class="hx-grao"></i><i class="hx-borda"></i>')
   .replace('class="ital goldtx"', 'class="ital goldtx hx-nome"').replace(CD_RE, cdHTML()).replace(/<button class="ib" data-go="busca" aria-label="Buscar">[\s\S]*?<\/button>/, '').replace('class="btn b-gold b-sm" id="hck"', 'class="btn b-gold b-sm hx-ck" id="hck"');
 if (!document.getElementById('hxcss')) { const st3 = document.createElement('style'); st3.id = 'hxcss'; st3.textContent = `
 .hx{overflow:hidden;isolation:isolate;box-shadow:0 14px 34px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.08)!important}
@@ -7904,6 +7921,21 @@ if (!document.getElementById('hxcss')) { const st3 = document.createElement('sty
 .hx-ck::after{content:'';position:absolute;top:0;bottom:0;width:40%;left:-60%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.65),transparent);animation:hxBrilho 4.5s ease-in-out infinite}
 @keyframes hxCk{0%,100%{box-shadow:0 6px 18px rgba(201,165,74,.35),0 0 0 0 rgba(243,219,152,.45)}50%{box-shadow:0 6px 18px rgba(201,165,74,.35),0 0 0 7px rgba(243,219,152,0)}}
 @keyframes hxBrilho{0%,65%{left:-60%}100%{left:130%}}
+
+.hx-vw{position:absolute;inset:0;pointer-events:none;animation:hxKen 18s ease-in-out infinite alternate;transform-origin:50% 30%}
+.hx-vivo{position:absolute;top:0;left:50%;height:100%;width:auto;aspect-ratio:1/1;transform:translateX(-50%);mix-blend-mode:screen;overflow:visible}
+.hx-vivo *{transform-box:fill-box;transform-origin:center}
+.hv-lingua{animation:hvLin 1.3s ease-in-out infinite}@keyframes hvLin{0%,100%{opacity:.35;transform:scale(.8,.85)}30%{opacity:.85;transform:scale(1.05,1.2)}60%{opacity:.5;transform:scale(.9,1)}80%{opacity:.9;transform:scale(1,1.15)}}
+.hv-coroa{animation:hvLin 1.7s ease-in-out infinite}
+.hv-pomba{animation:hvPomba 4.5s ease-in-out infinite}@keyframes hvPomba{0%,100%{opacity:.25;transform:scale(.92)}50%{opacity:.7;transform:scale(1.06)}}
+.hv-fita{stroke-dasharray:90 900;stroke-dashoffset:990;animation:hvFita 4.8s linear infinite;opacity:.9}
+.hv-f2{animation-delay:2.2s;stroke-dasharray:80 800;stroke-dashoffset:880;animation-name:hvFita2}
+@keyframes hvFita{0%{stroke-dashoffset:990;opacity:0}8%{opacity:.95}45%{stroke-dashoffset:0;opacity:.95}52%,100%{stroke-dashoffset:0;opacity:0}}
+@keyframes hvFita2{0%{stroke-dashoffset:880;opacity:0}8%{opacity:.95}45%{stroke-dashoffset:0;opacity:.95}52%,100%{stroke-dashoffset:0;opacity:0}}
+.hv-maos{animation:hvMaos 4.8s ease-in-out infinite}@keyframes hvMaos{0%,30%{opacity:.4;transform:scale(.85)}45%{opacity:1;transform:scale(1.2)}60%,100%{opacity:.45;transform:scale(.9)}}
+.hv-peito{animation:hvPeito 4.8s ease-in-out infinite;animation-delay:2.2s}@keyframes hvPeito{0%,30%{opacity:.15;transform:scale(.7)}46%{opacity:1;transform:scale(1.35)}70%,100%{opacity:.55;transform:scale(1)}}
+.hv-acende{opacity:0}
+.hv-vento{animation:hvVento 9s ease-in-out infinite}@keyframes hvVento{0%,40%{transform:translateX(0)}100%{transform:translateX(2508px)}}
 @media (prefers-reduced-motion:reduce){.hx *,.hx{animation:none!important}}
 `; document.head.appendChild(st3); }
 route('home', { tabroot: true, amb: orig.amb,
