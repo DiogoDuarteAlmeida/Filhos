@@ -2241,9 +2241,15 @@ route('home', {
     $('#hev', v).onclick = evangelhoSheet;
     $('#hreg', v).onclick = () => registrarSheet();
     FE.APP.dailyMount && FE.APP.dailyMount(v); FE.APP.curMount && FE.APP.curMount(v);
-    const ch = $('#hch', v); let tm; ch.addEventListener('pointerdown', () => { tm = setTimeout(() => { tm = 'x'; buzz(30); go('respira'); }, 650); }); ['pointerup', 'pointerleave'].forEach((e) => ch.addEventListener(e, () => { if (tm !== 'x') clearTimeout(tm); }));
+    // segurar a chama por 0,8 s abre 1 minuto de oração; rolar a tela, mover o dedo ou soltar antes cancela
+    const ch = $('#hch', v); if (ch) { let tm = null, x0 = 0, y0 = 0, fez = false; const para = () => { clearTimeout(tm); tm = null; };
+      ch.addEventListener('pointerdown', (e) => { fez = false; x0 = e.clientX; y0 = e.clientY; para(); tm = setTimeout(() => { tm = null; fez = true; buzz(30); go('respira'); }, 800); });
+      ch.addEventListener('pointermove', (e) => { if (tm && Math.hypot(e.clientX - x0, e.clientY - y0) > 8) para(); });
+      ['pointerup', 'pointerleave', 'pointercancel', 'contextmenu'].forEach((ev) => ch.addEventListener(ev, para));
+      const sc = ch.closest('#scr') || document.getElementById('scr'); if (sc) sc.addEventListener('scroll', para, { passive: true });
+      ch.addEventListener('click', (e) => { if (fez) { e.stopPropagation(); e.preventDefault(); fez = false; } }, true); }
     const iv = setInterval(() => { const c = $('#hck', v); if (!c) clearInterval(iv); }, 30000); S.anims.push(() => clearInterval(iv));
-    if (D.pendEv === dkey() && !doneToday('evangelho') && !FE._evShown) { FE._evShown = 1; setTimeout(evangelhoSheet, 400); }
+    // o Evangelho não abre mais sozinho: o card mostra que a meditação ficou pela metade
   }
 });
 
@@ -7987,7 +7993,7 @@ route('home', { tabroot: true, amb: orig.amb,
       <path class="ev-folha" d="M60 36q22-8 44 0v30q-22-8-44 0z" fill="#fffaf0" opacity=".9"/>
       <path d="M12 68q24-9 48 0q24-9 48 0" stroke="#7a2a1a" stroke-width="2.4" fill="none"/><path d="M58 64v12l2-2 2 2V64" fill="#8a1f2b"/>
     </svg></span><i class="ev-luz"></i>`;
-    const ev = pega('id="hev"').replace('class="c6 tile"', 'class="c6 tile hi-ev ev"').replace(/<\/button>$/, evArte + '</button>');
+    const evPend = D.pendEv === A.dkey() && !A.doneToday('evangelho'); const ev = pega('id="hev"').replace('class="c6 tile"', 'class="c6 tile hi-ev ev"').replace('Leia, volte e escreva o que tocou você', evPend ? 'Você começou hoje: toque e escreva o que tocou você' : 'Leia, volte e escreva o que tocou você').replace('<span class="pill ">+10</span>', evPend ? '<span class="pill p-gold">Em andamento</span>' : '<span class="pill ">+10</span>').replace(/<\/button>$/, evArte + '</button>');
     const vs = (A.curCard ? A.curCard() : '').replace('<button class="glass card mt" id="hcur" style="', '<button class="glass card mt vs" id="hcur" style="').replace(/(id="hcur"[^>]*>)/, '$1<i class="vs-luz"></i><i class="vs-aspas" aria-hidden="true">“</i><i class="vs-faisca"></i><i class="vs-faisca f2"></i>');
     return topo + (A.avisosCard ? A.avisosCard() : '') + tempCaminhada() + feedCard() + vs +
       `<div class="sec"><b>Meus favoritos</b><button class="lnk" id="horg">Organizar</button></div><div class="fvg">${favs().map(favCard).join('') || '<button class="fv fv-add" id="horg2">Escolha seus favoritos</button>'}</div>` +
