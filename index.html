@@ -7693,11 +7693,11 @@ const ESC = { p: 0.86, m: 1, g: 1.14 };
 const rm = () => S.rm || NC().anim === 'off' || (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
 const vib = (p) => { if (NC().vib && navigator.vibrate) try { navigator.vibrate(p); } catch (e) {} };
 if (!document.getElementById('rodacss')) { const st = document.createElement('style'); st.id = 'rodacss'; st.textContent = `
-.rd-core{position:absolute;z-index:60;border-radius:50%;display:grid;place-items:center;border:1px solid rgba(243,219,152,.35);background:radial-gradient(circle at 50% 40%,rgba(30,110,72,.95),rgba(6,20,14,.96) 70%);box-shadow:0 0 calc(22px * var(--rg)) rgba(243,200,110,calc(.45 * var(--rg))),inset 0 1px 0 rgba(255,255,255,.15);cursor:pointer;padding:0;color:var(--ink);-webkit-tap-highlight-color:transparent;transition:transform .35s cubic-bezier(.3,1.4,.5,1)}
+.rd-core{position:absolute;z-index:60;border-radius:50%;display:grid;place-items:center;border:1px solid rgba(243,219,152,.35);background:radial-gradient(circle at 50% 40%,rgba(30,110,72,.95),rgba(6,20,14,.96) 70%);box-shadow:0 0 0 2px rgba(243,219,152,.6),0 0 0 6px rgba(8,24,16,.85),0 0 0 7px rgba(243,219,152,.28),0 0 calc(26px * var(--rg)) rgba(243,200,110,calc(.5 * var(--rg))),inset 0 2px 6px rgba(255,255,255,.12);cursor:pointer;padding:0;color:var(--ink);-webkit-tap-highlight-color:transparent;transition:transform .35s cubic-bezier(.3,1.4,.5,1)}
 .rd-core:active{transform:scale(.94)}.rd-core:focus-visible{outline:2px solid var(--gold2);outline-offset:3px}
 .rd-core .fogo{pointer-events:none}
-.rd-veu{position:absolute;inset:0;z-index:58;background:rgba(2,8,5,.5);backdrop-filter:blur(5px);-webkit-backdrop-filter:blur(5px);opacity:0;transition:opacity .35s}
-.rd-veu.on{opacity:1}
+.rd-veu{position:absolute;inset:0;z-index:58;background:rgba(2,8,5,.5);backdrop-filter:blur(5px);-webkit-backdrop-filter:blur(5px);opacity:0;transition:opacity .35s;pointer-events:none;visibility:hidden}
+.rd-veu.on{opacity:1;pointer-events:auto;visibility:visible}
 .rd-roda{position:absolute;z-index:59;transform:scale(.2);opacity:0;transition:transform var(--rd-d,.55s) var(--rd-e,cubic-bezier(.2,1.25,.35,1)),opacity .3s;touch-action:none;pointer-events:none}
 .rd-roda.on{transform:scale(1);opacity:1;pointer-events:auto}
 .rd-roda>svg{position:absolute;inset:0;overflow:visible}
@@ -7706,7 +7706,9 @@ if (!document.getElementById('rodacss')) { const st = document.createElement('st
 .rd-it.on .rd-ic,.rd-it:active .rd-ic,.rd-it:focus-visible .rd-ic{background:linear-gradient(120deg,#b38b3a,#f1d891 45%,#c99f45);color:#2a1d05;box-shadow:0 0 calc(16px * var(--rg)) rgba(243,200,110,calc(.6 * var(--rg)))}
 .rd-it:focus-visible{outline:none}
 .rd-it span.l{max-width:var(--lw);text-shadow:0 1px 3px rgba(0,0,0,.7)}
-.rd-tit{position:absolute;z-index:61;pointer-events:none;font:600 11px var(--ui);letter-spacing:.12em;text-transform:uppercase;color:var(--gold2);text-shadow:0 1px 3px rgba(0,0,0,.8);white-space:nowrap;transition:opacity .25s}
+.rd-tit{position:absolute;z-index:61;pointer-events:none;font:600 12px var(--ui);letter-spacing:.16em;text-transform:uppercase;color:var(--gold2);text-shadow:0 1px 3px rgba(0,0,0,.8);white-space:nowrap;transition:opacity .25s}
+@keyframes rdTw{0%,100%{opacity:.15}50%{opacity:1}}.rd-tw{animation:rdTw 2.6s ease-in-out infinite}.rd-roda:focus{outline:none}
+@media (prefers-reduced-motion:reduce){.rd-tw{animation:none}}
 @keyframes rdIn{from{opacity:0;transform:translate(var(--x),var(--y)) scale(.6)}to{opacity:1;transform:translate(var(--x),var(--y)) scale(1)}}
 `; document.head.appendChild(st); }
 /* estado */
@@ -7718,42 +7720,69 @@ const itens = () => nivel ? U.find((u) => u[0] === nivel)[3].map((x) => ({ id: x
 const lim = (m, N) => { const sobra = N - m.vis; return sobra > 0 ? [-sobra * m.step, 0] : [(m.vis - N) * m.step / 2, (m.vis - N) * m.step / 2]; };
 const rad = (a) => a * Math.PI / 180;
 function wedge(cx, cy, r0, r1, a, b) { const p = (r, t) => `${(cx + r * Math.cos(rad(t))).toFixed(1)} ${(cy + r * Math.sin(rad(t))).toFixed(1)}`; const lg = Math.abs(b - a) > 180 ? 1 : 0; const sw = b > a ? 1 : 0; return `M${p(r1, a)}A${r1} ${r1} 0 ${lg} ${sw} ${p(r1, b)}L${p(r0, b)}A${r0} ${r0} 0 ${lg} ${1 - sw} ${p(r0, a)}Z`; }
-function desenhar() { if (!els) return; const m = medidas(); const L = itens(); const N = L.length; const [mn, mx] = lim(m, N); if (N <= m.vis) off = mn;
-  const ri = m.r0 + 12, ro = m.R; const rm2 = (ri + ro) / 2; const box = m.R + 20;
-  const ua = universoAtual(); const cur = (S.stack[S.stack.length - 1] || {}).id;
-  let path = ''; const ang = [];
-  L.forEach((it, i) => { const t = m.g.a0 + m.g.dir * (m.step / 2 + i * m.step + off); ang.push(t); const rel = m.g.dir * (t - m.g.a0); const dentro = rel > -m.step * 0.5 && rel < m.g.span + m.step * 0.5;
-    const a = t - m.step / 2 + 1.2, b = t + m.step / 2 - 1.2; const ativo = it.u ? it.id === ua : it.id === cur;
-    if (dentro) path += `<path d="${wedge(box, box, ri, ro, Math.min(a, b), Math.max(a, b))}" fill="${ativo ? 'rgba(243,219,152,.16)' : `rgba(10,30,21,${(0.62 + 0.3 * NC().alpha).toFixed(2)})`}" stroke="rgba(243,219,152,${ativo ? .55 : .14})" stroke-width="1"/>`; });
-  els.svg.innerHTML = `<defs><radialGradient id="rdg"><stop offset=".55" stop-color="rgba(243,200,110,0)"/><stop offset="1" stop-color="rgba(243,200,110,${(0.14 * NC().brilho).toFixed(2)})"/></radialGradient></defs><circle cx="${box}" cy="${box}" r="${ro + 8}" fill="url(#rdg)"/>${path}<circle cx="${box}" cy="${box}" r="${ro}" fill="none" stroke="rgba(243,219,152,.22)"/><circle cx="${box}" cy="${box}" r="${ri}" fill="none" stroke="rgba(243,219,152,.18)"/>`;
-  const lw = Math.max(54, rm2 * rad(m.step) - 6);
-  L.forEach((it, i) => { const el = els.its[i]; if (!el) return; const t = ang[i]; const rel = m.g.dir * (t - m.g.a0); const vis = rel > -m.step * 0.35 && rel < m.g.span + m.step * 0.35;
-    const x = box + rm2 * Math.cos(rad(t)), y = box + rm2 * Math.sin(rad(t)); el.style.setProperty('--x', `${(x - lw / 2).toFixed(1)}px`); el.style.setProperty('--y', `${(y - 32).toFixed(1)}px`);
-    el.style.width = `${lw}px`; el.style.height = '64px'; el.style.setProperty('--lw', `${lw}px`); if (!el.dataset.anim) el.style.transform = `translate(${(x - lw / 2).toFixed(1)}px,${(y - 32).toFixed(1)}px)`;
-    el.style.opacity = vis ? 1 : 0; el.style.pointerEvents = vis ? 'auto' : 'none'; el.tabIndex = vis ? 0 : -1; el.classList.toggle('on', it.u ? it.id === ua : it.id === cur); });
-  // título no núcleo (submenu)
-  if (els.tit) { const u = nivel && U.find((x) => x[0] === nivel); els.tit.textContent = u ? u[1] : ''; els.tit.style.opacity = u ? 1 : 0; }
+const COR = { inicio: ['#2FA36F', '#0c2a1c'], espiritual: ['#9a7ad6', '#1e1236'], jogos: ['#5a9ae6', '#0c1a30'], atelies: ['#f0a04a', '#2a1606'], comunidade: ['#e87a9a', '#2a0e18'], caminhada: ['#e0bc5a', '#241a06'], registrar: ['#f3db98', '#22200c'], perfil: ['#4ac0c0', '#072424'] };
+const PD = {}; const pathOf = (n) => PD[n] || (PD[n] = ((ic(n, 24).match(/ d="([^"]+)"/) || [])[1] || ''));
+const quebra = (t) => { if (t.length <= 11 || !t.includes(' ')) return [t]; const w = t.split(' '); let a = '', b = ''; w.forEach((x) => { if ((a + ' ' + x).trim().length <= Math.ceil(t.length / 2) + 2 && !b) a = (a + ' ' + x).trim(); else b = (b + ' ' + x).trim(); }); return b ? [a, b] : [a]; };
+let foco = -1, tw = 0;
+function desenhar() { if (!els) return; const m = medidas(); const L = itens(); const N = L.length; const [mn, mx] = lim(m, N); if (N <= m.vis && !tw) off = mn;
+  const ri = m.r0 + 14, ro = m.R; const rmid = (ri + ro) / 2 - 2; const box = m.R + 20; const B = (r, t) => [box + r * Math.cos(rad(t)), box + r * Math.sin(rad(t))];
+  const ua = universoAtual(); const cur = (S.stack[S.stack.length - 1] || {}).id; const uid = nivel || null; const g = NC().brilho; const al = NC().alpha;
+  let defs = `<filter id="rdGl" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="2.2" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter><linearGradient id="rdOuro" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f7e4ad"/><stop offset=".45" stop-color="#c99f45"/><stop offset=".7" stop-color="#f1d891"/><stop offset="1" stop-color="#9a7428"/></linearGradient>`;
+  let fat = '', med = '';
+  const rimS = m.g.a0 - m.g.dir * 4, rimE = m.g.a0 + m.g.dir * (m.g.span + 4); const [ra, rb] = [Math.min(rimS, rimE), Math.max(rimS, rimE)];
+  L.forEach((it, i) => { const t = m.g.a0 + m.g.dir * (m.step / 2 + i * m.step + off); const rel = m.g.dir * (t - m.g.a0); const vis = rel > -m.step * 0.45 && rel < m.g.span + m.step * 0.45; if (!vis) return;
+    const k = it.u ? it.id : uid; const [c1, c2] = COR[k] || COR.inicio; const ativo = it.u ? it.id === ua : it.id === cur; const fx = i === foco;
+    const a = t - m.step / 2 + 0.9, b = t + m.step / 2 - 0.9; const [x0, y0] = B(ri, t), [x1, y1] = B(ro, t);
+    defs += `<linearGradient id="rdW${i}" gradientUnits="userSpaceOnUse" x1="${x0.toFixed(1)}" y1="${y0.toFixed(1)}" x2="${x1.toFixed(1)}" y2="${y1.toFixed(1)}"><stop offset="0" stop-color="${c2}" stop-opacity="${(0.82 + 0.16 * al).toFixed(2)}"/><stop offset="1" stop-color="${c1}" stop-opacity="${ativo ? 0.62 : (0.22 + 0.12 * al).toFixed(2)}"/></linearGradient><radialGradient id="rdM${i}"><stop offset="0" stop-color="${c1}"/><stop offset=".7" stop-color="${c2}"/><stop offset="1" stop-color="${c2}"/></radialGradient>`;
+    fat += `<path d="${wedge(box, box, ri, ro, Math.min(a, b), Math.max(a, b))}" fill="url(#rdW${i})" stroke="${ativo || fx ? 'rgba(243,219,152,.75)' : 'rgba(243,219,152,.18)'}" stroke-width="${ativo || fx ? 1.4 : 0.8}"/>`;
+    if (ativo) fat += `<path d="${wedge(box, box, ro - 3, ro, Math.min(a, b) + 2, Math.max(a, b) - 2)}" fill="url(#rdOuro)" filter="url(#rdGl)" opacity="${(0.6 + 0.4 * g).toFixed(2)}"/>`;
+    // encaixe: procura raio e tamanho de letra em que medalhão e nome cabem inteiros dentro do setor
+    const dentro = (x, y) => { const dx = x - box, dy = y - box; const r = Math.hypot(dx, dy); if (r < ri + 3 || r > ro - 3) return false; const an = Math.atan2(dy, dx) * 180 / Math.PI; const df = Math.abs(((an - t) % 360 + 540) % 360 - 180); return df <= m.step / 2 - 1.6; };
+    let rr = 15 * m.k, fs = 10.5 * Math.min(1.08, m.k), lab = quebra(it.n), mx2 = 0, my2 = 0, ly = 0, ok = false;
+    for (const f of [fs, fs * 0.92, fs * 0.84, fs * 0.76]) { for (const esc2 of [1, 0.88, 0.76]) { const r1 = rr * esc2; const lw = Math.max(...lab.map((l) => l.length)) * f * 0.58; const hB = r1 * 2 + 5 + lab.length * (f + 2);
+        for (const dr of [0, 3, -3, 6, -6, 9, -9, 12, -12, 16, -16, 20, -20, 26, 32]) { if (ok) break; const rc = rmid + 8 + dr; const [cx3, cy3] = B(rc, t); const top = cy3 - hB / 2; const mcy = top + r1; const ty = top + r1 * 2 + 5;
+          const pts = [[cx3 - r1, mcy], [cx3 + r1, mcy], [cx3, mcy - r1], [cx3 - lw / 2, ty], [cx3 + lw / 2, ty], [cx3 - lw / 2, ty + lab.length * (f + 2)], [cx3 + lw / 2, ty + lab.length * (f + 2)], [cx3 - r1 * 0.7, mcy - r1 * 0.7], [cx3 + r1 * 0.7, mcy - r1 * 0.7]];
+          if (pts.every(([x, y]) => dentro(x, y))) { ok = true; mx2 = cx3; my2 = mcy + 5; ly = ty + f - 1; rr = r1; fs = f; } }
+        if (ok) break; } if (ok) break; }
+    if (!ok) { const [cx3, cy3] = B(rmid, t); mx2 = cx3; my2 = cy3 - 2; rr = 13 * m.k; fs = 8.6; ly = my2 + rr + 9; }
+    med += `<g class="rd-med" style="--d:${(i * 0.04).toFixed(2)}s"><circle cx="${mx2.toFixed(1)}" cy="${(my2 - 5).toFixed(1)}" r="${(rr + 5).toFixed(1)}" fill="${c1}" opacity="${ativo ? (0.35 * g + 0.1).toFixed(2) : (0.12 * g).toFixed(2)}" filter="url(#rdGl)"/>
+      <circle cx="${mx2.toFixed(1)}" cy="${(my2 - 5).toFixed(1)}" r="${rr.toFixed(1)}" fill="url(#rdM${i})" stroke="url(#rdOuro)" stroke-width="${ativo ? 1.8 : 1.1}"/>
+      <ellipse cx="${mx2.toFixed(1)}" cy="${(my2 - 5 - rr * 0.45).toFixed(1)}" rx="${(rr * 0.62).toFixed(1)}" ry="${(rr * 0.32).toFixed(1)}" fill="rgba(255,255,255,.14)"/>
+      <g transform="translate(${(mx2 - 9.6 * m.k).toFixed(1)} ${(my2 - 5 - 9.6 * m.k).toFixed(1)}) scale(${(0.8 * m.k).toFixed(3)})"><path d="${pathOf(it.i)}" fill="none" stroke="${ativo ? '#fff6d8' : '#f3db98'}" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" ${ativo ? 'filter="url(#rdGl)"' : ''}/></g>
+      ${lab.map((l, j) => `<text x="${mx2.toFixed(1)}" y="${(ly + j * (fs + 2)).toFixed(1)}" text-anchor="middle" font-family="var(--ui)" font-size="${fs.toFixed(1)}" font-weight="600" fill="${ativo ? '#fff6d8' : '#f6eedf'}" style="paint-order:stroke" stroke="rgba(0,0,0,.55)" stroke-width="2.4">${esc(l)}</text>`).join('')}</g>`; });
+  let tic = ''; for (let a2 = Math.ceil(ra / 6) * 6; a2 <= rb; a2 += 6) { const [p1, q1] = B(ro + 4, a2), [p2, q2] = B(ro + (a2 % 30 === 0 ? 10 : 7), a2); tic += `<line x1="${p1.toFixed(1)}" y1="${q1.toFixed(1)}" x2="${p2.toFixed(1)}" y2="${q2.toFixed(1)}" stroke="rgba(243,219,152,${a2 % 30 === 0 ? 0.6 : 0.28})" stroke-width="${a2 % 30 === 0 ? 1.4 : 0.8}"/>`; }
+  const arco = (r) => { const [p1, q1] = B(r, ra), [p2, q2] = B(r, rb); return `M${p1.toFixed(1)} ${q1.toFixed(1)}A${r} ${r} 0 ${rb - ra > 180 ? 1 : 0} 1 ${p2.toFixed(1)} ${q2.toFixed(1)}`; };
+  const brilhos = [0.15, 0.42, 0.7, 0.9].map((f, j) => { const [p1, q1] = B(ro + 4, ra + (rb - ra) * f); return `<circle class="rd-tw" style="animation-delay:-${j * 0.7}s" cx="${p1.toFixed(1)}" cy="${q1.toFixed(1)}" r="1.6" fill="#fff4cc"/>`; }).join('');
+  els.svg.innerHTML = `<defs>${defs}<radialGradient id="rdAura"><stop offset=".45" stop-color="rgba(243,200,110,0)"/><stop offset=".9" stop-color="rgba(243,200,110,${(0.16 * g).toFixed(2)})"/><stop offset="1" stop-color="rgba(243,200,110,0)"/></radialGradient></defs>
+    <circle cx="${box}" cy="${box}" r="${ro + 18}" fill="url(#rdAura)"/>${fat}
+    <path d="${arco(ro + 1)}" fill="none" stroke="url(#rdOuro)" stroke-width="2.2" filter="url(#rdGl)" opacity="${(0.55 + 0.45 * g).toFixed(2)}"/>${tic}${brilhos}
+    <path d="${arco(ri - 1)}" fill="none" stroke="url(#rdOuro)" stroke-width="1.6" opacity=".8"/><path d="${arco(ri - 6)}" fill="none" stroke="rgba(243,219,152,.25)" stroke-width="1" stroke-dasharray="2 4"/>${med}`;
+  if (els.tit) { const u = nivel && U.find((x) => x[0] === nivel); els.tit.textContent = u ? u[1] : ''; els.tit.style.opacity = u ? 1 : 0; if (u) els.tit.style.color = COR[u[0]][0]; }
   if (els.back) { els.back.style.opacity = nivel ? 1 : 0; els.fl.style.opacity = nivel ? 0 : 1; els.core.setAttribute('aria-label', nivel ? 'Voltar aos universos' : aberto ? 'Fechar navegação' : 'Abrir navegação'); }
+  els.live.textContent = foco >= 0 && L[foco] ? L[foco].n : '';
 }
-function montarItens() { const L = itens(); els.wrap.querySelectorAll('.rd-it').forEach((x) => x.remove()); els.its = L.map((it, i) => { const b = document.createElement('button'); b.className = 'rd-it'; b.type = 'button'; b.setAttribute('aria-label', it.n); b.innerHTML = `<span class="rd-ic">${ic(it.i, 18)}</span><span class="l">${esc(it.n)}</span>`;
-    if (!rm()) { b.dataset.anim = 1; b.style.animation = `rdIn .42s ${(i * 0.035).toFixed(3)}s cubic-bezier(.2,1.3,.4,1) both`; b.addEventListener('animationend', () => { delete b.dataset.anim; b.style.animation = ''; desenhar(); }, { once: true }); }
-    b.onclick = (e) => { e.stopPropagation(); if (arrastou) return; escolher(it); }; b.onkeydown = (e) => { const m = medidas(); if (e.key === 'ArrowDown' || e.key === 'ArrowRight') { girar(-m.step); e.preventDefault(); } if (e.key === 'ArrowUp' || e.key === 'ArrowLeft') { girar(m.step); e.preventDefault(); } };
-    els.wrap.appendChild(b); return b; }); desenhar(); }
+function montarItens(giro) { foco = -1; const m = medidas(); const [mn, mx] = lim(m, itens().length);
+  if (giro && !rm()) { const alvo = off; off = alvo + m.step * 1.6 * (giro > 0 ? 1 : -1); tw = 1; cancelAnimationFrame(raf); const t0 = performance.now(), de = off; const anda = (now) => { const f = Math.min(1, (now - t0) / 520); const e = 1 - Math.pow(1 - f, 3); off = de + (alvo - de) * e; desenhar(); if (f < 1) raf = requestAnimationFrame(anda); else { tw = 0; off = alvo; desenhar(); } }; raf = requestAnimationFrame(anda); return; }
+  desenhar(); }
 function girar(d) { const m = medidas(); const [mn, mx] = lim(m, itens().length); off = Math.max(mn, Math.min(mx, Math.round((off + d) / m.step) * m.step)); desenhar(); }
+function noPonto(cx2, cy2) { const m = medidas(); const r = $('#app').getBoundingClientRect(); const dx = cx2 - r.left - m.cx, dy = cy2 - r.top - m.cy; const d = Math.hypot(dx, dy); if (d < m.r0 + 10 || d > m.R + 6) return -2;
+  const a = Math.atan2(dy, dx) * 180 / Math.PI; const L = itens(); let best = -1, bd = 1e9; L.forEach((it, i) => { const t = m.g.a0 + m.g.dir * (m.step / 2 + i * m.step + off); const rel = m.g.dir * (t - m.g.a0); if (rel < -m.step * 0.45 || rel > m.g.span + m.step * 0.45) return; let df = Math.abs(((a - t) % 360 + 540) % 360 - 180); if (df < bd) { bd = df; best = i; } }); return bd <= m.step / 2 + 1 ? best : -1; }
+
 function escolher(it) { vib(12);
-  if (it.u) { const u = U.find((x) => x[0] === it.id); if (u[3].length === 1) { fechar(); ir(u[3][0], u[0]); return; } nivel = it.id; off = 0; montarItens(); return; }
+  if (it.u) { const u = U.find((x) => x[0] === it.id); if (u[3].length === 1) { fechar(); ir(u[3][0], u[0]); return; } nivel = it.id; off = 0; montarItens(1); return; }
   const uid = nivel; fechar(); ir([it.id, it.n, it.i, it.p], uid); }
 function ir(x, uid) { const [id, , , p] = x; if (id === '@quick') { setTimeout(() => FE.quick(), rm() ? 0 : 280); return; }
   setTimeout(() => { const tabs = ['home', 'spirit', 'feed', 'me']; if (tabs.includes(id)) { tab(id); return; } const hub = HUB[uid]; const raiz = tabs.includes(hub) ? hub : 'home';
     S.stack = [{ id: raiz, p: {} }]; if (hub && !tabs.includes(hub) && hub !== id && uid !== 'registrar') S.stack.push({ id: hub, p: {} }); S.stack.push({ id, p: p || {} }); render('v-fade'); }, rm() ? 0 : 220); }
 /* gestos de giro com inércia e encaixe */
-let arrastou = false;
+let arrastou = false; let bloqueia = 0;
+document.addEventListener('click', (e) => { if (Date.now() < bloqueia) { e.stopPropagation(); e.preventDefault(); } }, true);
 function gestos(el) { let ativo = false, ultA = 0, ultT = 0, x0 = 0, y0 = 0;
   const angulo = (e) => { const m = medidas(); const r = $('#app').getBoundingClientRect(); return Math.atan2(e.clientY - r.top - m.cy, e.clientX - r.left - m.cx) * 180 / Math.PI; };
   el.addEventListener('pointerdown', (e) => { if (e.button > 0) return; ativo = true; arrastou = false; cancelAnimationFrame(raf); vel = 0; ultA = angulo(e); ultT = performance.now(); x0 = e.clientX; y0 = e.clientY; });
   el.addEventListener('pointermove', (e) => { if (!ativo) return; if (!arrastou && Math.hypot(e.clientX - x0, e.clientY - y0) < 7) return; if (!arrastou) { arrastou = true; try { el.setPointerCapture(e.pointerId); } catch (er) {} }
     const a = angulo(e); let d = a - ultA; if (d > 180) d -= 360; if (d < -180) d += 360; const m = medidas(); const [mn, mx] = lim(m, itens().length); const dd = d * m.g.dir; const fora = off > mx || off < mn; off += fora ? dd * 0.35 : dd; const now = performance.now(); vel = dd / Math.max(8, now - ultT) * 16; ultA = a; ultT = now; desenhar(); });
-  const solta = () => { if (!ativo) return; ativo = false; if (!arrastou) return; inercia(); setTimeout(() => { arrastou = false; }, 60); };
+  const solta = (e) => { if (!ativo) return; ativo = false; if (!arrastou) { bloqueia = Date.now() + 450; const i = noPonto(e.clientX, e.clientY); if (i === -2) { fechar(); return; } if (i >= 0) escolher(itens()[i]); return; } inercia(); setTimeout(() => { arrastou = false; }, 60); };
   el.addEventListener('pointerup', solta); el.addEventListener('pointercancel', solta);
   el.addEventListener('wheel', (e) => { e.preventDefault(); girar(e.deltaY > 0 ? -medidas().step : medidas().step); }, { passive: false }); }
 function inercia() { const m = medidas(); const [mn, mx] = lim(m, itens().length);
@@ -7761,12 +7790,12 @@ function inercia() { const m = medidas(); const [mn, mx] = lim(m, itens().length
   let last = -1; const passo = () => { vel *= 0.93; off += vel; if (off > mx || off < mn) { vel *= 0.5; } if (Math.abs(vel) < 0.25) { const alvo = Math.max(mn, Math.min(mx, Math.round(off / m.step) * m.step)); off += (alvo - off) * 0.22; const idx = Math.round(off / m.step); if (idx !== last) { last = idx; } if (Math.abs(alvo - off) < 0.05) { off = alvo; desenhar(); vib(6); return; } } desenhar(); raf = requestAnimationFrame(passo); }; raf = requestAnimationFrame(passo); }
 /* abrir / fechar / voltar */
 function abrir() { if (aberto) return; aberto = true; nivel = null; const u = universoAtual(); const idx = U.findIndex((x) => x[0] === u); const m = medidas(); const [mn, mx] = lim(m, U.length); off = Math.max(mn, Math.min(mx, -Math.max(0, idx - Math.floor(m.vis / 2)) * m.step));
-  vib(10); montarItens(); requestAnimationFrame(() => { els.veu.classList.add('on'); els.wrap.classList.add('on'); }); els.core.setAttribute('aria-expanded', 'true'); els.core.setAttribute('aria-label', 'Fechar navegação');
+  vib(10); foco = -1; montarItens(); requestAnimationFrame(() => { els.veu.classList.add('on'); els.wrap.classList.add('on'); }); els.core.setAttribute('aria-expanded', 'true'); els.core.setAttribute('aria-label', 'Fechar navegação');
   try { history.pushState({ roda: 1 }, ''); empurrou = true; } catch (e) {} }
 function fechar(semHist) { if (!aberto) return; aberto = false; nivel = null; if (els && els.back) { els.back.style.opacity = 0; els.fl.style.opacity = 1; } cancelAnimationFrame(raf); if (els) { els.veu.classList.remove('on'); els.wrap.classList.remove('on'); els.core.setAttribute('aria-expanded', 'false'); els.core.setAttribute('aria-label', 'Abrir navegação'); if (els.tit) els.tit.style.opacity = 0; }
   if (empurrou && !semHist) { empurrou = false; try { history.back(); } catch (e) {} } else empurrou = false; }
-function nucleo() { if (!aberto) { abrir(); return; } if (nivel) { nivel = null; off = 0; const u = universoAtual(); const idx = U.findIndex((x) => x[0] === u); const m = medidas(); const [mn, mx] = lim(m, U.length); off = Math.max(mn, Math.min(mx, -Math.max(0, idx - Math.floor(m.vis / 2)) * m.step)); vib(8); montarItens(); return; } fechar(); }
-addEventListener('popstate', () => { if (aberto) { if (nivel) { nivel = null; montarItens(); try { history.pushState({ roda: 1 }, ''); } catch (e) {} } else { empurrou = false; fechar(true); } } });
+function nucleo() { if (!aberto) { abrir(); return; } if (nivel) { nivel = null; off = 0; const u = universoAtual(); const idx = U.findIndex((x) => x[0] === u); const m = medidas(); const [mn, mx] = lim(m, U.length); off = Math.max(mn, Math.min(mx, -Math.max(0, idx - Math.floor(m.vis / 2)) * m.step)); vib(8); montarItens(-1); return; } fechar(); }
+addEventListener('popstate', () => { if (aberto) { if (nivel) { nivel = null; montarItens(-1); try { history.pushState({ roda: 1 }, ''); } catch (e) {} } else { empurrou = false; fechar(true); } } });
 addEventListener('keydown', (e) => { if (e.key === 'Escape' && aberto) { if (nivel) nucleo(); else fechar(); } });
 /* montar na tela */
 function montar(def) { const app = $('#app'); app.querySelectorAll('.rd-core,.rd-veu,.rd-roda,.rd-tit').forEach((x) => x.remove()); els = null; aberto = false; nivel = null;
@@ -7780,11 +7809,14 @@ function montar(def) { const app = $('#app'); app.querySelectorAll('.rd-core,.rd
   // a chama aparece na parte visível do núcleo
   const off2 = { direita: [-m.r0 * 0.42, 0], esquerda: [m.r0 * 0.42, 0], baixo: [0, -m.r0 * 0.42], cantoDir: [-m.r0 * 0.36, -m.r0 * 0.36], cantoEsq: [m.r0 * 0.36, -m.r0 * 0.36] }[NC().pos];
   core.innerHTML = `<span class="rd-fl" style="transform:translate(${off2[0]}px,${off2[1]}px);display:grid;place-items:center;transition:opacity .25s">${A.fogo(Math.round(m.r0 * 0.95), D.skin, Math.max(0.7, A.intensity()))}</span><span class="rd-bk" style="position:absolute;transform:translate(${off2[0]}px,${off2[1]}px);opacity:0;transition:opacity .25s;color:var(--gold2)">${ic('back', 22, 2.2)}</span>`;
-  core.onclick = (e) => { e.stopPropagation(); nucleo(); }; core.onkeydown = (e) => { if (e.key === 'ArrowDown' && aberto && els.its[0]) els.its[0].focus(); };
+  core.onclick = (e) => { e.stopPropagation(); nucleo(); }; core.onkeydown = (e) => { if (e.key === 'ArrowDown' && aberto) { els.wrap.focus(); foco = 0; desenhar(); e.preventDefault(); } };
   const tit = document.createElement('div'); tit.className = 'rd-tit'; tit.style.opacity = 0;
   const tp = { direita: `right:14px;top:${m.cy - m.R - 30}px`, esquerda: `left:14px;top:${m.cy - m.R - 30}px`, baixo: `left:0;right:0;text-align:center;top:${m.cy - m.R - 30}px`, cantoDir: `right:14px;top:${m.cy - m.R - 30}px`, cantoEsq: `left:14px;top:${m.cy - m.R - 30}px` }[NC().pos];
   tit.style.cssText += ';' + tp;
-  app.append(veu, wrap, tit, core); els = { veu, wrap, svg: wrap.querySelector('svg'), core, tit, its: [], back: core.querySelector('.rd-bk'), fl: core.querySelector('.rd-fl') }; gestos(wrap);
+  wrap.tabIndex = -1; wrap.setAttribute('role', 'menu'); wrap.setAttribute('aria-label', 'Navegação circular');
+  wrap.onkeydown = (e) => { const Lx = itens(); const m2 = medidas(); if (['ArrowDown', 'ArrowRight'].includes(e.key)) { foco = Math.min(Lx.length - 1, foco + 1); if (foco >= 0) { const [mn2, mx2] = lim(m2, Lx.length); off = Math.max(mn2, Math.min(mx2, -Math.max(0, foco - Math.floor(m2.vis / 2)) * m2.step)); } desenhar(); e.preventDefault(); } else if (['ArrowUp', 'ArrowLeft'].includes(e.key)) { foco = Math.max(0, foco - 1); const [mn2, mx2] = lim(m2, Lx.length); off = Math.max(mn2, Math.min(mx2, -Math.max(0, foco - Math.floor(m2.vis / 2)) * m2.step)); desenhar(); e.preventDefault(); } else if ((e.key === 'Enter' || e.key === ' ') && foco >= 0) { escolher(Lx[foco]); e.preventDefault(); } };
+  const live = document.createElement('div'); live.className = 'sr-only'; live.setAttribute('aria-live', 'polite'); live.style.cssText = 'position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)'; wrap.appendChild(live);
+  app.append(veu, wrap, tit, core); els = { live, veu, wrap, svg: wrap.querySelector('svg'), core, tit, its: [], back: core.querySelector('.rd-bk'), fl: core.querySelector('.rd-fl') }; gestos(wrap);
   return true; }
 FE.navHook = (def) => { const app = $('#app'); app.querySelectorAll('.rd-core,.rd-veu,.rd-roda,.rd-tit').forEach((x) => x.remove()); if (NC().pos === 'classica') return false; if (def && def.nonav) return true; montar(def); return true; };
 addEventListener('resize', () => { if (NC().pos !== 'classica' && $('#app') && $('#app .rd-core')) { const ab = aberto; FE.navHook(FE.R[(S.stack[S.stack.length - 1] || {}).id] || {}); if (ab) abrir(); } });
