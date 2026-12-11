@@ -7688,15 +7688,113 @@ const HUB = { espiritual: 'spirit', jogos: 'jogos', atelies: 'atelie', comunidad
 const universoAtual = () => { const r = (S.stack[0] || {}).id || 'home'; const id = (S.stack[S.stack.length - 1] || {}).id; for (const u of U) if (u[3].some((x) => x[0] === id)) return u[0]; for (const u of U) if (u[3].some((x) => x[0] === r)) return u[0]; return 'inicio'; };
 /* geometria por posição */
 const GEO = { direita: { a0: 270, dir: -1, span: 180 }, esquerda: { a0: -90, dir: 1, span: 180 }, baixo: { a0: 180, dir: 1, span: 180 }, cima: { a0: 0, dir: 1, span: 180 }, cantoDir: { a0: 180, dir: 1, span: 90 }, cantoEsq: { a0: 270, dir: 1, span: 90 }, cantoSupDir: { a0: 90, dir: 1, span: 90 }, cantoSupEsq: { a0: 0, dir: 1, span: 90 } };
-const OXK = { direita: [-1, 0], esquerda: [1, 0], baixo: [0, -1], cima: [0, 0], cantoDir: [-0.74, -0.74], cantoEsq: [0.74, -0.74], cantoSupDir: [-1, 0], cantoSupEsq: [1, 0] };
-// centro (em frações de r0) e raio do maior círculo que cabe na parte visível do botão
-const VISK = { direita: [-0.35, 0, 0.65], esquerda: [0.35, 0, 0.65], baixo: [0, -0.35, 0.65], cima: [0, 0, 0.92], cantoDir: [-0.29, -0.29, 0.59], cantoEsq: [0.29, -0.29, 0.59], cantoSupDir: [-0.35, 0, 0.65], cantoSupEsq: [0.35, 0, 0.65] };
-const flLay = (kind, r0) => { const [vx, vy, rr] = VISK[kind] || VISK.direita; const fw = Math.round(rr * r0 * 1.5); const fh = Math.round(fw * 1.15); return { fw, fh, x: r0 + vx * r0, y: r0 + vy * r0, rr }; };
+/* ===== HABITAT DA CHAMA VIVA =====
+   A parte visível do núcleo (meia-lua, quarto de lua ou esfera inteira ao arrastar) é tratada como um ambiente próprio.
+   A chama é montada no tamanho das telas grandes, medida com TODOS os acessórios equipados e depois encaixada,
+   inteira e sem deformar, na maior área possível dessa superfície visível. */
+// tamanho único do habitat para todos os integrantes (+40%), ajustado só à largura da tela
+const HAB_F = 1.4; const habFator = () => HAB_F; // +40%, aprovado
+const FB = 118, FBH = Math.round(118 * 1.15);
+const TOPW = 46; // linha de parede para as posições de cima
+// paredes (lados cortados pela borda da tela) de cada posição
+const PAR = { direita: ['d'], esquerda: ['e'], baixo: ['b'], cima: ['c'], cantoDir: ['d', 'b'], cantoEsq: ['e', 'b'], cantoSupDir: ['d', 'c'], cantoSupEsq: ['e', 'c'], livre: [] };
+// estrutura para personalizações futuras do habitat (vidro, acabamento, ambiente, luz). Por enquanto, um item de cada.
+const HAB_PADRAO = { vidro: 'cristal', acabamento: 'ouro', ambiente: 'noite', luz: 'chama' };
+const HAB = {
+  vidro: { cristal: { '--hv-tint': '170,255,225', '--hv-blur': '3px', '--hv-brilho': '.62' } },
+  acabamento: { ouro: { '--hr-1': 'rgba(246,226,166,.85)', '--hr-2': 'rgba(166,124,44,.95)', '--hr-3': 'rgba(255,240,200,.35)' } },
+  ambiente: { noite: { '--he-1': 'rgba(24,72,54,.34)', '--he-2': 'rgba(3,10,8,.88)' } },
+  luz: { chama: { '--hl-k': '1' } } };
+const habitat = () => Object.assign({}, HAB_PADRAO, D.habitat || {});
+function aplicaHab(core) { const h = habitat(); Object.keys(HAB).forEach((k) => { const v = HAB[k][h[k]] || HAB[k][HAB_PADRAO[k]]; Object.entries(v).forEach(([n, x]) => core.style.setProperty(n, x)); core.dataset['hab' + k[0].toUpperCase() + k.slice(1)] = h[k]; }); }
+// ===== medida da forma VISÍVEL da chama =====
+// Não usa a caixa inteira: junta (1) o contorno real de cada acessório (símbolo, pedestal, mini, moldura redonda, aura)
+// e (2) os pixels que a chama e suas órbitas/faíscas realmente acendem no canvas, acumulados ao longo da animação.
+function ptsDOM(f, sc) { const P = []; const R0 = f.getBoundingClientRect(); const rel = (x, y) => [(x - R0.left) / sc, (y - R0.top) / sc];
+  const caixa = (l, t, r, b) => { for (let k = 0; k <= 4; k++) { const a = l + (r - l) * k / 4, c = t + (b - t) * k / 4; P.push(rel(a, t), rel(a, b), rel(l, c), rel(r, c)); } };
+  const roda = (cx, cy, rx, ry) => { for (let k = 0; k < 28; k++) { const a = k / 28 * 6.2832; P.push(rel(cx + Math.cos(a) * rx, cy + Math.sin(a) * ry)); } };
+  [...f.children].forEach((el) => { if (el.tagName === 'CANVAS') return; const r00 = el.getBoundingClientRect(); if (!r00.width || !r00.height) return; const st = el.getAttribute('style') || '';
+    if (st.includes('animation:aur')) { const r = el.getBoundingClientRect(); roda((r.left + r.right) / 2, (r.top + r.bottom) / 2, r.width * 0.3, r.height * 0.3); return; } // aura: brilho que some antes dos 70%
+    if (el.classList.contains('ring')) { const r = el.getBoundingClientRect(); const cs = getComputedStyle(el); if (parseFloat(cs.borderTopLeftRadius) >= r.width * 0.4) roda((r.left + r.right) / 2, (r.top + r.bottom) / 2, r.width / 2 + 2, r.height / 2 + 2); else caixa(r.left, r.top, r.right, r.bottom); return; }
+    if (st.includes('border-radius:28px')) return; // cenário de fundo (não aparece neste tamanho)
+    const sv = el.querySelector('svg'); if (sv) { try { const bb = sv.getBBox(); const r = sv.getBoundingClientRect(); const vb = sv.viewBox.baseVal; const kx = r.width / (vb && vb.width ? vb.width : r.width), ky = r.height / (vb && vb.height ? vb.height : r.height); const pad = 1.2; caixa(r.left + (bb.x - (vb ? vb.x : 0) - pad) * kx, r.top + (bb.y - (vb ? vb.y : 0) - pad) * ky, r.left + (bb.x + bb.width + pad - (vb ? vb.x : 0)) * kx, r.top + (bb.y + bb.height + pad - (vb ? vb.y : 0)) * ky); return; } catch (e) {} }
+    const r = el.getBoundingClientRect(); if (r.width && r.height) caixa(r.left, r.top, r.right, r.bottom); });
+  return P; }
+// ocupação do canvas: células acesas em pelo menos 5% das amostras (pega o corpo da chama, órbitas e o caminho das faíscas, ignora o halo quase invisível)
+const MAPAS = {};
+function amostraCanvas(cv, mapa) { try { const ctx = cv.getContext('2d'); const W = cv.width, H = cv.height; if (!W || !H) return; const d = ctx.getImageData(0, 0, W, H).data; const cw = FB / 30, kx = W / FB, ky = H / FBH; const nx = 30, ny = Math.ceil(FBH / cw);
+  if (!mapa.n) { mapa.n = 0; mapa.c = new Float32Array(nx * ny); mapa.nx = nx; mapa.ny = ny; mapa.cw = cw; }
+  for (let j = 0; j < ny; j++) for (let i = 0; i < nx; i++) { let on = 0; for (let yy = 0; yy < 3 && !on; yy++) for (let xx = 0; xx < 3 && !on; xx++) { const px = Math.floor((i + (xx + 0.5) / 3) * cw * kx), py = Math.floor((j + (yy + 0.5) / 3) * cw * ky); if (px >= W || py >= H) continue; if (d[(py * W + px) * 4 + 3] > 70) on = 1; } mapa.c[j * nx + i] += on; }
+  mapa.n++; } catch (e) {} }
+function ptsCanvas(mapa) { const P = []; if (!mapa || !mapa.n) { // estimativa antes das amostras: corpo central da chama
+    for (let k = 0; k <= 6; k++) { P.push([FB * (0.3 + 0.4 * k / 6), FBH * 0.4], [FB * (0.3 + 0.4 * k / 6), FBH * 0.95], [FB * 0.3, FBH * (0.4 + 0.55 * k / 6)], [FB * 0.7, FBH * (0.4 + 0.55 * k / 6)]); } return P; }
+  const { nx, ny, cw, c, n } = mapa; const on = (i, j) => i >= 0 && j >= 0 && i < nx && j < ny && c[j * nx + i] / n >= 0.05;
+  for (let j = 0; j < ny; j++) for (let i = 0; i < nx; i++) if (on(i, j) && (!on(i - 1, j) || !on(i + 1, j) || !on(i, j - 1) || !on(i, j + 1))) P.push([i * cw, j * cw], [(i + 1) * cw, j * cw], [i * cw, (j + 1) * cw], [(i + 1) * cw, (j + 1) * cw]);
+  return P; }
+function medeFogo(fl, mapa) { const f = fl.querySelector('.fogo'); const tr = fl.style.transform, tn = fl.style.transition; fl.style.transition = 'none'; fl.style.transform = 'none'; void fl.offsetWidth; let P = f ? ptsDOM(f, 1) : []; fl.style.transform = tr; void fl.offsetWidth; fl.style.transition = tn; P = P.concat(ptsCanvas(mapa));
+  // reduz a quantidade de pontos mantendo o contorno
+  const vis = new Set(); P = P.filter(([x, y]) => { const k = Math.round(x / 1.5) + ':' + Math.round(y / 1.5); if (vis.has(k)) return false; vis.add(k); return true; });
+  let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9; P.forEach(([x, y]) => { x0 = Math.min(x0, x); y0 = Math.min(y0, y); x1 = Math.max(x1, x); y1 = Math.max(y1, y); });
+  let by = FBH * 0.88; if (mapa && mapa.n) { for (let j = mapa.ny - 1; j >= 0; j--) { let a = 0; for (let i = 0; i < mapa.nx; i++) a = Math.max(a, mapa.c[j * mapa.nx + i] / mapa.n); if (a > 0.5) { by = (j + 0.5) * mapa.cw; break; } } }
+  return { P, x: x0, y: y0, w: x1 - x0, h: y1 - y0, base: [FB / 2, by] }; }
+// encaixe pela FORMA: cada ponto do contorno pode ocupar a curva do habitat (não só um retângulo inscrito)
+function encaixe(kind, r0, U, mold) { const par = PAR[kind] || []; const C = r0, Rr = mold ? r0 - 10 : r0 * 0.95, mg = r0 * 0.08; const P = U.P;
+  const dentro = (x, y) => { if ((x - C) * (x - C) + (y - C) * (y - C) > Rr * Rr) return false; for (let q = 0; q < par.length; q++) { const p = par[q]; if (p === 'd' && x > C - mg) return false; if (p === 'e' && x < C + mg) return false; if (p === 'b' && y > C - mg) return false; if (p === 'c' && y < C + mg) return false; } return true; };
+  const ux = U.x + U.w / 2, uy = U.y + U.h / 2;
+  const cabe = (cx, cy, s) => { for (let k = 0; k < P.length; k++) if (!dentro(cx + (P[k][0] - ux) * s, cy + (P[k][1] - uy) * s)) return false; return true; };
+  let sx = 0, sy = 0, n = 0; const st = r0 / 20; for (let y = 0; y <= 2 * r0; y += st / 2) for (let x = 0; x <= 2 * r0; x += st / 2) if (dentro(x, y)) { sx += x; sy += y; n++; }
+  const gx = n ? sx / n : C, gy = n ? sy / n : C;
+  let melhor = { s: 0, cx: gx, cy: gy }; const smax = 2.2 * r0 / Math.max(U.w, U.h, 1);
+  for (let y = 0; y <= 2 * r0; y += st) for (let x = 0; x <= 2 * r0; x += st) { if (!dentro(x, y)) continue; if (!cabe(x, y, melhor.s + 1e-3)) continue; let a = melhor.s, b = smax; for (let i = 0; i < 14; i++) { const mm = (a + b) / 2; if (cabe(x, y, mm)) a = mm; else b = mm; } if (a > melhor.s) melhor = { s: a, cx: x, cy: y }; }
+  // refino fino em volta do melhor ponto
+  for (let y = melhor.cy - st; y <= melhor.cy + st; y += st / 5) for (let x = melhor.cx - st; x <= melhor.cx + st; x += st / 5) { if (!cabe(x, y, melhor.s + 1e-3)) continue; let a = melhor.s, b = smax; for (let i = 0; i < 12; i++) { const mm = (a + b) / 2; if (cabe(x, y, mm)) a = mm; else b = mm; } if (a > melhor.s) melhor = { s: a, cx: x, cy: y }; }
+  // com a escala final, fica na posição mais central possível
+  const s = melhor.s * 0.985; let bx = melhor.cx, by = melhor.cy, bd = 1e9;
+  for (let y = melhor.cy - 3 * st; y <= melhor.cy + 3 * st; y += st / 4) for (let x = melhor.cx - 3 * st; x <= melhor.cx + 3 * st; x += st / 4) if (cabe(x, y, s)) { const d = (x - gx) ** 2 + (y - gy) ** 2; if (d < bd) { bd = d; bx = x; by = y; } }
+  return { s, tx: bx - ux * s, ty: by - uy * s, cx: bx, cy: by, gx, gy, par }; }
+const recorte = (par) => { const f = (k) => par.includes(k) ? '50%' : '-60px'; return `inset(${f('c')} ${f('d')} ${f('b')} ${f('e')})`; };
+function habLayout(core, kind) { const r0 = core._r0, U = core._U; if (!U) return; const E = encaixe(kind, r0, U, core.classList.contains('com-mold')); const fl = core.querySelector('.rd-fl');
+  fl.style.left = `${E.tx.toFixed(1)}px`; fl.style.top = `${E.ty.toFixed(1)}px`; fl.style.transform = `scale(${E.s.toFixed(3)})`;
+  core.style.clipPath = E.par.length ? recorte(E.par) : 'none'; core.style.webkitClipPath = core.style.clipPath;
+  const pc = (v) => `${(v / (2 * r0) * 100).toFixed(1)}%`; core.style.setProperty('--gx', pc(E.gx)); core.style.setProperty('--gy', pc(E.gy));
+  // luz interna nasce da base da chama
+  core.style.setProperty('--lx', pc(E.tx + U.base[0] * E.s)); core.style.setProperty('--ly', pc(E.ty + U.base[1] * E.s)); core.style.setProperty('--lr', `${(Math.max(U.w, U.h) * E.s * 0.62).toFixed(0)}px`);
+  // seta de voltar: pequeno selo junto à curva, sem cobrir a chama
+  const bk = core.querySelector('.rd-bk'); const dx = E.gx - r0, dy = E.gy - r0; const ln = Math.hypot(dx, dy) || 1; const ang = Math.atan2(dy, dx) - (E.par.length === 2 ? 0.9 : 0.75); const rb = r0 * 0.72;
+  const bx = E.par.length ? r0 + Math.cos(ang) * rb : r0 - r0 * 0.5, by = E.par.length ? r0 + Math.sin(ang) * rb : r0 - r0 * 0.5; bk.style.left = `${(bx - 13).toFixed(1)}px`; bk.style.top = `${(by - 13).toFixed(1)}px`;
+  // partículas do habitat: pontos de luz que flutuam devagar só na área visível
+  const mo = core.querySelector('.rd-motes'); if (mo) { let h = ''; const pal = FE.PAL[(D.skin || {}).cor] || FE.PAL.classica; let tent = 0, k = 0; const rnd = (a) => { const x = Math.sin(a * 91.7 + r0) * 43758.5; return x - Math.floor(x); };
+    while (k < 7 && tent < 200) { tent++; const x = rnd(tent) * 2 * r0, y = rnd(tent + 50) * 2 * r0; const par = E.par; const ok = (x - r0) ** 2 + (y - r0) ** 2 < (r0 * 0.8) ** 2 && !par.some((p) => (p === 'd' && x > r0 - 6) || (p === 'e' && x < r0 + 6) || (p === 'b' && y > r0 - 6) || (p === 'c' && y < r0 + 6)); if (!ok) continue; const [hh, ss, ll] = pal(0.15 + 0.1 * (k % 3)); const z = 1.6 + rnd(k + 9) * 1.8;
+      h += `<i style="left:${x.toFixed(0)}px;top:${y.toFixed(0)}px;width:${z.toFixed(1)}px;height:${z.toFixed(1)}px;background:hsl(${hh},${ss}%,${Math.min(85, ll + 15)}%);box-shadow:0 0 6px hsl(${hh},${ss}%,${ll}%);animation-duration:${(6 + rnd(k + 3) * 6).toFixed(1)}s;animation-delay:-${(rnd(k + 7) * 6).toFixed(1)}s;--mx:${((rnd(k + 1) - 0.5) * r0 * 0.3).toFixed(0)}px;--my:${(-(0.12 + rnd(k + 2) * 0.2) * r0).toFixed(0)}px"></i>`; k++; }
+    mo.innerHTML = h; }
+  { const pal = FE.PAL[(D.skin || {}).cor] || FE.PAL.classica; const [hh, ss] = pal(0.2); core.style.setProperty('--hl-h', hh); core.style.setProperty('--hl-s', `${ss}%`); }
+  core._kind = kind; }
 const ESC = { p: 0.88, m: 1, g: 1.16 };
 const rm = () => S.rm || NC().anim === 'off' || (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
 const vib = (p) => { if (NC().vib && navigator.vibrate) try { navigator.vibrate(p); } catch (e) {} };
 if (!document.getElementById('rodacss')) { const st = document.createElement('style'); st.id = 'rodacss'; st.textContent = `
-.rd-core{position:absolute;z-index:60;border-radius:50%;display:block;overflow:hidden;border:1px solid rgba(243,219,152,.35);background:radial-gradient(circle at 50% 40%,rgba(30,110,72,.95),rgba(6,20,14,.96) 70%);box-shadow:0 0 0 2px rgba(243,219,152,.6),0 0 0 6px rgba(8,24,16,.85),0 0 0 7px rgba(243,219,152,.28),0 0 calc(26px * var(--rg)) rgba(243,200,110,calc(.5 * var(--rg))),inset 0 2px 6px rgba(255,255,255,.12);cursor:pointer;padding:0;color:var(--ink);-webkit-tap-highlight-color:transparent;transition:transform .35s cubic-bezier(.3,1.4,.5,1)}
+.rd-core{position:absolute;z-index:60;border-radius:50%;display:block;overflow:hidden;border:0;padding:0;cursor:pointer;color:var(--ink);-webkit-tap-highlight-color:transparent;isolation:isolate;--gx:50%;--gy:50%;--lx:50%;--ly:60%;--hv-a:.9;
+background:radial-gradient(circle at var(--gx) var(--gy),rgba(var(--hv-tint),calc(.08 * var(--hv-a))),var(--he-1) 42%,var(--he-2) 100%);-webkit-backdrop-filter:blur(var(--hv-blur)) saturate(1.3);backdrop-filter:blur(var(--hv-blur)) saturate(1.3);
+box-shadow:0 0 0 1.2px var(--hr-1),0 0 0 3.2px var(--hr-2),0 0 0 4.4px var(--hr-3),0 10px 26px rgba(0,0,0,.5),0 0 calc(30px * var(--rg)) rgba(243,200,110,calc(.42 * var(--rg)));transition:transform .35s cubic-bezier(.3,1.4,.5,1)}
+.rd-core>span{position:absolute;pointer-events:none}
+.rd-amb{inset:0;border-radius:50%;z-index:0;background:radial-gradient(ellipse 70% 40% at var(--lx) calc(var(--ly) + 14%),rgba(0,0,0,.35),transparent 70%)}
+.rd-luz{inset:0;border-radius:50%;z-index:1;mix-blend-mode:screen;background:radial-gradient(circle var(--lr,40px) at var(--lx) var(--ly),hsla(var(--hl-h,36),var(--hl-s,90%),62%,calc(.42 * var(--hl-k))),hsla(var(--hl-h,36),var(--hl-s,90%),52%,calc(.16 * var(--hl-k))) 45%,transparent 100%);animation:rdLuz 3.2s ease-in-out infinite}
+.rd-motes{inset:0;z-index:2}.rd-motes i{position:absolute;border-radius:50%;opacity:0;animation:rdMote 8s ease-in-out infinite}
+.rd-fl{z-index:3}
+.rd-vidro{inset:0;border-radius:50%;z-index:4;background:
+radial-gradient(ellipse 9% 4% at calc(var(--gx) - 14%) calc(var(--gy) - 30%),rgba(255,255,255,calc(var(--hv-brilho) * .7)),rgba(255,255,255,.08) 55%,transparent 80%),
+radial-gradient(ellipse 2% 2% at calc(var(--gx) - 18%) calc(var(--gy) - 31%),rgba(255,255,255,.85),transparent 100%),
+radial-gradient(circle at var(--lx) var(--ly),transparent 52%,hsla(var(--hl-h,36),var(--hl-s,90%),60%,calc(.16 * var(--hl-k))) 90%,transparent 100%),
+radial-gradient(circle at 50% 50%,transparent 70%,rgba(var(--hv-tint),.08) 86%,rgba(255,255,255,.18) 97%,transparent 100%);
+box-shadow:inset 0 0 0 1px rgba(255,248,225,.26),inset 0 0 18px hsla(var(--hl-h,36),var(--hl-s,90%),55%,calc(.22 * var(--hl-k))),inset -8px -12px 22px rgba(0,0,0,.38)}
+.rd-moldwrap{inset:0;z-index:5;border-radius:50%}
+.rd-core .fogo .ring{display:none}
+.rd-core .rd-mold{position:absolute!important;inset:2px!important;border-radius:50%!important;z-index:0!important;
+-webkit-mask:radial-gradient(closest-side,transparent calc(100% - 6.5px),#000 calc(100% - 5.5px),#000 calc(100% - 1px),transparent 100%)!important;mask:radial-gradient(closest-side,transparent calc(100% - 6.5px),#000 calc(100% - 5.5px),#000 calc(100% - 1px),transparent 100%)!important;filter:drop-shadow(0 0 4px rgba(255,230,180,.35))}
+.rd-core.com-mold .rd-vidro{box-shadow:inset 0 0 0 1px rgba(255,248,225,.2),inset 0 0 0 8px rgba(0,0,0,.14),inset 0 0 22px hsla(var(--hl-h,36),var(--hl-s,90%),55%,calc(.24 * var(--hl-k))),inset -8px -12px 22px rgba(0,0,0,.36)}
+.rd-bk{z-index:6;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;color:var(--gold2);background:rgba(8,20,15,.82);box-shadow:0 0 0 1px var(--hr-1),0 2px 6px rgba(0,0,0,.5);transition:opacity .25s}
+@keyframes rdLuz{0%,100%{opacity:.75}50%{opacity:1}}@keyframes rdMote{0%{opacity:0;transform:translate(0,0)}20%{opacity:.85}80%{opacity:.6}100%{opacity:0;transform:translate(var(--mx),var(--my))}}
+@media (prefers-reduced-motion:reduce){.rd-luz,.rd-motes i{animation:none}.rd-motes i{opacity:.5}}
 .rd-core:active{transform:scale(.94)}.rd-core:focus-visible{outline:2px solid var(--gold2);outline-offset:3px}
 .rd-core .fogo{pointer-events:none}@keyframes rdFl{0%,100%{transform:scale(1,1)}30%{transform:scale(.95,1.05) skewX(1.5deg)}60%{transform:scale(1.03,.97) skewX(-1deg)}}@keyframes rdGw{0%,100%{opacity:.6}50%{opacity:1}}.rd-flick{transform-origin:12px 21px;animation:rdFl 1.8s ease-in-out infinite}.rd-glow{animation:rdGw 2.4s ease-in-out infinite}@media (prefers-reduced-motion:reduce){.rd-flick,.rd-glow{animation:none}}
 .rd-veu{position:absolute;inset:0;z-index:58;background:rgba(2,8,5,.5);backdrop-filter:blur(5px);-webkit-backdrop-filter:blur(5px);opacity:0;transition:opacity .35s;pointer-events:none;visibility:hidden}
@@ -7716,18 +7814,18 @@ if (!document.getElementById('rodacss')) { const st = document.createElement('st
 `; document.head.appendChild(st); }
 /* estado */
 let aberto = false, nivel = null, off = 0, vel = 0, raf = 0, empurrou = false; let els = null;
-function medidas() { const app = $('#app'); const W = app.clientWidth, H = app.clientHeight; const k = ESC[NC().tam] || 1; const r0 = 48 * k; const e = r0 * 0.3; const pos = NC().pos; const t = NC().t;
+function medidas() { const app = $('#app'); const W = app.clientWidth, H = app.clientHeight; const k = 1; const HF = habFator(); const r0 = Math.round(58 * HF * Math.max(0.88, Math.min(1.1, W / 390))); const e = 0; const pos = NC().pos; const t = NC().t;
   const cl = (v, a, b) => Math.max(a, Math.min(b, v)); const topo = 54;
   // onde o botão fica (âncora) e qual geometria a roda usa ao abrir
   let ax, ay, gk = pos;
   if (pos === 'direita' || pos === 'esquerda') { ax = pos === 'direita' ? W - e : e; ay = cl((t ?? 0.58) * H, topo + r0, H - r0 - 14); }
-  else if (pos === 'baixo' || pos === 'cima') { ax = cl((t ?? 0.5) * W, r0 + 6, W - r0 - 6); ay = pos === 'baixo' ? H - e : topo + e - 10; }
-  else { ax = pos.includes('Dir') ? W - e : e; ay = pos.includes('Sup') ? topo + e - 10 : H - e; }
+  else if (pos === 'baixo' || pos === 'cima') { ax = cl((t ?? 0.5) * W, r0 + 6, W - r0 - 6); ay = pos === 'baixo' ? H - e : TOPW; }
+  else { ax = pos.includes('Dir') ? W - e : e; ay = pos.includes('Sup') ? TOPW : H - e; }
   let g = GEO[gk]; let quarto = g.span === 90;
-  let R = Math.min((quarto ? 238 : 190) * k, quarto ? Math.min(W, H) * 0.86 : (pos === 'baixo' || pos === 'cima' ? W * 0.5 - 4 : H * 0.4));
+  let R = Math.min((quarto ? 238 : 190) + (r0 - 58) * 0.7, quarto ? Math.min(W, H) * 0.86 : (pos === 'baixo' || pos === 'cima' ? W * 0.5 - 4 : H * 0.4));
   let cx = ax, cy = ay;
   if (pos === 'direita' || pos === 'esquerda') cy = cl(ay, topo + R * 0.92, H - R * 0.92 - 8);
-  if (pos === 'baixo' || pos === 'cima') { const f = ax / W; if (W >= 2 * R + 40) cx = cl(ax, R + 10, W - R - 10); else if (f < 0.3 || f > 0.7) { gk = (pos === 'baixo' ? 'canto' : 'cantoSup') + (f < 0.3 ? 'Esq' : 'Dir'); g = GEO[gk]; quarto = true; R = Math.min(238 * k, Math.min(W, H) * 0.86); cx = f < 0.3 ? e : W - e; } else cx = W / 2; }
+  if (pos === 'baixo' || pos === 'cima') cx = W >= 2 * R + 20 ? cl(ax, R + 10, W - R - 10) : W / 2; // mesma geometria aberta e fechada: a chama não muda de tamanho
   const vis = quarto ? 3 : 5; const step = g.span / vis; return { W, H, g, gk, R, r0, cx, cy, ax, ay, step, vis, k }; }
 const itens = () => nivel ? U.find((u) => u[0] === nivel)[3].map((x) => ({ id: x[0], n: x[1], i: x[2], p: x[3] })) : U.map((u) => ({ id: u[0], n: u[1], i: u[2], u: 1 }));
 const lim = (m, N) => { const sobra = N - m.vis; return sobra > 0 ? [-sobra * m.step, 0] : [(m.vis - N) * m.step / 2, (m.vis - N) * m.step / 2]; };
@@ -7771,7 +7869,7 @@ function desenhar() { if (!els) return; const m = medidas(); const L = itens(); 
     <path d="${arco(ro + 1)}" fill="none" stroke="url(#rdOuro)" stroke-width="2.2" filter="url(#rdGl)" opacity="${(0.55 + 0.45 * g).toFixed(2)}"/>${tic}${brilhos}
     <path d="${arco(ri - 1)}" fill="none" stroke="url(#rdOuro)" stroke-width="1.6" opacity=".8"/><path d="${arco(ri - 6)}" fill="none" stroke="rgba(243,219,152,.25)" stroke-width="1" stroke-dasharray="2 4"/>${med}`;
   if (els.tit) { const u = nivel && U.find((x) => x[0] === nivel); els.tit.textContent = u ? u[1] : ''; els.tit.style.opacity = u ? 1 : 0; if (u) els.tit.style.color = COR[u[0]][0]; }
-  if (els.back) { els.back.style.opacity = nivel ? 1 : 0; els.fl.style.opacity = nivel ? 0 : 1; els.core.setAttribute('aria-label', nivel ? 'Voltar aos universos' : aberto ? 'Fechar navegação' : 'Abrir navegação'); }
+  if (els.back) { els.back.style.opacity = nivel ? 1 : 0; els.core.setAttribute('aria-label', nivel ? 'Voltar aos universos' : aberto ? 'Fechar navegação' : 'Abrir navegação'); }
   els.live.textContent = foco >= 0 && L[foco] ? L[foco].n : '';
 }
 function montarItens(giro) { foco = -1; const m = medidas(); const [mn, mx] = lim(m, itens().length);
@@ -7805,17 +7903,16 @@ function inercia() { const m = medidas(); const [mn, mx] = lim(m, itens().length
 function abrir() { if (aberto) return; aberto = true; nivel = null; const u = universoAtual(); const idx = U.findIndex((x) => x[0] === u); const m = medidas(); const [mn, mx] = lim(m, U.length); off = Math.max(mn, Math.min(mx, -Math.max(0, idx - Math.floor(m.vis / 2)) * m.step));
   vib(10); foco = -1; montarItens(); requestAnimationFrame(() => { els.veu.classList.add('on'); els.wrap.classList.add('on'); }); moverNucleo(m.cx, m.cy, m.gk, 1); els.core.setAttribute('aria-expanded', 'true'); els.core.setAttribute('aria-label', 'Fechar navegação');
   try { history.pushState({ roda: 1 }, ''); empurrou = true; } catch (e) {} }
-function fechar(semHist) { if (!aberto) return; aberto = false; nivel = null; { const m = medidas(); moverNucleo(m.ax, m.ay, NC().pos, 0); } if (els && els.back) { els.back.style.opacity = 0; els.fl.style.opacity = 1; } cancelAnimationFrame(raf); if (els) { els.veu.classList.remove('on'); els.wrap.classList.remove('on'); els.core.setAttribute('aria-expanded', 'false'); els.core.setAttribute('aria-label', 'Abrir navegação'); if (els.tit) els.tit.style.opacity = 0; }
+function fechar(semHist) { if (!aberto) return; aberto = false; nivel = null; { const m = medidas(); moverNucleo(m.ax, m.ay, NC().pos, 0); } if (els && els.back) { els.back.style.opacity = 0; } cancelAnimationFrame(raf); if (els) { els.veu.classList.remove('on'); els.wrap.classList.remove('on'); els.core.setAttribute('aria-expanded', 'false'); els.core.setAttribute('aria-label', 'Abrir navegação'); if (els.tit) els.tit.style.opacity = 0; }
   if (empurrou && !semHist) { empurrou = false; try { history.back(); } catch (e) {} } else empurrou = false; }
 function nucleo() { if (!aberto) { abrir(); return; } if (nivel) { nivel = null; off = 0; const u = universoAtual(); const idx = U.findIndex((x) => x[0] === u); const m = medidas(); const [mn, mx] = lim(m, U.length); off = Math.max(mn, Math.min(mx, -Math.max(0, idx - Math.floor(m.vis / 2)) * m.step)); vib(8); montarItens(-1); return; } fechar(); }
 addEventListener('popstate', () => { if (aberto) { if (nivel) { nivel = null; montarItens(-1); try { history.pushState({ roda: 1 }, ''); } catch (e) {} } else { empurrou = false; fechar(true); } } });
 addEventListener('keydown', (e) => { if (e.key === 'Escape' && aberto) { if (nivel) nucleo(); else fechar(); } });
-function moverNucleo(x, y, kind, op) { if (!els) return; const m = medidas(); const c = els.core; c.style.left = `${x - m.r0}px`; c.style.top = `${y - m.r0}px`; if (op) c.style.opacity = 1; else c.style.opacity = (0.6 + 0.4 * NC().alpha).toFixed(2);
-  const L0 = c._lay, L1 = flLay(kind, m.r0); const sc = L1.fw / L0.fw; els.fl.style.left = `${(L1.x - L0.fw / 2).toFixed(1)}px`; els.fl.style.top = `${(L1.y - L0.fh / 2).toFixed(1)}px`; els.fl.style.transform = `scale(${sc.toFixed(3)})`; els.back.style.left = `${(L1.x - 12).toFixed(1)}px`; els.back.style.top = `${(L1.y - 12).toFixed(1)}px`; }
+function moverNucleo(x, y, kind, op) { if (!els) return; const m = medidas(); const c = els.core; c.style.left = `${x - m.r0}px`; c.style.top = `${y - m.r0}px`; habLayout(c, kind); }
 /* arrastar o botão para qualquer borda */
 function arrastavel(core) { let ini = null, mov = false;
-  core.addEventListener('pointerdown', (e) => { if (aberto || e.button > 0) return; ini = [e.clientX, e.clientY]; mov = false; });
-  core.addEventListener('pointermove', (e) => { if (!ini || aberto) return; if (!mov && Math.hypot(e.clientX - ini[0], e.clientY - ini[1]) < 9) return; if (!mov) { mov = true; try { core.setPointerCapture(e.pointerId); } catch (er) {} core.style.transition = 'none'; core.style.transform = 'scale(1.12)'; vib(15); }
+  core.addEventListener('pointerdown', (e) => { if (aberto || e.button > 0) return; ini = [e.clientX, e.clientY]; mov = false; try { core.setPointerCapture(e.pointerId); } catch (er) {} });
+  core.addEventListener('pointermove', (e) => { if (!ini || aberto) return; if (!mov && Math.hypot(e.clientX - ini[0], e.clientY - ini[1]) < 9) return; if (!mov) { mov = true; try { core.setPointerCapture(e.pointerId); } catch (er) {} core.style.transition = 'none'; core.style.transform = 'scale(1.08)'; habLayout(core, 'livre'); vib(15); }
     const r = $('#app').getBoundingClientRect(); const m = medidas(); core.style.left = `${e.clientX - r.left - m.r0}px`; core.style.top = `${e.clientY - r.top - m.r0}px`; e.preventDefault(); });
   const solta = (e) => { if (!ini) return; const foi = mov; ini = null; if (!foi) return; bloqueia = Date.now() + 450; mov = false; const r = $('#app').getBoundingClientRect(); const W = r.width, H = r.height; const x = e.clientX - r.left, y = e.clientY - r.top;
     const d = { esquerda: x, direita: W - x, baixo: H - y, cima: y }; const ord = Object.entries(d).sort((a, b) => a[1] - b[1]); const lim2 = 70; let pos;
@@ -7831,16 +7928,13 @@ function montar(def) { const app = $('#app'); app.querySelectorAll('.rd-core,.rd
   const wrap = document.createElement('div'); wrap.className = 'rd-roda'; wrap.style.cssText = `left:${m.cx - box}px;top:${m.cy - box}px;width:${box * 2}px;height:${box * 2}px;transform-origin:${box}px ${box}px`;
   wrap.innerHTML = `<svg width="${box * 2}" height="${box * 2}" aria-hidden="true"></svg>`;
   const core = document.createElement('button'); core.className = 'rd-core'; core.type = 'button'; core.setAttribute('aria-label', 'Abrir navegação'); core.setAttribute('aria-expanded', 'false');
-  core.style.cssText = `left:${m.ax - m.r0}px;top:${m.ay - m.r0}px;width:${cs}px;height:${cs}px;opacity:${(0.6 + 0.4 * NC().alpha).toFixed(2)};transition:left .4s cubic-bezier(.3,1.2,.4,1),top .4s cubic-bezier(.3,1.2,.4,1),transform .35s`;
+  core.style.cssText = `left:${m.ax - m.r0}px;top:${m.ay - m.r0}px;width:${cs}px;height:${cs}px;transition:left .4s cubic-bezier(.3,1.2,.4,1),top .4s cubic-bezier(.3,1.2,.4,1),transform .35s`;
   // a chama aparece na parte visível do núcleo
-  const kindA = ['direita', 'esquerda', 'baixo', 'cima'].includes(NC().pos) ? NC().pos : NC().pos; const vsh = (m.r0 - m.r0 * 0.3) / 2 / m.r0; const ox = OXK[kindA].map((v) => v * vsh); const fs = Math.round(m.r0 * 0.78);
-  const pal = FE.PAL[(D.skin || {}).cor] || FE.PAL.classica; const hs = (k) => { const [h, sa, l] = pal(k); return `hsl(${h},${sa}%,${l}%)`; };
-  const chama = `<svg width="${fs}" height="${fs}" viewBox="0 0 24 24" aria-hidden="true" style="display:block;overflow:visible"><defs><radialGradient id="rdCh1" cx="50%" cy="72%" r="65%"><stop offset="0" stop-color="${hs(0.05)}"/><stop offset=".55" stop-color="${hs(0.35)}"/><stop offset="1" stop-color="${hs(0.75)}"/></radialGradient><radialGradient id="rdChG"><stop offset="0" stop-color="${hs(0.2)}" stop-opacity=".55"/><stop offset="1" stop-color="${hs(0.2)}" stop-opacity="0"/></radialGradient></defs>
-    <circle cx="12" cy="13" r="11" fill="url(#rdChG)" class="rd-glow"/><g class="rd-flick"><path d="M12 1.5c1.2 4.2 6.5 6.4 6.5 12.4a6.5 6.5 0 0 1-13 0c0-3.2 2.1-5.4 3.2-7.4 0 2.1 1 3.2 2.1 3.2-1-3.2 0-6.2 1.2-8.2z" fill="url(#rdCh1)"/><path d="M12 10.5c.9 1.6 3 2.8 3 5.2a3 3 0 0 1-6 0c0-1.6 1.1-2.6 1.6-3.5.2 1 .6 1.5 1 1.5-.3-1.2 0-2.3.4-3.2z" fill="#fffbe6" opacity=".92"/></g></svg>`;
-  const pos = (sz) => `position:absolute;left:${(flLay(NC().pos, m.r0).x - sz / 2).toFixed(1)}px;top:${(flLay(NC().pos, m.r0).y - sz / 2).toFixed(1)}px;width:${sz}px;height:${sz}px;display:grid;place-items:center;transition:opacity .25s;pointer-events:none`;
-  const LY = flLay(NC().pos, m.r0); const fw = LY.fw, fh = LY.fh;
-  const posF = `position:absolute;left:${(LY.x - fw / 2).toFixed(1)}px;top:${(LY.y - fh / 2).toFixed(1)}px;width:${fw}px;height:${fh}px;transform-origin:50% 50%;transition:left .4s cubic-bezier(.3,1.2,.4,1),top .4s cubic-bezier(.3,1.2,.4,1),transform .4s,opacity .25s;pointer-events:none`;
-  core.innerHTML = `<span class="rd-fl" style="${posF}">${A.fogo(fw, D.skin, Math.max(0.78, A.intensity()))}</span><span class="rd-bk" style="${pos(24)};opacity:0;color:var(--gold2)">${ic('back', 22, 2.2)}</span>`;
+  const posF = `position:absolute;left:0;top:0;width:${FB}px;height:${FBH}px;transform-origin:0 0;transition:left .42s cubic-bezier(.3,1.15,.4,1),top .42s cubic-bezier(.3,1.15,.4,1),transform .42s cubic-bezier(.3,1.15,.4,1);pointer-events:none`;
+  core.innerHTML = `<span class="rd-amb" aria-hidden="true"></span><span class="rd-luz" aria-hidden="true"></span><span class="rd-motes" aria-hidden="true"></span><span class="rd-fl" style="${posF}">${A.fogo(FB, D.skin, Math.max(0.78, A.intensity()))}</span><span class="rd-vidro" aria-hidden="true"></span><span class="rd-moldwrap" aria-hidden="true"></span><span class="rd-bk" style="opacity:0">${ic('back', 15, 2.4)}</span>`;
+  core._r0 = m.r0; aplicaHab(core);
+  // moldura conquistada: em vez de um círculo dentro do habitat, ela vira a borda interna do vidro (mesmas cores, textura e animação)
+  { const rg = core.querySelector('.fogo .ring'); if (rg) { const md = document.createElement('span'); md.className = rg.className + ' rd-mold'; const st = rg.getAttribute('style'); if (st) md.setAttribute('style', st); core.querySelector('.rd-moldwrap').appendChild(md); core.classList.add('com-mold'); } } core.style.setProperty('--hv-a', (0.55 + 0.45 * NC().alpha).toFixed(2));
   core.onclick = (e) => { e.stopPropagation(); if (Date.now() < bloqueia) return; nucleo(); }; arrastavel(core); core.onkeydown = (e) => { if (e.key === 'ArrowDown' && aberto) { els.wrap.focus(); foco = 0; desenhar(); e.preventDefault(); } };
   const tit = document.createElement('div'); tit.className = 'rd-tit'; tit.style.opacity = 0;
   const emCima = m.gk === 'cima' || m.gk.startsWith('cantoSup'); const lado = m.cx > m.W / 2 + 20 ? 'right:14px' : m.cx < m.W / 2 - 20 ? 'left:14px' : 'left:0;right:0;text-align:center'; const tp = `${lado};top:${emCima ? m.cy + m.R + 14 : m.cy - m.R - 30}px`;
@@ -7848,8 +7942,12 @@ function montar(def) { const app = $('#app'); app.querySelectorAll('.rd-core,.rd
   wrap.tabIndex = -1; wrap.setAttribute('role', 'menu'); wrap.setAttribute('aria-label', 'Navegação circular');
   wrap.onkeydown = (e) => { const Lx = itens(); const m2 = medidas(); if (['ArrowDown', 'ArrowRight'].includes(e.key)) { foco = Math.min(Lx.length - 1, foco + 1); if (foco >= 0) { const [mn2, mx2] = lim(m2, Lx.length); off = Math.max(mn2, Math.min(mx2, -Math.max(0, foco - Math.floor(m2.vis / 2)) * m2.step)); } desenhar(); e.preventDefault(); } else if (['ArrowUp', 'ArrowLeft'].includes(e.key)) { foco = Math.max(0, foco - 1); const [mn2, mx2] = lim(m2, Lx.length); off = Math.max(mn2, Math.min(mx2, -Math.max(0, foco - Math.floor(m2.vis / 2)) * m2.step)); desenhar(); e.preventDefault(); } else if ((e.key === 'Enter' || e.key === ' ') && foco >= 0) { escolher(Lx[foco]); e.preventDefault(); } };
   const live = document.createElement('div'); live.className = 'sr-only'; live.setAttribute('aria-live', 'polite'); live.style.cssText = 'position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)'; wrap.appendChild(live);
-  core._lay = LY;
+  
   app.append(veu, wrap, tit, core); els = { live, veu, wrap, svg: wrap.querySelector('svg'), core, tit, its: [], back: core.querySelector('.rd-bk'), fl: core.querySelector('.rd-fl') }; gestos(wrap);
+  const fl0 = core.querySelector('.rd-fl'); const sk = JSON.stringify(D.skin || {}); const cache = MAPAS[sk]; const mapa = cache || {}; const TR = `left .5s cubic-bezier(.3,1.1,.4,1),top .5s cubic-bezier(.3,1.1,.4,1),transform .5s cubic-bezier(.3,1.1,.4,1)`; fl0.style.transition = 'none'; core._U = medeFogo(fl0); habLayout(core, NC().pos);
+  // acompanha a animação por ~1,6 s para conhecer a extensão real da chama e reencaixa
+  if (cache) { core._U = medeFogo(fl0, mapa); habLayout(core, NC().pos); requestAnimationFrame(() => { fl0.style.transition = TR; }); } else { MAPAS[sk] = mapa;
+  let am = 0; const cv = fl0.querySelector('canvas'); const tick = () => { if (!cv || !core.isConnected) return; amostraCanvas(cv, mapa); am++; if (am === 6 || am === 18) { core._U = medeFogo(fl0, mapa); fl0.style.transition = TR; habLayout(core, core._kind || NC().pos); } if (am < 18) setTimeout(tick, 90); }; setTimeout(tick, 120); }
   if (!NC().dica) { NC().dica = 1; save(); setTimeout(() => toast('Dica: segure e arraste a chama para levar o menu para qualquer borda', 'compass'), 1500); }
   return true; }
 FE.navHook = (def) => { const app = $('#app'); app.querySelectorAll('.rd-core,.rd-veu,.rd-roda,.rd-tit').forEach((x) => x.remove()); if (NC().pos === 'classica') return false; if (def && def.nonav) return true; montar(def); return true; };
@@ -7861,7 +7959,6 @@ route('navcfg', {
   r: () => { const n = NC(); const op = (k, v, l) => `<button class="ac ${n[k] === v ? 'on' : ''}" data-k="${k}" data-v="${v}">${l}</button>`;
     return `${hd('Navegação', 'A roda que leva a todo o app')}
     <div class="sec"><b>Posição</b></div><div class="wrap">${POS.map(([v, l]) => op('pos', v, l)).join('')}</div>
-    <div class="sec"><b>Tamanho da roda</b></div><div class="wrap">${op('tam', 'p', 'Pequena')}${op('tam', 'm', 'Média')}${op('tam', 'g', 'Grande')}</div>
     <div class="glass card mt"><div class="between"><span class="sm" style="margin:0">Opacidade</span><span class="xs">${Math.round(n.alpha * 100)}%</span></div><input type="range" min="0.2" max="1" step="0.05" value="${n.alpha}" data-r="alpha" style="width:100%;accent-color:#d7b46a">
       <div class="between mt"><span class="sm" style="margin:0">Brilho dos efeitos</span><span class="xs">${Math.round(n.brilho * 100)}%</span></div><input type="range" min="0" max="1" step="0.05" value="${n.brilho}" data-r="brilho" style="width:100%;accent-color:#d7b46a"></div>
     <div class="sec"><b>Animações</b></div><div class="wrap">${op('anim', 'completa', 'Completas')}${op('anim', 'suave', 'Suaves')}${op('anim', 'off', 'Desligadas')}</div>
