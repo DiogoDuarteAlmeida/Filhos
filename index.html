@@ -2935,7 +2935,7 @@ if (R.quiz) { const om = R.quiz.m; R.quiz.m = (v, p) => { om && om(v, p); if ((p
 FE.avatar = (p, big = true) => avatarHTML(big ? 86 : 40);
 
 FE.APP = { celebrar: (t) => celebrar(t), fogoHTML: (n) => fogo(n), shrink, phPut, novInfo: (id) => { const n = NOVM[id]; if (!n) return null; const w = novWin(n); return w ? (w.open ? 'aberta agora' : `em ${w.inDays} dias`) : null; }, D, save, registrar, doneToday, dkey, hd, EX, novoPost, count, tempoHoje, evangelhoSheet, weekStart, uid, setP };
-Object.assign(FE.APP, { FEEDSEED: SEED, jornadaAtual, NOV, novWin, ago, tempoHoje, fogoMini, TRO, EXM, MIN, rankList, rankPos, avatarHTML, fogo, total, ptsSince, fotoEditor, intensity, PRM, provaFoto, nextSkin, SK, skinOk, allSkins, COMP, checkTro, tempoMin });
+Object.assign(FE.APP, { FEEDSEED: SEED, jornadaAtual, NOV, NOVM, novDone, novDay, svgSym, openLit, novWin, ago, tempoHoje, fogoMini, TRO, EXM, MIN, rankList, rankPos, avatarHTML, fogo, total, ptsSince, fotoEditor, intensity, PRM, provaFoto, nextSkin, SK, skinOk, allSkins, COMP, checkTro, tempoMin });
 /* ---------- início ---------- */
 (async () => {
   await new Promise((r) => setTimeout(r, 0));
@@ -3770,13 +3770,13 @@ route('terco', {
   amb: '#141a2b',
   r: () => {
     const fundo = (FUNDOS.find((f) => f[0] === D.tskin.fundo) || FUNDOS[0])[3];
-    if (!T.on) return `${hd('Terços', `${nT()} terços rezados`, `<button class="ib" data-go="tercoskin" aria-label="Personalizar o terço">${ic('sparkle', 18)}</button>`)}
+    if (!T.on) return `${hd('Meus Terços', `${nT()} terços rezados`, `<button class="ib" data-go="tercoskin" aria-label="Personalizar o terço">${ic('sparkle', 18)}</button>`)}
       <p class="sm" style="margin-top:-4px">Escolha o terço. Depois é só passar as contas com o dedo, como se estivesse com ele na mão.</p>
       <div class="stack">${TIPOS.map((t) => `<button class="glass card" data-tp="${t[0]}" style="display:flex;gap:14px;align-items:center;text-align:left;width:100%;padding:14px;${T.tipo === t[0] && T.i ? 'border-color:var(--gold2)' : ''}">
         <span style="width:46px;height:46px;border-radius:50%;flex:none;display:grid;place-items:center;background:${fundo}">${ic('rosary', 22)}</span>
         <span style="flex:1"><b style="font-size:15.5px">${t[1]}</b><span class="xs" style="display:block;margin-top:3px;line-height:1.4">${t[0] === 'mariano' ? `Hoje: mistérios ${misterios().n.toLowerCase()}. ` : ''}${esc(t[2])}</span>${T.tipo === t[0] && T.i ? `<span class="pill p-gold" style="margin-top:6px">Continuar de onde parou</span>` : ''}</span>${ic('next', 16)}</button>`).join('')}</div>
       <div class="glass card mt"><b style="font-size:14px">Mistérios do Santo Terço</b><div class="xs" style="margin:2px 0 8px">${misterios().man ? 'Você escolheu para hoje' : 'Pelo dia da semana'}: ${misterios().n.toLowerCase()}</div><div class="hs">${[['auto', 'Do dia'], ['g', 'Gozosos'], ['l', 'Luminosos'], ['d', 'Dolorosos'], ['gl', 'Gloriosos']].map(([k, n]) => `<button class="ac ${(k === 'auto' && !misterios().man) || (misterios().man && misterios().k === k) ? 'on' : ''}" data-mist="${k}">${n}</button>`).join('')}</div></div>
-      <button class="btn b-ghost w mt" data-go="tercoskin">${ic('sparkle', 16)}Ateliê do Terço: montar o meu terço</button>
+      <button class="btn b-ghost w mt" data-go="tercoskin">${ic('sparkle', 16)}Personalizar meu terço · modelos salvos e inventário</button>
       <button class="btn b-ghost w mt" data-go="oracoes">${ic('book', 16)}Livro de orações</button>`;
     const t = TM[T.tipo];
     return `<div id="tr" style="display:flex;flex-direction:column;margin:-6px -16px -10px;padding:0 16px 8px;background:${fundo};border-radius:0 0 26px 26px;position:relative;overflow:hidden">
@@ -6749,17 +6749,25 @@ function thumb(it, sz = 44) { const p = it.p; const box = (inner, vb = '-30 -30 
     default: return `<span class="ico" style="width:${sz}px;height:${sz}px">${ic({ teto: 'layers', porta: 'grid', luz: 'sun', som: 'music' }[it.cat] || 'sparkle', sz * 0.45)}</span>`; } }
 /* --- ações --- */
 function equipar(it) { const a = atual(); if (it.cat === 'est') { a.sel = { ...it.p.sel }; a.est = it.k; } else if (it.cat === 'obj') { if (!a.objs.some((o) => o.k === it.k)) { const livres = ['m1', 'm2', 'm3', 'e1', 'e2', 'c1', 'c2'].filter((p) => !a.objs.some((o) => o.p === p)); if (!livres.length) { toast('Todas as posições estão ocupadas. Tire um objeto antes.', 'x'); return; } a.objs.push({ k: it.k, p: livres[0] }); } } else if (['cristo', 'maria', 'santo'].includes(it.cat)) { delete a.sel.cristo; delete a.sel.maria; delete a.sel.santo; a.sel[it.cat] = it.k; } else if (it.cat === 'som') { a.som = it.k; } else a.sel[it.cat] = it.k; save(); }
-const FUNC = { biblia: 'lectio', terco: 'terco', caderno: 'diario', livros: 'estante', pedra: 'ebenezer', caixa: 'capsula', calendario: 'liturgia', memorial: 'memorial', chama: 'atelie', cruz: 'oracoes', vela: 'tempo', lamp: 'tempo', estante: 'estante', imagem: 'santos' };
-const abrirFunc = (k) => { const r = FUNC[k]; D.stat.cantF = D.stat.cantF || {}; D.stat.cantF[k] = 1; save(); if (!r) return; if (!FE.R[r]) { toast(r === 'estante' ? 'Minha Estante chega numa próxima etapa' : 'O Memorial de Esperança chega na etapa do Passar a Chama', 'sparkle'); return; } go(r); };
+const FUNC = { biblia: 'minhabiblia', terco: 'terco', caderno: '@escrita', livros: '@leitura', pedra: 'ebenezer', caixa: '@intencoes', calendario: 'liturgia', memorial: 'memorial', chama: 'chama', cruz: 'cantcont', vela: '@vela', lamp: '@vela', estante: 'estante', imagem: 'santos', relogio: 'tempo', marcador: '@marcadores' };
+const abrirFunc = (k) => { const r = FUNC[k]; D.stat.cantF = D.stat.cantF || {}; D.stat.cantF[k] = 1; save(); if (!r) return;
+  if (r === '@vela') { const a = atual(); D.cant.acesas = D.cant.acesas || {}; D.cant.acesas[a.id] = !D.cant.acesas[a.id]; if (D.cant.acesas[a.id]) { D.stat.velas = D.stat.velas || {}; D.stat.velas[A.dkey()] = 1; } save(); toast(D.cant.acesas[a.id] ? 'Velas acesas' : 'Velas apagadas', 'fire2'); render(''); return; }
+  if (r === '@escrita') { go('momento', { m: 'escrita' }); return; } if (r === '@leitura') { go('momento', { m: 'leitura' }); return; }
+  if (r === '@intencoes') { A.intencoes && A.intencoes(); return; } if (r === '@marcadores') { go('minhabiblia', { sec: 'fav' }); return; }
+  if (!FE.R[r]) { toast('Em breve', 'sparkle'); return; } go(r); };
+A.cantAbrirFunc = abrirFunc;
+// luz acompanhando o período do dia (só se o integrante ligar); a atmosfera escolhida à mão continua guardada
+const atmDoHorario = () => { const h = new Date().getHours(); return h < 5 ? 'estrelada' : h < 8 ? 'amanhecer' : h < 16 ? 'dia' : h < 18 ? 'entardecer' : h < 20 ? 'velas' : 'noite'; };
+A.cantComLuz = (fn) => { const a = atual(); if (!D.cant.autoLuz) return fn(a); const m = a.atm; a.atm = atmDoHorario(); try { return fn(a); } finally { a.atm = m; } };
 /* --- tela principal --- */
 route('cantinho', {
   amb: '#1a140c',
   r: () => { const a = atual(); const atmN = (ATM[a.atm] || ATM.dia)[0];
     return `${hd('Cantinho de Oração', `${esc(a.n)} · ${atmN}`, `<button class="ib" data-go="cantedit" aria-label="Editar">${ic('pen', 17)}</button>`)}
-    <div id="cena" style="position:relative;border-radius:22px;overflow:hidden;box-shadow:0 20px 40px rgba(0,0,0,.45)">${cena(a)}</div>
+    <div id="cena" style="position:relative;border-radius:22px;overflow:hidden;box-shadow:0 20px 40px rgba(0,0,0,.45)">${A.cantComLuz((x) => cena(x))}</div>
     <div class="xs" style="text-align:center;margin-top:8px">Toque na Bíblia, no terço, na vela, no crucifixo, no caderno… cada objeto abre a sua oração.</div>
     <div style="display:flex;gap:8px;margin-top:12px"><button class="btn b-gold w" id="cvela">${ic('fire2', 16)}${(D.cant.acesas || {})[a.id] ? 'Apagar as velas' : 'Acender as velas'}</button><button class="btn b-ghost" id="ccont" aria-label="Modo contemplativo" style="width:56px">${ic('eye', 18)}</button></div>
-    <div class="hs mt">${Object.entries(ATM).map(([k, [n]]) => `<button class="ac ${a.atm === k ? 'on' : ''}" data-atm="${k}">${n}</button>`).join('')}</div>
+    <div class="between mt"><span class="sm" style="margin:0">Luz acompanha o horário do dia</span><button class="sw ${D.cant.autoLuz ? 'on' : ''}" id="cauto" aria-label="Luz pelo horário"></button></div><div class="hs mt" style="${D.cant.autoLuz ? 'opacity:.45' : ''}">${Object.entries(ATM).map(([k, [n]]) => `<button class="ac ${a.atm === k ? 'on' : ''}" data-atm="${k}">${n}</button>`).join('')}</div>
     <div class="glass card mt"><div class="between"><span class="sm" style="margin:0">Intensidade da luz</span><span class="xs">${Math.round((a.luz ?? 0.8) * 100)}%</span></div><input type="range" min="0.2" max="1" step="0.05" value="${a.luz ?? 0.8}" id="cluz" style="width:100%;accent-color:#d7b46a">
       <div class="between mt"><span class="sm" style="margin:0">Movimento das chamas</span><button class="sw ${a.mov !== false ? 'on' : ''}" id="cmov" aria-label="Movimento"></button></div>
       <div class="between mt"><span class="sm" style="margin:0">Partículas e efeitos</span><button class="sw ${a.part !== false ? 'on' : ''}" id="cpart" aria-label="Partículas"></button></div>
@@ -6771,6 +6779,7 @@ route('cantinho', {
     $$('[data-obj]', v).forEach((g) => { g.style.cursor = 'pointer'; g.addEventListener('click', () => { const k = g.dataset.obj; buzz(8); if (k === 'janela') { a.jan = a.jan === false; save(); render(''); return; } if (k.startsWith('o:')) abrirFunc(k.slice(2)); else if (FUNC[k]) abrirFunc(k); else toast('Que bonito 🙏', 'sparkle'); }); });
     $('#cvela', v).onclick = () => { D.cant.acesas = D.cant.acesas || {}; D.cant.acesas[a.id] = !D.cant.acesas[a.id]; if (D.cant.acesas[a.id]) { D.stat.velas = D.stat.velas || {}; D.stat.velas[A.dkey()] = 1; } save(); buzz(15); render(''); };
     $('#ccont', v).onclick = () => go('cantcont');
+    $('#cauto', v).onclick = () => { D.cant.autoLuz = !D.cant.autoLuz; save(); render(''); };
     $$('[data-atm]', v).forEach((b) => b.onclick = () => { a.atm = b.dataset.atm; D.stat.atms = D.stat.atms || {}; D.stat.atms[a.atm] = 1; save(); render(''); });
     $('#cluz', v).oninput = (e) => { a.luz = +e.target.value; save(); $('#cena', v).innerHTML = cena(a); };
     $('#cmov', v).onclick = () => { a.mov = a.mov === false; save(); render(''); }; $('#cpart', v).onclick = () => { a.part = a.part === false; save(); render(''); };
@@ -6827,7 +6836,7 @@ route('cantedit', {
     $('#crm', v).onclick = () => { D.rm = !D.rm; FE.S.rm = D.rm; save(); A.setP({ c }); };
   }
 });
-A.cantinhoCena = (amb) => cena(amb || atual()); A.cantinhoAtual = atual; A.CANT = { ITEMS, CAT, CATN };
+A.cantinhoCena = (amb) => (amb ? cena(amb) : A.cantComLuz((x) => cena(x))); A.cantinhoAtual = atual; A.CANT = { ITEMS, CAT, CATN };
 /* --- troféus do Cantinho (20) --- */
 const T = A.TRO, X = A.TX; const tadd = (id, n, d, fin, i, dif, fn, prog, fam) => { T.push([id, n, d, fin, i, fn]); X[id] = { cat: 'cantinho', dif, fam, prog }; };
 const nIt = () => Object.values(ITEMS).filter((it) => it.rq !== 'free' && A.INV.ok(it.id)).length; const dias = () => Object.keys(D.stat.velas || {}).length;
@@ -7811,7 +7820,7 @@ const contas = () => { try { return [0, 1, 2, 3, 4].map((i) => `<span style="pos
 const FAV = {
   cantinho: { n: 'Cantinho de Oração', c: ['#4a3214', '#1a1006'], g: '255,196,120', i: 'fire2', d: () => (Object.keys((D.cant || {}).acesas || {}).length ? 'Velas acesas' : 'Acenda suas velas'), art: () => `<svg viewBox="0 0 44 44" width="40" height="40"><path d="M6 40h32" stroke="#6b4a2b" stroke-width="3"/><rect x="9" y="26" width="26" height="12" rx="1.5" fill="#7a5530"/><rect x="9" y="26" width="26" height="3" fill="#a5793f"/><path d="M22 8v14M17 13h10" stroke="#e0bc5a" stroke-width="2.2"/><rect x="12" y="18" width="4" height="8" rx="1" fill="#f4ead6"/><rect x="28" y="18" width="4" height="8" rx="1" fill="#f4ead6"/><g class="fv-chama"><path d="M14 17c-1.6-1.6-1.2-3.6 0-5c1.2 1.4 1.6 3.4 0 5z" fill="#ffb347"/><path d="M30 17c-1.6-1.6-1.2-3.6 0-5c1.2 1.4 1.6 3.4 0 5z" fill="#ffb347"/></g></svg>` },
   jogos: { n: 'Central de Jogos', c: ['#18355a', '#08121f'], g: '120,190,255', i: 'bulb', d: () => { const q = A.count('quiz'); return q ? `${q} desafio${q > 1 ? 's' : ''} jogado${q > 1 ? 's' : ''}` : 'Quiz, memória e mais'; }, art: () => `<svg viewBox="0 0 44 44" width="40" height="40"><rect x="5" y="14" width="34" height="20" rx="10" fill="#2a5a8a"/><rect x="5" y="14" width="34" height="9" rx="4.5" fill="rgba(255,255,255,.14)"/><path d="M13 20v8M9 24h8" stroke="#cfe6ff" stroke-width="2.4" stroke-linecap="round"/><circle cx="29" cy="21" r="2.2" fill="#f3db98"/><circle cx="33" cy="26" r="2.2" fill="#8fd6a8"/><g class="fv-pisca"><path d="M36 6l1 3 3 1-3 1-1 3-1-3-3-1 3-1z" fill="#fff6c8"/></g></svg>` },
-  atelie: { n: 'Meus Ateliês', c: ['#5a2e14', '#1c0c05'], g: '255,170,90', i: 'sparkle', d: () => 'Sua chama equipada', art: () => `<span style="display:grid;place-items:center;width:40px;height:44px">${A.fogo(36, D.skin, Math.max(0.85, A.intensity()))}</span>` },
+  atelie: { n: 'Minha Chama', go: 'chama', c: ['#5a2e14', '#1c0c05'], g: '255,170,90', i: 'fire2', d: () => 'Sua chama e personalizações', art: () => `<span style="display:grid;place-items:center;width:40px;height:44px">${A.fogo(36, D.skin, Math.max(0.85, A.intensity()))}</span>` },
   estante: { n: 'Minha Estante', c: ['#4a2e1a', '#1a0f07'], g: '240,210,160', i: 'book', d: () => { const l = nLivro(); return l ? `Lendo: ${l.t}` : `${(D.livros || []).filter((x) => x.st === 'lido').length} livros lidos`; }, art: () => `<svg viewBox="0 0 44 44" width="40" height="40"><path d="M4 38h36" stroke="#6b4a2b" stroke-width="3"/><rect x="8" y="12" width="7" height="26" rx="1" fill="#8a1f2b"/><rect x="16" y="9" width="8" height="29" rx="1" fill="#1E6E48"/><rect x="25" y="15" width="6" height="23" rx="1" fill="#2a4a8a"/><path d="M32 17l6 2-6 19" fill="#c9a54a"/><path d="M8 16h7M16 13h8M16 34h8M25 19h6" stroke="#e0bc5a" stroke-width="1"/></svg>` },
   tempo: { n: 'Tempo com Deus', c: ['#0f4a32', '#04180f'], g: '120,230,170', i: 'timer', d: () => `${A.tempoHoje ? A.tempoHoje() : 0} min hoje`, art: () => `<svg viewBox="0 0 44 44" width="40" height="40"><circle cx="22" cy="24" r="14" fill="rgba(120,230,170,.12)" stroke="#8fe0b0" stroke-width="1.5"/><circle class="fv-resp" cx="22" cy="24" r="8" fill="rgba(160,255,200,.35)"/><path d="M22 24V15M22 24l6 4" stroke="#e8fff2" stroke-width="2" stroke-linecap="round"/><path d="M18 6h8" stroke="#8fe0b0" stroke-width="2"/></svg>` },
   terco: { n: 'Santo Terço', c: ['#3e2766', '#140a26'], g: '190,160,255', i: 'rosary', d: () => { const n = A.count('terco'); return n ? `${n} terço${n > 1 ? 's' : ''} rezado${n > 1 ? 's' : ''}` : 'Mistérios do dia'; }, art: () => `<span style="position:relative;display:block;width:44px;height:40px">${contas()}<svg width="12" height="14" viewBox="-6 -7 12 14" style="position:absolute;left:16px;top:24px"><path d="M-1 -6h2v4h3v2h-3v6h-2v-6h-3v-2h3z" fill="#e0bc5a"/></svg></span>` },
@@ -7837,7 +7846,7 @@ function organizar() { let L = favs();
     FE.$$('[data-x]', s).forEach((b) => b.onclick = () => { L.splice(+b.dataset.x, 1); desenha(s); });
     FE.$$('[data-a]', s).forEach((b) => b.onclick = () => { if (L.length < 6) { L.push(b.dataset.a); desenha(s); } }); };
   FE.sheet(`<div class="h2">Meus favoritos</div><p class="sm">Até 6 acessos rápidos na tela inicial. Escolha, troque e ordene como quiser.</p><div id="eslist"></div><div id="esadd"></div><button class="btn b-gold w mt" id="esok">Salvar favoritos</button>`, (s) => { desenha(s); FE.$('#esok', s).onclick = () => { D.favs = L.slice(0, 6); A.save(); FE.closeSheet(true); FE.render(''); }; }); }
-const favCard = (k) => { const f = FAV[k]; let d = ''; try { d = f.d(); } catch (e) {} return `<button class="fv" data-go="${k}" style="--c1:${f.c[0]};--c2:${f.c[1]};--g:${f.g}"><span class="fv-art">${f.art()}</span><span class="fv-tx"><b>${f.n}</b><small>${esc(d)}</small></span><i class="fv-luz"></i></button>`; };
+const favCard = (k) => { const f = FAV[k]; let d = ''; try { d = f.d(); } catch (e) {} return `<button class="fv" data-go="${f.go || k}" style="--c1:${f.c[0]};--c2:${f.c[1]};--g:${f.g}"><span class="fv-art">${f.art()}</span><span class="fv-tx"><b>${f.n}</b><small>${esc(d)}</small></span><i class="fv-luz"></i></button>`; };
 // --- Feed: três últimas fotos reais + indicador verdadeiro de novidades ---
 const feedCard = () => { const fotos = (D.posts || []).filter((p) => p.ph).sort((a, b) => b.ts - a.ts).slice(0, 3);
   const vis = D.feedVisto || 0; const todos = [...(D.posts || []), ...(D.seeded ? [] : (A.FEEDSEED || []))]; const novas = todos.filter((p) => p.ex !== undefined && p.ts > vis).length;
@@ -8115,6 +8124,515 @@ A.tpCard = (k, d) => { const [lab, cor, bg, pc] = CFG[k]; const [t1, t2, sem, to
 const tc1 = A.temporadaCard; A.temporadaCard = () => FE.litKey() === 'advento' ? tc1() : A.tpCard(FE.litKey());
 }
 
+/* ===== Inspirações espirituais =====
+   Acervo inicial verificável, ampliável. Cada item: [id, categoria, texto, fonte, tempo litúrgico opcional].
+   Categorias: b = Bíblia, s = santos, i = ensinamento da Igreja, p = Padres da Igreja, o = oração/jaculatória, l = tempo litúrgico.
+   Passagens bíblicas: texto de uso litúrgico corrente em português; a redação pode variar conforme a edição da sua Bíblia.
+   Para ampliar: acrescente itens no fim da lista com fonte identificável. Nunca invente frases ou atribuições. */
+{
+const A = FE.APP; const { D } = A; const { esc, ic, sheet, closeSheet, toast, $, $$ } = FE;
+const INSP = [
+  ['b1', 'b', 'Não vos deixarei órfãos. Voltarei a vós.', 'Jo 14,18'],
+  ['b2', 'b', 'Eu sou o caminho, a verdade e a vida.', 'Jo 14,6'],
+  ['b3', 'b', 'Vinde a mim, todos vós que estais cansados e sobrecarregados, e eu vos darei descanso.', 'Mt 11,28'],
+  ['b4', 'b', 'O Senhor é o meu pastor, nada me faltará.', 'Sl 23(22),1'],
+  ['b5', 'b', 'Tudo posso naquele que me fortalece.', 'Fl 4,13'],
+  ['b6', 'b', 'Deus é amor.', '1Jo 4,8'],
+  ['b7', 'b', 'Permanecei no meu amor.', 'Jo 15,9'],
+  ['b8', 'b', 'Eu estou convosco todos os dias, até o fim dos tempos.', 'Mt 28,20'],
+  ['b9', 'b', 'Faça-se em mim segundo a tua palavra.', 'Lc 1,38'],
+  ['b10', 'b', 'Fazei tudo o que ele vos disser.', 'Jo 2,5'],
+  ['b11', 'b', 'Aquietai-vos e sabei que eu sou Deus.', 'Sl 46(45),11'],
+  ['b12', 'b', 'Lâmpada para os meus pés é a tua palavra, e luz para o meu caminho.', 'Sl 119(118),105'],
+  ['b13', 'b', 'Não temas, porque eu estou contigo.', 'Is 41,10'],
+  ['b14', 'b', 'O amor é paciente, o amor é bondoso.', '1Cor 13,4'],
+  ['b15', 'b', 'Alegrai-vos sempre no Senhor; repito, alegrai-vos.', 'Fl 4,4'],
+  ['b16', 'b', 'Buscai primeiro o Reino de Deus e a sua justiça, e todas essas coisas vos serão dadas por acréscimo.', 'Mt 6,33'],
+  ['b17', 'b', 'Eu sou a luz do mundo. Quem me segue não andará nas trevas.', 'Jo 8,12'],
+  ['b18', 'b', 'Felizes os puros de coração, porque verão a Deus.', 'Mt 5,8'],
+  ['b19', 'b', 'Pedi e vos será dado; buscai e achareis; batei e vos será aberto.', 'Mt 7,7'],
+  ['b20', 'b', 'Senhor, a quem iremos? Tu tens palavras de vida eterna.', 'Jo 6,68'],
+  ['b21', 'b', 'Recebereis uma força, a do Espírito Santo, que descerá sobre vós.', 'At 1,8'],
+  ['b22', 'b', 'O Espírito vem em auxílio da nossa fraqueza.', 'Rm 8,26'],
+  ['b23', 'b', 'Sabemos que todas as coisas concorrem para o bem daqueles que amam a Deus.', 'Rm 8,28'],
+  ['b24', 'b', 'Se Deus é por nós, quem será contra nós?', 'Rm 8,31'],
+  ['b25', 'b', 'Já não sou eu que vivo, é Cristo que vive em mim.', 'Gl 2,20'],
+  ['b26', 'b', 'O fruto do Espírito é amor, alegria, paz, paciência, benignidade, bondade, fidelidade, mansidão e domínio de si.', 'Gl 5,22-23'],
+  ['b27', 'b', 'Lançai sobre ele toda a vossa preocupação, porque ele cuida de vós.', '1Pd 5,7'],
+  ['b28', 'b', 'Eis que estou à porta e bato.', 'Ap 3,20'],
+  ['b29', 'b', 'Eis que faço novas todas as coisas.', 'Ap 21,5'],
+  ['b30', 'b', 'Criai em mim, ó Deus, um coração puro.', 'Sl 51(50),12'],
+  ['b31', 'b', 'Provai e vede como o Senhor é bom.', 'Sl 34(33),9'],
+  ['b32', 'b', 'Só em Deus repousa a minha alma.', 'Sl 62(61),2'],
+  ['b33', 'b', 'Confia no Senhor de todo o teu coração.', 'Pr 3,5'],
+  ['b34', 'b', 'Eu te amei com amor eterno.', 'Jr 31,3'],
+  ['b35', 'b', 'Eu conheço os projetos que tenho para vós: projetos de paz, e não de desgraça.', 'Jr 29,11'],
+  ['b36', 'b', 'Os que esperam no Senhor renovam as suas forças.', 'Is 40,31'],
+  ['b37', 'b', 'Ainda que uma mãe se esquecesse do seu filho, eu não me esqueceria de ti.', 'Is 49,15'],
+  ['b38', 'b', 'Chamei-te pelo nome: tu és meu.', 'Is 43,1'],
+  ['b39', 'b', 'Fala, Senhor, que o teu servo escuta.', '1Sm 3,9'],
+  ['b40', 'b', 'Dar-vos-ei um coração novo e porei em vós um espírito novo.', 'Ez 36,26'],
+  ['b41', 'b', 'A minha graça te basta.', '2Cor 12,9'],
+  ['b42', 'b', 'Onde está o Espírito do Senhor, aí está a liberdade.', '2Cor 3,17'],
+  ['b43', 'b', 'Vós sois a luz do mundo.', 'Mt 5,14'],
+  ['b44', 'b', 'Amai-vos uns aos outros como eu vos amei.', 'Jo 15,12'],
+  ['b45', 'b', 'Ninguém tem maior amor do que aquele que dá a vida por seus amigos.', 'Jo 15,13'],
+  ['b46', 'b', 'Deixo-vos a paz, a minha paz vos dou.', 'Jo 14,27'],
+  ['b47', 'b', 'Não se perturbe o vosso coração.', 'Jo 14,1'],
+  ['b48', 'b', 'Eu sou a ressurreição e a vida.', 'Jo 11,25'],
+  ['b49', 'b', 'Eu sou o pão da vida.', 'Jo 6,35'],
+  ['b50', 'b', 'A esperança não decepciona, porque o amor de Deus foi derramado em nossos corações pelo Espírito Santo.', 'Rm 5,5'],
+  ['b51', 'b', 'Alegrai-vos na esperança, sede pacientes na tribulação, perseverantes na oração.', 'Rm 12,12'],
+  ['b52', 'b', 'Orai sem cessar.', '1Ts 5,17'],
+  ['b53', 'b', 'Em tudo dai graças.', '1Ts 5,18'],
+  ['b54', 'b', 'Aproximai-vos de Deus, e ele se aproximará de vós.', 'Tg 4,8'],
+  ['b55', 'b', 'Nós amamos, porque ele nos amou primeiro.', '1Jo 4,19'],
+  ['b56', 'b', 'No amor não há temor; o perfeito amor lança fora o temor.', '1Jo 4,18'],
+  ['b57', 'b', 'A minha alma engrandece o Senhor.', 'Lc 1,46'],
+  ['b58', 'b', 'Maria guardava todas estas coisas, meditando-as em seu coração.', 'Lc 2,19'],
+  ['b59', 'b', 'Senhor, ensina-nos a rezar.', 'Lc 11,1'],
+  ['b60', 'b', 'Tudo o que fizestes a um destes meus irmãos mais pequeninos, a mim o fizestes.', 'Mt 25,40'],
+  ['b61', 'b', 'Felizes os que choram, porque serão consolados.', 'Mt 5,4'],
+  ['b62', 'b', 'Felizes os que promovem a paz, porque serão chamados filhos de Deus.', 'Mt 5,9'],
+  ['b63', 'b', 'Coragem! Sou eu. Não tenhais medo.', 'Mt 14,27'],
+  ['b64', 'b', 'Eu creio, Senhor, mas ajuda a minha falta de fé.', 'Mc 9,24'],
+  ['b65', 'b', 'Para Deus nada é impossível.', 'Lc 1,37'],
+  ['b66', 'b', 'Não ardia o nosso coração quando ele nos falava pelo caminho?', 'Lc 24,32'],
+  ['b67', 'b', 'Se alguém tem sede, venha a mim e beba.', 'Jo 7,37'],
+  ['b68', 'b', 'O Paráclito, o Espírito Santo, que o Pai enviará em meu nome, vos ensinará todas as coisas.', 'Jo 14,26'],
+  ['b69', 'b', 'Vinde e vede.', 'Jo 1,39'],
+  ['b70', 'b', 'Eis o Cordeiro de Deus, que tira o pecado do mundo.', 'Jo 1,29'],
+  ['b71', 'b', 'Na casa de meu Pai há muitas moradas.', 'Jo 14,2'],
+  ['b72', 'b', 'O Senhor é a minha luz e a minha salvação; de quem terei medo?', 'Sl 27(26),1'],
+  ['b73', 'b', 'Como a corça anseia pelas águas correntes, assim a minha alma anseia por ti, ó Deus.', 'Sl 42(41),2'],
+  ['b74', 'b', 'Envia o teu Espírito, Senhor, e renova a face da terra.', 'cf. Sl 104(103),30'],
+  ['b75', 'b', 'Este é o dia que o Senhor fez: exultemos e alegremo-nos nele.', 'Sl 118(117),24'],
+  ['b76', 'b', 'Senhor, tu me sondas e me conheces.', 'Sl 139(138),1'],
+  ['b77', 'b', 'Há um tempo para cada coisa debaixo do céu.', 'Ecl 3,1'],
+  ['b78', 'b', 'O amor é forte como a morte.', 'Ct 8,6'],
+  ['b79', 'b', 'Estai sempre prontos a dar a razão da vossa esperança.', '1Pd 3,15'],
+  ['b80', 'b', 'Revesti-vos do amor, que é o vínculo da perfeição.', 'Cl 3,14'],
+  ['b81', 'b', 'A paz de Deus, que ultrapassa todo entendimento, guardará os vossos corações.', 'Fl 4,7'],
+  ['b82', 'b', 'Eu vim para que tenham vida, e a tenham em abundância.', 'Jo 10,10'],
+  ['b83', 'b', 'Eu sou o bom pastor.', 'Jo 10,11'],
+  ['b84', 'b', 'Felizes os que não viram e creram.', 'Jo 20,29'],
+  ['b85', 'b', 'A paz esteja convosco.', 'Jo 20,19'],
+  ['b86', 'b', 'Fica conosco, Senhor, pois já é tarde.', 'Lc 24,29'],
+  ['s1', 's', 'Fizeste-nos para ti, Senhor, e inquieto está o nosso coração enquanto não repousa em ti.', 'Santo Agostinho, Confissões, I, 1'],
+  ['s2', 's', 'Tarde te amei, ó Beleza tão antiga e tão nova, tarde te amei!', 'Santo Agostinho, Confissões, X, 27'],
+  ['s3', 's', 'Ama e faze o que quiseres.', 'Santo Agostinho, Comentário à Primeira Carta de João, 7, 8'],
+  ['s4', 's', 'Dá-me o que ordenas, e ordena o que quiseres.', 'Santo Agostinho, Confissões, X, 29'],
+  ['s5', 's', 'Canta e caminha.', 'Santo Agostinho, Sermão 256, 3'],
+  ['s6', 's', 'Nada te perturbe, nada te espante; tudo passa, só Deus não muda. A paciência tudo alcança; quem a Deus tem nada lhe falta: só Deus basta.', 'Santa Teresa de Ávila, poema “Nada te turbe”'],
+  ['s7', 's', 'A oração mental não é senão tratar de amizade, estando muitas vezes a sós com quem sabemos que nos ama.', 'Santa Teresa de Ávila, Livro da Vida, 8, 5'],
+  ['s8', 's', 'No coração da Igreja, minha Mãe, eu serei o amor.', 'Santa Teresinha do Menino Jesus, Manuscrito B'],
+  ['s9', 's', 'Para mim, a oração é um impulso do coração, um simples olhar lançado ao céu, um grito de gratidão e de amor, tanto no meio da provação como no meio da alegria.', 'Santa Teresinha do Menino Jesus, Manuscrito C (citada no Catecismo, 2558)'],
+  ['s10', 's', 'Quero passar o meu céu fazendo o bem sobre a terra.', 'Santa Teresinha do Menino Jesus, Últimos Colóquios, 17 de julho de 1897'],
+  ['s11', 's', 'Na tarde da vida, seremos julgados pelo amor.', 'São João da Cruz, Ditos de luz e amor, 59 (citado no Catecismo, 1022)'],
+  ['s12', 's', 'Tomai, Senhor, e recebei toda a minha liberdade, a minha memória, o meu entendimento e toda a minha vontade.', 'Santo Inácio de Loyola, Exercícios Espirituais, 234'],
+  ['s13', 's', 'Se fordes o que deveis ser, poreis fogo em toda a Itália.', 'Santa Catarina de Sena, Cartas, 368'],
+  ['s14', 's', 'Louvado sejas, meu Senhor, com todas as tuas criaturas.', 'São Francisco de Assis, Cântico do Irmão Sol'],
+  ['s15', 's', 'Nada antepor ao amor de Cristo.', 'São Bento, Regra, 4, 21'],
+  ['s16', 's', 'Jesus, eu confio em vós.', 'Santa Faustina Kowalska, Diário, 47'],
+  ['s17', 's', 'Eu olho para Ele, e Ele olha para mim.', 'Camponês de Ars, relatado por São João Maria Vianney (citado no Catecismo, 2715)'],
+  ['s18', 's', 'Adoro-te devotamente, ó Divindade escondida.', 'São Tomás de Aquino, hino Adoro te devote'],
+  ['s19', 's', 'Antes morrer do que pecar.', 'São Domingos Sávio, propósito da Primeira Comunhão (narrado por São João Bosco)'],
+  ['s20', 's', 'Não tenhais medo! Abri, ou melhor, escancarai as portas a Cristo!', 'São João Paulo II, homilia de início do pontificado, 22/10/1978'],
+  ['s21', 's', 'Quem crê nunca está sozinho.', 'Bento XVI, homilia de início do pontificado, 24/04/2005'],
+  ['s22', 's', 'A alegria do Evangelho enche o coração e a vida inteira daqueles que se encontram com Jesus.', 'Papa Francisco, Evangelii Gaudium, 1'],
+  ['s23', 's', 'Fé que procura compreender.', 'Santo Anselmo, Proslógio, proêmio'],
+  ['i1', 'i', 'O desejo de Deus está inscrito no coração do homem, porque o homem foi criado por Deus e para Deus.', 'Catecismo da Igreja Católica, 27'],
+  ['i2', 'i', 'A oração é a elevação da alma a Deus ou o pedido a Deus dos bens convenientes.', 'Catecismo da Igreja Católica, 2559 (citando São João Damasceno)'],
+  ['i3', 'i', 'A Eucaristia é fonte e ápice de toda a vida cristã.', 'Catecismo da Igreja Católica, 1324 (Lumen Gentium, 11)'],
+  ['i4', 'i', 'A contemplação é olhar de fé fixado em Jesus.', 'Catecismo da Igreja Católica, 2715'],
+  ['i5', 'i', 'A esperança é a virtude teologal pela qual desejamos o Reino dos Céus e a vida eterna como nossa felicidade.', 'Catecismo da Igreja Católica, 1817'],
+  ['i6', 'i', 'Todos os fiéis são chamados à plenitude da vida cristã e à perfeição da caridade.', 'Lumen Gentium, 40 (Catecismo, 2013)'],
+  ['p1', 'p', 'A glória de Deus é o homem vivo.', 'Santo Irineu de Lião, Contra as heresias, IV, 20, 7'],
+  ['p2', 'p', 'Ignorar as Escrituras é ignorar Cristo.', 'São Jerônimo, Comentário a Isaías, prólogo (citado no Catecismo, 133)'],
+  ['p3', 'p', 'Não pode ter Deus por Pai quem não tem a Igreja por Mãe.', 'São Cipriano de Cartago, A unidade da Igreja Católica, 6'],
+  ['p4', 'p', 'Se compreendes, não é Deus.', 'Santo Agostinho, Sermão 117, 5'],
+  ['o1', 'o', 'Vinde, Espírito Santo, enchei os corações dos vossos fiéis e acendei neles o fogo do vosso amor.', 'Oração tradicional ao Espírito Santo'],
+  ['o2', 'o', 'Jesus, manso e humilde de coração, fazei o meu coração semelhante ao vosso.', 'Jaculatória tradicional'],
+  ['o3', 'o', 'Sagrado Coração de Jesus, eu confio em vós.', 'Jaculatória tradicional'],
+  ['o4', 'o', 'Meu Deus, eu creio, adoro, espero e amo-vos.', 'Oração do Anjo, Fátima, 1916'],
+  ['o5', 'o', 'Ó Maria concebida sem pecado, rogai por nós que recorremos a vós.', 'Jaculatória da Medalha Milagrosa, 1830'],
+  ['o6', 'o', 'Senhor Jesus Cristo, Filho de Deus, tende piedade de mim, pecador.', 'Oração de Jesus, tradição oriental'],
+  ['o7', 'o', 'Glória ao Pai, ao Filho e ao Espírito Santo.', 'Doxologia tradicional'],
+  ['l1', 'l', 'Vem, Senhor Jesus!', 'Ap 22,20', 'Advento'],
+  ['l2', 'l', 'Preparai o caminho do Senhor.', 'Mc 1,3', 'Advento'],
+  ['l3', 'l', 'Eis que a virgem conceberá e dará à luz um filho, e o chamarão Emanuel, que significa Deus conosco.', 'Mt 1,23', 'Advento'],
+  ['l4', 'l', 'Hoje nasceu para vós um Salvador, que é o Cristo Senhor.', 'Lc 2,11', 'Natal'],
+  ['l5', 'l', 'O Verbo se fez carne e habitou entre nós.', 'Jo 1,14', 'Natal'],
+  ['l6', 'l', 'Convertei-vos e crede no Evangelho.', 'Mc 1,15', 'Quaresma'],
+  ['l7', 'l', 'Rasgai o vosso coração, e não as vossas vestes.', 'Jl 2,13', 'Quaresma'],
+  ['l8', 'l', 'Ele não está aqui: ressuscitou!', 'Lc 24,6', 'Páscoa'],
+  ['l9', 'l', 'Todos ficaram cheios do Espírito Santo.', 'At 2,4', 'Pentecostes']
+];
+const CATN = { b: 'Palavra de Deus', s: 'Santos', i: 'Ensinamento da Igreja', p: 'Padres da Igreja', o: 'Oração', l: 'Tempo litúrgico' };
+const SEIS_H = 6 * 3600e3;
+const tempoLit = () => { try { return FE.lit().n || ''; } catch (e) { return ''; } };
+// escolhe a inspiração da janela de 6 horas atual; guarda no aparelho para manter a mesma ao reabrir o app
+const atual = () => { D.insp = D.insp || { slot: -1, id: null, hist: [], fav: [] }; const I = D.insp; I.fav = I.fav || []; I.hist = I.hist || [];
+  const slot = Math.floor(Date.now() / SEIS_H);
+  if (I.slot !== slot || !INSP.find((x) => x[0] === I.id)) {
+    const lt = tempoLit(); const rec = new Set(I.hist.slice(-60)); const ultCat = (INSP.find((x) => x[0] === I.id) || [])[1];
+    let pool = INSP.filter((x) => !rec.has(x[0]) && (!x[4] || lt.includes(x[4])));
+    const doTempo = pool.filter((x) => x[4] && lt.includes(x[4])); // valoriza o tempo litúrgico em ~1 de cada 3 janelas
+    if (doTempo.length && slot % 3 === 0) pool = doTempo; else { const out = pool.filter((x) => x[1] !== ultCat); if (out.length) pool = out; }
+    if (!pool.length) pool = INSP.filter((x) => !x[4] || lt.includes(x[4]));
+    const h = Math.abs(Math.sin(slot * 12.9898) * 43758.5453) % 1; const it = pool[Math.floor(h * pool.length)];
+    I.slot = slot; I.id = it[0]; I.hist.push(it[0]); if (I.hist.length > 120) I.hist = I.hist.slice(-120); A.save(); }
+  return INSP.find((x) => x[0] === I.id); };
+const tam = (t) => (t.length > 150 ? 15 : t.length > 100 ? 16.5 : t.length > 60 ? 18.5 : 21);
+A.inspAtual = atual; A.INSP = INSP;
+A.inspBloco = () => { const it = atual(); const fav = D.insp.fav.includes(it[0]);
+  return `<div class="ib-bloco" id="insp"><i class="ib-raios"></i><i class="ib-halo"></i><span class="ib-pt">${Array.from({ length: 9 }, (_, i) => `<b style="left:${8 + i * 10}%;animation-delay:-${(i * 0.9).toFixed(1)}s;animation-duration:${(6 + (i % 3) * 1.6).toFixed(1)}s"></b>`).join('')}</span><i class="ib-grao"></i><i class="ib-borda"></i>
+    <button class="ib-fogo" data-go="chama" aria-label="Abrir minha chama">${A.fogo(132)}</button>
+    <div class="ib-tx" id="insptx"><span class="ib-cat">${CATN[it[1]]}</span><p class="ib-frase" style="font-size:${tam(it[2])}px">“${esc(it[2])}”</p><span class="ib-fonte">${esc(it[3])}</span></div>
+    <div class="ib-acoes"><button class="ib-a ${fav ? 'on' : ''}" id="ifav" aria-label="${fav ? 'Tirar dos favoritos' : 'Favoritar'}">${ic('heart', 15, fav ? 2.6 : 2)}</button><button class="ib-a" id="ishare" aria-label="Compartilhar">${ic('share', 15)}</button><button class="ib-a" id="idiario" aria-label="Refletir no diário">${ic('pen', 15)}</button><button class="ib-a" id="ifonte" aria-label="Ver a fonte">${ic('book', 15)}</button><button class="ib-a ib-lista" id="ilista">${ic('heart', 12)}Favoritas${D.insp.fav.length ? ` · ${D.insp.fav.length}` : ''}</button></div></div>`; };
+A.inspMount = (v) => { const box = $('#insp', v); if (!box) return; const it = () => atual();
+  // troca suave quando a janela de 6 horas vira com o app aberto
+  const slot0 = D.insp.slot; const iv = setInterval(() => { if (!box.isConnected) return clearInterval(iv); if (Math.floor(Date.now() / SEIS_H) !== slot0) { const tx = $('#insptx', box); tx.style.transition = 'opacity 1.2s'; tx.style.opacity = 0; setTimeout(() => FE.render(''), 1300); clearInterval(iv); } }, 60000);
+  if (FE.S && FE.S.anims) FE.S.anims.push(() => clearInterval(iv));
+  $('#ifav', box).onclick = () => { const id = it()[0]; const F = D.insp.fav; const i = F.indexOf(id); if (i > -1) F.splice(i, 1); else F.unshift(id); A.save(); FE.buzz(15); toast(i > -1 ? 'Tirada das favoritas' : 'Guardada nas favoritas', 'heart'); FE.render(''); };
+  $('#ishare', box).onclick = async () => { const x = it(); const t = `“${x[2]}” (${x[3]})`; try { if (navigator.share) await navigator.share({ text: t }); else { await navigator.clipboard.writeText(t); toast('Copiada para compartilhar', 'check'); } } catch (e) {} };
+  $('#ifonte', box).onclick = () => { const x = it(); sheet(`<div class="xs">${CATN[x[1]]}</div><div class="h2" style="margin-top:4px">Fonte</div><p class="ital" style="font-size:19px;line-height:1.35">“${esc(x[2])}”</p><p class="sm"><b>${esc(x[3])}</b></p>${x[1] === 'b' || x[1] === 'l' ? '<p class="xs">Passagem bíblica em redação de uso corrente; o texto pode variar um pouco conforme a edição da sua Bíblia.</p>' : ''}${x[1] === 'b' || x[1] === 'l' ? `<button class="btn b-ghost w mt" id="fbib">${ic('bible', 16)}Registrar em Minha Bíblia</button>` : ''}`, (s) => { const b = $('#fbib', s); if (b) b.onclick = () => { closeSheet(true); FE.go('minhabiblia', { ref: x[3].replace(/^cf\. /, ''), txt: x[2] }); }; }); };
+  $('#idiario', box).onclick = () => { const x = it(); sheet(`<div class="h2">Refletir no diário</div><p class="ital" style="font-size:17px">“${esc(x[2])}” <span class="xs">${esc(x[3])}</span></p><textarea class="inp" id="irefl" placeholder="O que esta palavra diz a você hoje? (fica só no seu diário)"></textarea><button class="btn b-gold w mt" id="isv">Guardar no diário</button>`, (s) => { $('#isv', s).onclick = () => { const tx = $('#irefl', s).value.trim(); D.diary.unshift({ id: A.uid(), ts: Date.now(), type: 'Inspiração', text: `“${x[2]}” (${x[3]})${tx ? '\n\n' + tx : ''}` }); A.save(); closeSheet(true); toast('Guardada no seu diário', 'pen'); }; }); };
+  $('#ilista', box).onclick = () => { const L = D.insp.fav.map((id) => INSP.find((x) => x[0] === id)).filter(Boolean);
+    sheet(`<div class="h2">Inspirações favoritas</div>${L.length ? L.map((x) => `<div class="glass card mb"><p class="ital" style="font-size:16px;margin:0 0 6px">“${esc(x[2])}”</p><div class="between"><span class="xs">${esc(x[3])}</span><button class="lnk" data-tira="${x[0]}">Tirar</button></div></div>`).join('') : '<p class="sm">Toque no coração de uma inspiração para guardá-la aqui.</p>'}<p class="xs">Acervo atual: ${INSP.length} inspirações verificadas.</p>`, (s) => $$('[data-tira]', s).forEach((b) => b.onclick = () => { const F = D.insp.fav; F.splice(F.indexOf(b.dataset.tira), 1); A.save(); closeSheet(true); FE.render(''); })); };
+};
+const st = document.createElement('style'); st.textContent = `
+.ib-bloco{position:relative;display:grid;grid-template-columns:118px 1fr;align-items:center;gap:6px;min-height:196px;padding:14px 14px 50px 6px;border-radius:22px;overflow:hidden;isolation:isolate;clip-path:inset(0 round 22px);border:1px solid rgba(243,219,152,.26);
+ background:radial-gradient(circle at 18% 45%,rgba(255,180,90,.28),transparent 42%),radial-gradient(circle at 100% 0,rgba(47,163,111,.3),transparent 50%),linear-gradient(150deg,#0f3d2a,#06180f 70%,#041009);box-shadow:inset 0 1px 0 rgba(255,255,255,.08)}
+.ib-bloco>*{position:relative;z-index:2}
+.ib-bloco>.ib-raios,.ib-bloco>.ib-halo,.ib-bloco>.ib-pt,.ib-bloco>.ib-grao,.ib-bloco>.ib-borda{position:absolute;z-index:0;pointer-events:none}
+.ib-halo{left:-30px;top:10px;width:200px;height:200px;border-radius:50%;background:radial-gradient(circle,rgba(255,196,110,.35),transparent 65%);mix-blend-mode:screen;animation:ibHalo 4.6s ease-in-out infinite}
+@keyframes ibHalo{0%,100%{opacity:.6;transform:scale(.92)}50%{opacity:1;transform:scale(1.08)}}
+.ib-raios{left:-110px;top:-60px;width:360px;height:360px;opacity:.16;mix-blend-mode:screen;background:repeating-conic-gradient(rgba(255,230,170,.6) 0 3deg,transparent 3deg 16deg);-webkit-mask:radial-gradient(circle,#000 10%,transparent 60%);mask:radial-gradient(circle,#000 10%,transparent 60%);animation:hxRot 70s linear infinite}
+.ib-pt{inset:0}.ib-pt b{position:absolute;bottom:-6px;width:3px;height:3px;border-radius:50%;background:#ffd99a;box-shadow:0 0 6px #ffb347;opacity:0;animation:ibPt 7s linear infinite}
+@keyframes ibPt{0%{transform:translateY(0);opacity:0}15%{opacity:.85}100%{transform:translate(10px,-210px);opacity:0}}
+.ib-grao{inset:0;opacity:.12;mix-blend-mode:overlay;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='140' height='140' filter='url(%23n)'/%3E%3C/svg%3E")}
+.ib-borda{inset:0;border-radius:inherit;padding:1px;background:conic-gradient(from var(--hxa,0deg),transparent 0 70%,rgba(243,219,152,.85) 80%,transparent 90%);-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0);animation:hxBorda 11s linear infinite}
+.ib-fogo{display:grid;place-items:center;background:none;border:0;padding:0;cursor:pointer;filter:drop-shadow(0 0 18px rgba(255,170,80,.35))}
+.ib-tx{min-width:0;animation:ibIn 1.2s ease both}@keyframes ibIn{from{opacity:0}to{opacity:1}}
+.ib-cat{display:block;font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;color:#d8bf7a}
+.ib-frase{margin:6px 0 6px;font-family:var(--ed);font-style:italic;line-height:1.28;color:#fbf3dc;text-shadow:0 2px 12px rgba(0,0,0,.45)}
+.ib-fonte{display:block;font-size:11.5px;color:#c9b88a}
+.ib-acoes{position:absolute!important;left:12px;right:12px;bottom:10px;display:flex;gap:6px;align-items:center}
+.ib-a{width:32px;height:32px;border-radius:50%;display:grid;place-items:center;color:#f3db98;background:rgba(243,219,152,.08);border:1px solid rgba(243,219,152,.2);cursor:pointer}.ib-a.on{color:#ff9aa8;background:rgba(255,120,140,.14);border-color:rgba(255,154,168,.4)}
+.ib-lista{width:auto;margin-left:auto;padding:0 12px;border-radius:999px;gap:5px;display:flex;font-size:11.5px}
+@media (prefers-reduced-motion:reduce){.ib-bloco *{animation:none!important}}`;
+document.head.appendChild(st);
+}
+
+/* ===== Minha Bíblia: caminhada bíblica pessoal (acompanha a leitura numa Bíblia física; não traz o texto integral) ===== */
+{
+const A = FE.APP; const { D } = A; const { esc, ic, sheet, closeSheet, toast, $, $$, route, render, go } = FE;
+// 73 livros da Bíblia católica. [sigla, nome, capítulos na numeração hebraica (CNBB, Jerusalém, Pastoral), capítulos na numeração da Vulgata (quando difere)]
+const AT = [['Gn', 'Gênesis', 50], ['Ex', 'Êxodo', 40], ['Lv', 'Levítico', 27], ['Nm', 'Números', 36], ['Dt', 'Deuteronômio', 34], ['Js', 'Josué', 24], ['Jz', 'Juízes', 21], ['Rt', 'Rute', 4], ['1Sm', '1 Samuel', 31], ['2Sm', '2 Samuel', 24], ['1Rs', '1 Reis', 22], ['2Rs', '2 Reis', 25], ['1Cr', '1 Crônicas', 29], ['2Cr', '2 Crônicas', 36], ['Esd', 'Esdras', 10], ['Ne', 'Neemias', 13], ['Tb', 'Tobias', 14], ['Jt', 'Judite', 16], ['Est', 'Ester', 10, 16], ['1Mc', '1 Macabeus', 16], ['2Mc', '2 Macabeus', 15],
+  ['Jó', 'Jó', 42], ['Sl', 'Salmos', 150], ['Pr', 'Provérbios', 31], ['Ecl', 'Eclesiastes', 12], ['Ct', 'Cântico dos Cânticos', 8], ['Sb', 'Sabedoria', 19], ['Eclo', 'Eclesiástico', 51],
+  ['Is', 'Isaías', 66], ['Jr', 'Jeremias', 52], ['Lm', 'Lamentações', 5], ['Br', 'Baruc', 6], ['Ez', 'Ezequiel', 48], ['Dn', 'Daniel', 14], ['Os', 'Oseias', 14], ['Jl', 'Joel', 4, 3], ['Am', 'Amós', 9], ['Ab', 'Abdias', 1], ['Jn', 'Jonas', 4], ['Mq', 'Miqueias', 7], ['Na', 'Naum', 3], ['Hab', 'Habacuc', 3], ['Sf', 'Sofonias', 3], ['Ag', 'Ageu', 2], ['Zc', 'Zacarias', 14], ['Ml', 'Malaquias', 3, 4]];
+const NT = [['Mt', 'Mateus', 28], ['Mc', 'Marcos', 16], ['Lc', 'Lucas', 24], ['Jo', 'João', 21], ['At', 'Atos dos Apóstolos', 28], ['Rm', 'Romanos', 16], ['1Cor', '1 Coríntios', 16], ['2Cor', '2 Coríntios', 13], ['Gl', 'Gálatas', 6], ['Ef', 'Efésios', 6], ['Fl', 'Filipenses', 4], ['Cl', 'Colossenses', 4], ['1Ts', '1 Tessalonicenses', 5], ['2Ts', '2 Tessalonicenses', 3], ['1Tm', '1 Timóteo', 6], ['2Tm', '2 Timóteo', 4], ['Tt', 'Tito', 3], ['Fm', 'Filêmon', 1], ['Hb', 'Hebreus', 13], ['Tg', 'Tiago', 5], ['1Pd', '1 Pedro', 5], ['2Pd', '2 Pedro', 3], ['1Jo', '1 João', 5], ['2Jo', '2 João', 1], ['3Jo', '3 João', 1], ['Jd', 'Judas', 1], ['Ap', 'Apocalipse', 22]];
+const GRUPOS = { Gn: 'Pentateuco', Js: 'Históricos', 'Jó': 'Sapienciais', Is: 'Proféticos', Mt: 'Evangelhos', At: 'Atos', Rm: 'Cartas de Paulo', Hb: 'Cartas católicas e Apocalipse' };
+const COR_GR = { Pentateuco: '#8a5a2b', 'Históricos': '#6a4a2a', Sapienciais: '#3a6a4a', 'Proféticos': '#5a3a6a', Evangelhos: '#8a1f2b', Atos: '#7a4a1a', 'Cartas de Paulo': '#1f4a6a', 'Cartas católicas e Apocalipse': '#2a5a5a' };
+const TODOS = [...AT.map((b) => [b[0], b[1], b[2], b[3] || 0, 'AT']), ...NT.map((b) => [b[0], b[1], b[2], 0, 'NT'])];
+{ let g = ''; TODOS.forEach((b) => { if (GRUPOS[b[0]]) g = GRUPOS[b[0]]; b.g = g; }); }
+const B = () => { D.bib = D.bib || {}; const b = D.bib; b.ed = b.ed || 'heb'; b.caps = b.caps || {}; b.favs = b.favs || []; b.notas = b.notas || []; b.estudos = b.estudos || []; b.planos = b.planos || []; b.hist = b.hist || []; return b; };
+const nCap = (bk) => (B().ed === 'vul' && bk[3] ? bk[3] : bk[2]);
+const livro = (s) => TODOS.find((b) => b[0] === s);
+const lidos = (s) => { const c = B().caps[s] || {}; const n = nCap(livro(s)); return Object.keys(c).filter((k) => +k <= n).length; };
+const tot = (L) => L.reduce((a, b) => a + nCap(b), 0);
+const lidosEm = (L) => L.reduce((a, b) => a + lidos(b[0]), 0);
+const pct = (a, b) => (b ? Math.round((a / b) * 1000) / 10 : 0);
+// marca um capítulo lido (usada também pelas sessões do Cantinho). Releituras ficam registradas sem apagar a primeira data.
+A.bibMarcar = (s, c, origem) => { const b = B(); const k = String(c); b.caps[s] = b.caps[s] || {}; const ja = b.caps[s][k]; b.caps[s][k] = ja ? [...[].concat(ja), Date.now()] : [Date.now()]; b.ult = { l: s, c: +c, ts: Date.now() }; b.hist.unshift({ l: s, c: +c, ts: Date.now(), re: !!ja, o: origem || '' }); if (b.hist.length > 400) b.hist.length = 400; A.save(); return !ja; };
+A.bibLivros = TODOS; A.bibNCap = (s) => nCap(livro(s)); A.bibResumo = () => { const t = tot(TODOS), l = lidosEm(TODOS); return { lidos: l, tot: t, pct: pct(l, t), ult: B().ult, livro: B().ult ? livro(B().ult.l) : null }; };
+const continuar = () => { const u = B().ult; if (!u) return null; const bk = livro(u.l); let c = u.c + 1, s = u.l; if (c > nCap(bk)) { const i = TODOS.indexOf(bk); const nx = TODOS[i + 1]; if (!nx) return null; s = nx[0]; c = 1; } return { s, c, bk: livro(s) }; };
+const capaLivro = (bk, w = 34) => { const c = COR_GR[bk.g] || '#5a3a1a'; const p = lidos(bk[0]) / nCap(bk); return `<svg viewBox="0 0 34 46" width="${w}" height="${w * 46 / 34}"><rect x="3" y="2" width="27" height="42" rx="2" fill="${c}"/><rect x="3" y="2" width="5" height="42" fill="rgba(0,0,0,.3)"/><rect x="30" y="4" width="2.5" height="38" rx="1" fill="#efe5cc"/><rect x="3" y="2" width="27" height="42" rx="2" fill="url(#mbB)"/><path d="M12 9h14M12 37h14" stroke="#e0bc5a" stroke-width="1"/><rect x="11" y="${(42 - 30 * p).toFixed(1)}" width="2" height="${(30 * p + 2).toFixed(1)}" fill="#e0bc5a" opacity=".9"/><defs><linearGradient id="mbB" x1="0" x2="1"><stop offset="0" stop-color="#fff" stop-opacity=".18"/><stop offset=".4" stop-color="#fff" stop-opacity="0"/></linearGradient></defs></svg>`; };
+const anel = (p, cor = '#f3db98', r = 26) => { const C = 2 * Math.PI * r; return `<svg viewBox="0 0 ${2 * r + 8} ${2 * r + 8}" width="${2 * r + 8}" height="${2 * r + 8}"><circle cx="${r + 4}" cy="${r + 4}" r="${r}" fill="none" stroke="rgba(255,255,255,.1)" stroke-width="5"/><circle cx="${r + 4}" cy="${r + 4}" r="${r}" fill="none" stroke="${cor}" stroke-width="5" stroke-linecap="round" stroke-dasharray="${(C * p / 100).toFixed(1)} ${C.toFixed(1)}" transform="rotate(-90 ${r + 4} ${r + 4})"/><text x="${r + 4}" y="${r + 8}" text-anchor="middle" font-size="12" font-weight="700" fill="#f3db98">${p}%</text></svg>`; };
+const grade = (L) => { let g = ''; return L.map((bk) => { const n = nCap(bk), l = lidos(bk[0]); const h = bk.g !== g ? `<div class="mb-gr">${bk.g}</div>` : ''; g = bk.g; return `${h}<button class="mb-l ${l === n ? 'ok' : l ? 'and' : ''}" data-l="${bk[0]}">${capaLivro(bk, 26)}<span><b>${esc(bk[1])}</b><small>${l}/${n} cap.</small></span><i style="width:${(l / n * 100).toFixed(0)}%"></i></button>`; }).join(''); };
+const pag = (p) => { const b = B(); const sec = p.sec || 'inicio';
+  if (p.l) { const bk = livro(p.l); const n = nCap(bk); const C = b.caps[bk[0]] || {}; const notas = b.notas.filter((x) => x.l === bk[0]);
+    return `${FE.APP.hd ? A.hd(bk[1], `${lidos(bk[0])} de ${n} capítulos · ${bk[4] === 'AT' ? 'Antigo' : 'Novo'} Testamento`) : ''}
+      <div class="glass card"><div class="xs mb">Toque no capítulo que você leu na sua Bíblia</div><div class="mb-caps">${Array.from({ length: n }, (_, i) => { const r = C[String(i + 1)]; const nr = r ? [].concat(r).length : 0; return `<button class="mb-c ${r ? 'ok' : ''}" data-c="${i + 1}">${i + 1}${nr > 1 ? `<sup>${nr}×</sup>` : ''}</button>`; }).join('')}</div></div>
+      <div class="stack mt"><button class="btn b-ghost w" id="mbtodos">${ic('check', 15)}Marcar o livro inteiro como lido</button><button class="btn b-ghost w" id="mbnota">${ic('pen', 15)}Anotação neste livro</button></div>
+      ${notas.length ? `<div class="sec"><b>Anotações</b><span class="xs">só suas</span></div>${notas.map((x) => `<div class="glass card mb"><div class="xs">${esc(x.ref || bk[1])} · ${new Date(x.ts).toLocaleDateString('pt-BR')}</div><p class="sm" style="margin:4px 0 0;white-space:pre-wrap">${esc(x.txt)}</p>${x.ph ? `<img data-ph="${x.ph}" alt="Foto da anotação" style="width:100%;border-radius:12px;margin-top:8px">` : ''}</div>`).join('')}` : ''}`; }
+  const r = A.bibResumo(); const at = pct(lidosEm(AT.map((x) => livro(x[0]))), tot(AT.map((x) => livro(x[0])))), nt = pct(lidosEm(NT.map((x) => livro(x[0]))), tot(NT.map((x) => livro(x[0])))); const cn = continuar();
+  const ab = [['inicio', 'Caminhada'], ['at', 'Antigo T.'], ['nt', 'Novo T.'], ['est', 'Estudos'], ['fav', 'Favoritas'], ['pla', 'Planos'], ['his', 'Histórico']];
+  const top = `${A.hd('Minha Bíblia', b.trad ? `Minha edição: ${esc(b.trad)}` : 'Acompanhe a leitura da sua Bíblia', `<button class="ib" id="mbed" aria-label="Minha edição">${ic('gear', 17)}</button>`)}<div class="hs mb">${ab.map(([k, n]) => `<button class="ac ${sec === k ? 'on' : ''}" data-sec="${k}">${n}</button>`).join('')}</div>`;
+  if (sec === 'at' || sec === 'nt') return top + `<div class="mb-grade">${grade(sec === 'at' ? TODOS.filter((x) => x[4] === 'AT') : TODOS.filter((x) => x[4] === 'NT'))}</div>`;
+  if (sec === 'fav') return top + `<button class="btn b-gold w" id="mbfav">${ic('plus', 15)}Guardar uma passagem</button><div class="stack mt">${b.favs.map((f) => `<div class="glass card"><b style="font-size:14px">${esc(f.ref)}</b>${f.txt ? `<p class="ital" style="font-size:16px;margin:4px 0">“${esc(f.txt)}”</p>` : ''}${f.tag ? `<span class="pill">${esc(f.tag)}</span>` : ''}<div class="between mt"><span class="xs">${new Date(f.ts).toLocaleDateString('pt-BR')}</span><button class="lnk" data-xf="${f.id}">Tirar</button></div></div>`).join('') || '<div class="empty"><b>Nenhuma passagem favorita ainda</b><p class="sm">Guarde versículos que tocaram você, digitando o texto da sua Bíblia.</p></div>'}</div>`;
+  if (sec === 'est') return top + `<button class="btn b-gold w" id="mbest">${ic('plus', 15)}Novo estudo</button><div class="stack mt">${b.estudos.map((e) => `<button class="glass card" data-est="${e.id}" style="text-align:left;width:100%"><div class="between"><b style="font-size:15px">${esc(e.t)}</b><span class="pill ${e.done ? 'p-em' : 'p-gold'}">${e.done ? 'Concluído' : 'Em andamento'}</span></div><div class="xs">${esc(e.tema || '')}${e.refs ? ' · ' + esc(e.refs) : ''}</div><div class="xs">${new Date(e.ts).toLocaleDateString('pt-BR')}${e.min ? ` · ${e.min} min` : ''}</div></button>`).join('') || '<div class="empty"><b>Nenhum estudo ainda</b><p class="sm">Crie um estudo temático com título, fontes, referências e suas anotações.</p></div>'}</div>`;
+  if (sec === 'pla') return top + `<button class="btn b-gold w" id="mbpla">${ic('plus', 15)}Novo plano de leitura</button><div class="stack mt">${b.planos.map((pl) => { const L = pl.livros.map(livro).filter(Boolean); const t = tot(L), l = lidosEm(L); return `<div class="glass card"><div class="between"><b>${esc(pl.n)}</b><button class="lnk" data-xp="${pl.id}">Apagar</button></div><div class="xs">${L.map((x) => x[1]).join(', ')}${pl.ate ? ` · até ${new Date(pl.ate + 'T12:00').toLocaleDateString('pt-BR')}` : ''}</div><div class="bar mt"><i style="width:${pct(l, t)}%"></i></div><div class="xs mt">${l} de ${t} capítulos lidos</div></div>`; }).join('') || '<div class="empty"><b>Nenhum plano</b><p class="sm">Monte seu próprio plano, com os livros que quiser e, se quiser, uma data.</p></div>'}</div>`;
+  if (sec === 'his') { const H = b.hist.slice(0, 60); const dias = new Set(b.hist.map((x) => new Date(x.ts).toDateString())).size; const re = b.hist.filter((x) => x.re).length;
+    return top + `<div class="mb-stats"><div><b>${r.lidos}</b><span>capítulos lidos</span></div><div><b>${re}</b><span>releituras</span></div><div><b>${dias}</b><span>dias de leitura</span></div><div><b>${TODOS.filter((x) => lidos(x[0]) === nCap(x)).length}</b><span>livros completos</span></div></div><div class="sec"><b>Histórico</b></div>${H.map((x) => `<div class="li" style="cursor:default"><span class="ico">${ic('bible', 15)}</span><span class="lx"><b>${esc(livro(x.l)[1])} ${x.c}${x.re ? ' · releitura' : ''}</b><span>${new Date(x.ts).toLocaleString('pt-BR', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })}${x.o ? ' · ' + esc(x.o) : ''}</span></span></div>`).join('') || '<p class="sm">Seus registros de leitura aparecem aqui.</p>'}`; }
+  // início: minha caminhada bíblica
+  return top + `<div class="mb-hero"><span class="mb-biblia"><svg viewBox="0 0 90 70" width="86" height="66"><path d="M6 60q19-8 39 0V16Q25 8 6 16z" fill="#f4ecd8"/><path d="M84 60q-19-8-39 0V16q20-8 39 0z" fill="#fbf6e8"/><path d="M45 16v44" stroke="#b9a57a"/><path d="M11 26q14-4 29 0M11 33q14-4 29 0M11 40q14-4 29 0M50 26q15-4 29 0M50 33q15-4 29 0" stroke="#c8b78f" stroke-width=".9" fill="none"/><path d="M43 58v12l2-1.8 2 1.8V58" fill="#8a1f2b"/></svg></span><span class="mb-anel">${anel(r.pct)}</span><span class="mb-ht"><b>Minha caminhada bíblica</b><small>${r.lidos} de ${r.tot} capítulos · ${TODOS.filter((x) => lidos(x[0]) === nCap(x)).length} livros completos</small><span class="mb-dois"><span>AT <b>${at}%</b></span><span>NT <b>${nt}%</b></span></span></span></div>
+    ${cn ? `<button class="mb-cont" id="mbcont" data-s="${cn.s}" data-c="${cn.c}">${capaLivro(cn.bk, 30)}<span><span class="xs">Continuar leitura</span><b>${esc(cn.bk[1])} ${cn.c}</b><small>Última: ${esc(livro(b.ult.l)[1])} ${b.ult.c}, ${A.ago(b.ult.ts)}</small></span><span class="mb-ler">Li agora</span></button>` : `<div class="glass card mt" style="text-align:center"><b>Comece por onde quiser</b><p class="sm" style="margin:4px 0 0">Abra o Antigo ou o Novo Testamento e marque os capítulos que você ler na sua Bíblia.</p></div>`}
+    <div class="mb-ata"><button data-sec="at">${ic('bible', 15)}<b>Antigo Testamento</b><small>46 livros · ${at}%</small></button><button data-sec="nt">${ic('bible', 15)}<b>Novo Testamento</b><small>27 livros · ${nt}%</small></button></div>
+    <div class="mb-ata"><button data-sec="est">${ic('bulb', 15)}<b>Meus estudos</b><small>${b.estudos.length}</small></button><button data-sec="fav">${ic('heart', 15)}<b>Favoritas</b><small>${b.favs.length}</small></button><button data-sec="pla">${ic('route', 15)}<b>Planos</b><small>${b.planos.length}</small></button></div>
+    <div class="stack mt"><button class="btn b-ghost w" data-go="lectio">${ic('book', 15)}Fazer uma Lectio Divina</button><button class="btn b-ghost w" data-go="cantinho">${ic('fire2', 15)}Ler no meu Cantinho</button></div>
+    <p class="xs mt" style="text-align:center">O app não traz o texto bíblico: ele acompanha a leitura que você faz na sua Bíblia.</p>`; };
+const fotoInput = (s, cb) => { const i = $('#mbph', s); if (!i) return; i.onchange = () => { const f = i.files[0]; if (!f) return; const r = new FileReader(); r.onload = async () => { const id = 'bib_' + A.uid(); try { await A.phPut(id, r.result); cb(id); toast('Foto anexada', 'check'); } catch (e) { toast('Não foi possível guardar a foto', 'x'); } }; r.readAsDataURL(f); }; };
+route('minhabiblia', { amb: '#1a3a2a',
+  r: (p) => pag(p || {}),
+  m: (v, p) => { const b = B();
+    if (p && p.ref) { const ref = p.ref, txt = p.txt; p.ref = null; setTimeout(() => { sheet(`<div class="h2">Guardar em Minha Bíblia</div><p class="ital">“${esc(txt)}”</p><p class="sm">${esc(ref)}</p><button class="btn b-gold w" id="sv1">${ic('heart', 15)}Guardar nas passagens favoritas</button>`, (s) => { $('#sv1', s).onclick = () => { b.favs.unshift({ id: A.uid(), ref, txt, ts: Date.now(), tag: 'Inspiração' }); A.save(); closeSheet(true); toast('Guardada', 'heart'); }; }); }, 200); }
+    $$('[data-sec]', v).forEach((x) => x.onclick = () => A.setP({ sec: x.dataset.sec }));
+    $$('[data-l]', v).forEach((x) => x.onclick = () => go('minhabiblia', { l: x.dataset.l }));
+    const cont = $('#mbcont', v); if (cont) cont.onclick = () => { A.bibMarcar(cont.dataset.s, +cont.dataset.c, 'Minha Bíblia'); toast(`${livro(cont.dataset.s)[1]} ${cont.dataset.c} registrado`, 'check'); render(''); };
+    $$('[data-c]', v).forEach((x) => x.onclick = () => { const s = p.l, c = x.dataset.c; const C = (b.caps[s] || {})[c];
+      if (!C) { A.bibMarcar(s, c, 'Minha Bíblia'); FE.buzz(12); render(''); return; }
+      sheet(`<div class="h2">${esc(livro(s)[1])} ${c}</div><p class="sm">Lido ${[].concat(C).length}× · primeira vez em ${new Date([].concat(C)[0]).toLocaleDateString('pt-BR')}</p><div class="stack"><button class="btn b-cream w" id="re">${ic('check', 15)}Registrar releitura</button><button class="btn b-ghost w" id="mk">Marcador neste capítulo</button><button class="btn b-ghost w" id="un">Desmarcar</button></div>`, (s2) => {
+        $('#re', s2).onclick = () => { A.bibMarcar(s, c, 'Releitura'); closeSheet(true); render(''); };
+        $('#mk', s2).onclick = () => { b.favs.unshift({ id: A.uid(), ref: `${livro(s)[1]} ${c}`, txt: '', ts: Date.now(), tag: 'Marcador' }); A.save(); closeSheet(true); toast('Marcador guardado', 'check'); };
+        $('#un', s2).onclick = () => { delete b.caps[s][c]; A.save(); closeSheet(true); render(''); }; }); });
+    const td = $('#mbtodos', v); if (td) td.onclick = () => { const n = nCap(livro(p.l)); for (let c = 1; c <= n; c++) if (!(b.caps[p.l] || {})[c]) A.bibMarcar(p.l, c, 'Livro inteiro'); render(''); };
+    const nt = $('#mbnota', v); if (nt) nt.onclick = () => { let ph = null; sheet(`<div class="h2">Anotação · ${esc(livro(p.l)[1])}</div><input class="inp" id="nr" placeholder="Referência (ex.: ${esc(livro(p.l)[0])} 3,16)"><textarea class="inp mt" id="nt" placeholder="Sua anotação"></textarea><label class="btn b-ghost w mt" style="cursor:pointer">${ic('pin', 15)}Foto das minhas anotações<input type="file" accept="image/*" id="mbph" hidden></label><button class="btn b-gold w mt" id="ns">Guardar</button>`, (s) => { fotoInput(s, (id) => { ph = id; }); $('#ns', s).onclick = () => { const t = $('#nt', s).value.trim(); if (!t && !ph) return; b.notas.unshift({ id: A.uid(), l: p.l, ref: $('#nr', s).value.trim(), txt: t, ph, ts: Date.now() }); A.save(); closeSheet(true); render(''); }; }); };
+    const ed = $('#mbed', v); if (ed) ed.onclick = () => sheet(`<div class="h2">Minha edição da Bíblia</div><input class="inp" id="tr" placeholder="Ex.: Bíblia de Jerusalém, Ave-Maria, CNBB..." value="${esc(b.trad || '')}"><div class="xs mt mb">Numeração dos capítulos</div><div class="stack"><button class="ac ${b.ed === 'heb' ? 'on' : ''}" data-ed="heb">Hebraica · Ester 10, Joel 4, Malaquias 3</button><button class="ac ${b.ed === 'vul' ? 'on' : ''}" data-ed="vul">Vulgata · Ester 16, Joel 3, Malaquias 4</button></div><p class="xs mt">Confira no índice da sua Bíblia. Os outros livros têm o mesmo número de capítulos nas duas numerações.</p><button class="btn b-gold w mt" id="ok">Salvar</button>`, (s) => { let e = b.ed; $$('[data-ed]', s).forEach((x) => x.onclick = () => { e = x.dataset.ed; $$('[data-ed]', s).forEach((y) => y.classList.toggle('on', y === x)); }); $('#ok', s).onclick = () => { b.ed = e; b.trad = $('#tr', s).value.trim(); A.save(); closeSheet(true); render(''); }; });
+    const fv = $('#mbfav', v); if (fv) fv.onclick = () => sheet(`<div class="h2">Guardar uma passagem</div><input class="inp" id="fr" placeholder="Referência (ex.: Jo 15,9)"><textarea class="inp mt" id="ft" placeholder="Digite o versículo como está na sua Bíblia (opcional)"></textarea><input class="inp mt" id="fg" placeholder="Marcador ou tema (opcional)"><button class="btn b-gold w mt" id="fs">Guardar</button>`, (s) => { $('#fs', s).onclick = () => { const r = $('#fr', s).value.trim(); if (!r) { toast('Escreva a referência', 'pen'); return; } b.favs.unshift({ id: A.uid(), ref: r, txt: $('#ft', s).value.trim(), tag: $('#fg', s).value.trim(), ts: Date.now() }); A.save(); closeSheet(true); render(''); }; });
+    $$('[data-xf]', v).forEach((x) => x.onclick = () => { b.favs = b.favs.filter((f) => f.id !== x.dataset.xf); A.save(); render(''); });
+    const es = $('#mbest', v); if (es) es.onclick = () => go('momento', { m: 'estudo_biblico' });
+    $$('[data-est]', v).forEach((x) => x.onclick = () => go('momento', { m: 'estudo_biblico', est: x.dataset.est }));
+    const pl = $('#mbpla', v); if (pl) pl.onclick = () => { const sel = new Set(); sheet(`<div class="h2">Novo plano de leitura</div><input class="inp" id="pn" placeholder="Nome do plano (ex.: Evangelhos no Advento)"><div class="xs mt mb">Livros</div><div class="wrap" style="max-height:220px;overflow:auto">${TODOS.map((x) => `<button class="ac" data-pl="${x[0]}">${esc(x[1])}</button>`).join('')}</div><div class="xs mt">Até quando? (opcional)</div><input class="inp" type="date" id="pd"><button class="btn b-gold w mt" id="ps">Criar plano</button>`, (s) => { $$('[data-pl]', s).forEach((x) => x.onclick = () => { const k = x.dataset.pl; sel.has(k) ? sel.delete(k) : sel.add(k); x.classList.toggle('on'); }); $('#ps', s).onclick = () => { const n = $('#pn', s).value.trim(); if (!n || !sel.size) { toast('Dê um nome e escolha os livros', 'pen'); return; } b.planos.unshift({ id: A.uid(), n, livros: [...sel], ate: $('#pd', s).value || null, ts: Date.now() }); A.save(); closeSheet(true); render(''); }; }); };
+    $$('[data-xp]', v).forEach((x) => x.onclick = () => { b.planos = b.planos.filter((q) => q.id !== x.dataset.xp); A.save(); render(''); });
+  } });
+const st = document.createElement('style'); st.textContent = `
+.mb-hero{display:flex;align-items:center;gap:8px;padding:12px;border-radius:20px;border:1px solid rgba(243,219,152,.22);background:radial-gradient(circle at 15% 40%,rgba(255,236,180,.2),transparent 45%),linear-gradient(150deg,#22543d,#0b2419)}
+.mb-biblia{flex:none;filter:drop-shadow(0 4px 6px rgba(0,0,0,.45))}.mb-anel{flex:none}.mb-ht{flex:1;min-width:0}.mb-ht b{display:block;font:600 16px var(--ed)}.mb-ht small{display:block;font-size:11px;color:rgba(255,255,255,.65)}
+.mb-dois{display:flex;gap:10px;margin-top:4px;font-size:11.5px;color:rgba(255,255,255,.7)}.mb-dois b{color:#f3db98}
+.mb-cont{display:flex;align-items:center;gap:10px;width:100%;margin-top:8px;padding:10px 12px;border-radius:16px;text-align:left;color:var(--ink);cursor:pointer;border:1px solid rgba(243,219,152,.22);background:linear-gradient(150deg,#3a2a14,#140e06)}.mb-cont>span:nth-child(2){flex:1;min-width:0}.mb-cont b{display:block;font:600 16px var(--ed)}.mb-cont small{font-size:11px;color:rgba(255,255,255,.6)}
+.mb-ler{flex:none;padding:7px 12px;border-radius:999px;font-size:12px;font-weight:600;color:#1b1305;background:linear-gradient(135deg,#f7e4ad,#c9a54a)}
+.mb-ata{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:8px;margin-top:8px}.mb-ata button{display:flex;flex-direction:column;align-items:flex-start;gap:2px;padding:10px;border-radius:16px;text-align:left;color:var(--ink);cursor:pointer;border:1px solid rgba(255,255,255,.08);background:linear-gradient(160deg,#1c2a22,#0a1510)}.mb-ata svg{color:#f3db98}.mb-ata b{font-size:13px}.mb-ata small{font-size:11px;color:rgba(255,255,255,.6)}
+.mb-grade{display:grid;grid-template-columns:1fr 1fr;gap:6px}.mb-gr{grid-column:1/-1;margin:10px 2px 2px;font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:#d8bf7a}
+.mb-l{position:relative;display:flex;align-items:center;gap:8px;padding:7px 8px;border-radius:12px;overflow:hidden;text-align:left;color:var(--ink);cursor:pointer;border:1px solid rgba(255,255,255,.07);background:rgba(255,255,255,.03)}.mb-l b{display:block;font-size:12.5px}.mb-l small{font-size:10.5px;color:rgba(255,255,255,.55)}
+.mb-l>i{position:absolute;left:0;bottom:0;height:2px;background:linear-gradient(90deg,#c9a54a,#f3db98)}.mb-l.ok{border-color:rgba(127,224,168,.35)}.mb-l.ok small{color:#7fe0a8}
+.mb-caps{display:grid;grid-template-columns:repeat(auto-fill,minmax(40px,1fr));gap:6px}
+.mb-c{position:relative;height:38px;border-radius:10px;font:600 13px var(--ui);color:var(--ink);cursor:pointer;border:1px solid rgba(255,255,255,.1);background:rgba(255,255,255,.04);transition:transform .2s}.mb-c:active{transform:scale(.9)}
+.mb-c.ok{color:#06140e;border-color:transparent;background:linear-gradient(150deg,#7fe0a8,#2FA36F)}.mb-c sup{position:absolute;top:2px;right:3px;font-size:8px}
+.mb-stats{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}.mb-stats div{padding:10px 4px;border-radius:14px;text-align:center;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.07)}.mb-stats b{display:block;font:600 20px var(--ed);color:#f3db98}.mb-stats span{font-size:10px;color:rgba(255,255,255,.6)}`;
+document.head.appendChild(st);
+}
+
+/* ===== Cantinho como extensão do cantinho físico: viver um momento, retomar, meu espaço e sessões ===== */
+{
+const A = FE.APP; const { D } = A; const { esc, ic, sheet, closeSheet, toast, $, $$, route, render, go, back } = FE;
+const S0 = () => { D.sess = D.sess || { atual: null, hist: [] }; D.sess.hist = D.sess.hist || []; return D.sess; };
+const MOD = {
+  oracao: ['Oração pessoal', 'hands', 'Fale com Deus do seu jeito'], leitura_biblica: ['Leitura bíblica', 'bible', 'Com a sua Bíblia nas mãos'], estudo_biblico: ['Estudo bíblico', 'bulb', 'Um tema, referências e anotações'],
+  estudo: ['Estudo espiritual', 'book', 'Documentos, catecismo, formação'], leitura: ['Leitura espiritual', 'book', 'Um livro da sua estante'], meditacao: ['Meditação', 'leaf', 'Ruminar uma palavra'],
+  contemplacao: ['Contemplação', 'eye', 'Só estar diante dele'], silencio: ['Silêncio', 'moon', 'Sem palavras'], escrita: ['Escrita e reflexão', 'pen', 'Vai para o seu diário'],
+  terco: ['Rezar o terço', 'rosary', 'Com o seu terço equipado'], intercessao: ['Intercessão', 'people', 'Rezar por alguém'], livre: ['Momento livre', 'sparkle', 'Do jeito que precisar'] };
+const ORACAO = ['oracao', 'meditacao', 'contemplacao', 'silencio', 'intercessao', 'livre'];
+A.MOMENTOS = MOD;
+// intenções pessoais (privadas) — a "caixa de intenções" do cantinho
+A.intencoes = () => { D.intencoes = D.intencoes || []; const desenha = (s) => { $('#inl', s).innerHTML = D.intencoes.map((x) => `<div class="glass card mb between" style="padding:10px 12px"><span class="sm" style="margin:0;${x.ok ? 'text-decoration:line-through;opacity:.6' : ''}">${esc(x.t)}</span><span style="display:flex;gap:4px"><button class="ib" data-ok="${x.id}" style="width:30px;height:30px" aria-label="Graça alcançada">${ic('check', 13)}</button><button class="ib" data-x="${x.id}" style="width:30px;height:30px" aria-label="Apagar">${ic('x', 12)}</button></span></div>`).join('') || '<p class="sm">Nenhuma intenção guardada.</p>';
+    $$('[data-ok]', s).forEach((b) => b.onclick = () => { const x = D.intencoes.find((i) => i.id === b.dataset.ok); x.ok = !x.ok; A.save(); desenha(s); }); $$('[data-x]', s).forEach((b) => b.onclick = () => { D.intencoes = D.intencoes.filter((i) => i.id !== b.dataset.x); A.save(); desenha(s); }); };
+  sheet(`<div class="h2">Minhas intenções</div><p class="sm">Guardadas só neste aparelho. Ninguém mais vê.</p><div style="display:flex;gap:8px"><input class="inp" id="int" placeholder="Por quem ou pelo que você quer rezar?"><button class="btn b-gold" id="ina" style="width:56px">${ic('plus', 16)}</button></div><div id="inl" class="mt"></div><button class="btn b-ghost w mt" id="inc">${ic('capsule', 15)}Abrir a Cápsula do Tempo</button>`, (s) => { desenha(s); $('#ina', s).onclick = () => { const t = $('#int', s).value.trim(); if (!t) return; D.intencoes.unshift({ id: A.uid(), t, ts: Date.now() }); A.save(); $('#int', s).value = ''; desenha(s); }; $('#inc', s).onclick = () => { closeSheet(true); go('capsula'); }; }); };
+const historico = () => { const H = S0().hist; sheet(`<div class="h2">Meus momentos</div><p class="sm">Histórico de oração, leitura e estudo feitos pelo Cantinho. Só seu.</p>${H.slice(0, 60).map((h) => `<div class="li" style="cursor:default"><span class="ico">${ic((MOD[h.m] || MOD.livre)[1], 15)}</span><span class="lx"><b>${esc((MOD[h.m] || MOD.livre)[0])}${h.res ? ' · ' + esc(h.res) : ''}</b><span>${new Date(h.ts).toLocaleString('pt-BR', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })}${h.min ? ` · ${h.min} min` : ''}</span></span></div>`).join('') || '<p class="sm">Seus momentos aparecem aqui depois do primeiro.</p>'}`); };
+// o que ficou pela metade, sempre a partir de registros reais
+const retomar = () => { const L = []; const s = S0().atual; if (s && MOD[s.m]) L.push({ ic: MOD[s.m][1], t: `${MOD[s.m][0]} pausada`, d: `${Math.round(s.acc / 60000)} min · ${A.ago(s.t0)}`, go: ['momento', { m: s.m, retoma: 1 }] });
+  try { const r = A.bibResumo(); if (r.ult) { const bk = r.livro; const n = A.bibNCap(bk[0]); if (r.ult.c < n) L.push({ ic: 'bible', t: `${bk[1]} ${r.ult.c + 1}`, d: 'Próximo capítulo da sua leitura bíblica', go: ['momento', { m: 'leitura_biblica', l: bk[0], c: r.ult.c + 1 }] }); } } catch (e) {}
+  (D.bib && D.bib.estudos || []).filter((e) => !e.done).slice(0, 2).forEach((e) => L.push({ ic: 'bulb', t: e.t, d: `Estudo em andamento${e.tema ? ' · ' + e.tema : ''}`, go: ['momento', { m: e.tipo || 'estudo_biblico', est: e.id }] }));
+  (D.livros || []).filter((l) => l.st === 'lendo').slice(0, 2).forEach((l) => L.push({ ic: 'book', t: l.t, d: l.pt ? `Página ${l.pa || 0} de ${l.pt}` : 'Livro em leitura', go: ['momento', { m: 'leitura', livro: l.id }] }));
+  return L; };
+A.cantSecoes = () => { const R = retomar(); return `<div class="sec"><b>Viver um momento</b><span class="xs">você escolhe</span></div><div class="mo-grade">${Object.entries(MOD).map(([k, [n, i]]) => `<button class="mo-b" data-mo="${k}"><span>${ic(i, 17)}</span><b>${n}</b></button>`).join('')}</div>
+  ${R.length ? `<div class="sec"><b>Retomar de onde parei</b></div>${R.map((r, i) => `<button class="mo-r" data-rt="${i}"><span class="ico">${ic(r.ic, 16)}</span><span class="lx"><b>${esc(r.t)}</b><span>${esc(r.d)}</span></span>${ic('next', 14)}</button>`).join('')}` : ''}`; };
+A.cantMeuEspaco = () => `<div class="sec"><b>Meu espaço</b></div><div class="mo-esp">${[['cantedit', 'sparkle', 'Personalizar ambiente'], ['cantedit', 'grid', 'Ambientes e inventário'], ['@hist', 'route', 'Meus momentos'], ['@int', 'heart', 'Minhas intenções'], ['minhabiblia', 'bible', 'Minha Bíblia'], ['tempo', 'timer', 'Tempo com Deus']].map(([g, i, n]) => `<button data-esp="${g}">${ic(i, 15)}<span>${n}</span></button>`).join('')}</div>`;
+A.cantMount = (v) => { const R = retomar();
+  $$('[data-mo]', v).forEach((b) => b.onclick = () => { const k = b.dataset.mo; if (k === 'terco') { go('terco'); return; } go('momento', { m: k }); });
+  $$('[data-rt]', v).forEach((b) => b.onclick = () => { const r = R[+b.dataset.rt]; go(r.go[0], r.go[1]); });
+  $$('[data-esp]', v).forEach((b) => b.onclick = () => { const g = b.dataset.esp; if (g === '@hist') historico(); else if (g === '@int') A.intencoes(); else go(g); }); };
+// ---------- sessão ----------
+const fmt = (ms) => { const s = Math.floor(ms / 1000); return `${String(Math.floor(s / 60)).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}`; };
+const novo = (p) => { const s = S0(); if ((p.retoma || (p.sid && s.atual && s.atual.id === p.sid)) && s.atual) return s.atual; const x = { id: A.uid(), m: p.m, t0: Date.now(), acc: 0, run: false, since: 0, f: {} };
+  if (p.l) x.f.l = p.l; if (p.c) { x.f.c1 = p.c; x.f.c2 = p.c; } if (p.livro) x.f.livro = p.livro;
+  if (p.est) { const e = (D.bib && D.bib.estudos || []).find((q) => q.id === p.est); if (e) { x.f = { ...e }; x.est = e.id; x.minBase = e.min || 0; } }
+  s.atual = x; p.sid = x.id; A.save(); return x; };
+const campos = (x) => { const f = x.f; const L = A.bibLivros || [];
+  const selLivro = (id, val) => `<select class="inp" id="${id}">${L.map((b) => `<option value="${b[0]}" ${val === b[0] ? 'selected' : ''}>${esc(b[1])}</option>`).join('')}</select>`;
+  if (x.m === 'leitura_biblica') return `<div class="glass card"><div class="xs mb">O que você vai ler na sua Bíblia</div>${selLivro('ml', f.l || (A.bibResumo().ult || {}).l || 'Mt')}<div style="display:flex;gap:8px;margin-top:8px"><input class="inp" id="mc1" type="number" min="1" placeholder="Capítulo" value="${f.c1 || ''}"><input class="inp" id="mc2" type="number" min="1" placeholder="Até o capítulo" value="${f.c2 || ''}"></div><input class="inp mt" id="mref" placeholder="Referência específica (opcional, ex.: Jo 15,1-17)" value="${esc(f.ref || '')}"></div>
+    <textarea class="inp mt" id="mnota" placeholder="Anotações (privadas)">${esc(f.nota || '')}</textarea><label class="mo-ck"><input type="checkbox" id="mmark"> Guardar a referência como marcador</label>`;
+  if (x.m === 'estudo_biblico' || x.m === 'estudo') return `<div class="glass card"><input class="inp" id="mt" placeholder="Título do estudo" value="${esc(f.t || '')}"><input class="inp mt" id="mtema" placeholder="Tema" value="${esc(f.tema || '')}"><input class="inp mt" id="mfont" placeholder="Fontes consultadas (livros, documentos, catecismo...)" value="${esc(f.fontes || '')}"><input class="inp mt" id="mrefs" placeholder="Referências bíblicas" value="${esc(f.refs || '')}"></div>
+    <textarea class="inp mt" id="mnota" rows="5" placeholder="Anotações livres (privadas)">${esc(f.txt || '')}</textarea><label class="btn b-ghost w mt" style="cursor:pointer">${ic('pin', 15)}${f.ph ? 'Trocar a foto das anotações' : 'Foto das minhas anotações'}<input type="file" accept="image/*" id="mph" hidden></label>${f.ph ? `<img data-ph="${f.ph}" alt="Foto das anotações" style="width:100%;border-radius:12px;margin-top:8px">` : ''}`;
+  if (x.m === 'leitura') { const LV = (D.livros || []).filter((l) => l.st !== 'lido'); return LV.length ? `<div class="glass card"><div class="xs mb">Livro</div><select class="inp" id="mlv">${LV.map((l) => `<option value="${l.id}" ${f.livro === l.id ? 'selected' : ''}>${esc(l.t)}${l.pt ? ` · pág. ${l.pa || 0}/${l.pt}` : ''}</option>`).join('')}</select><div style="display:flex;gap:8px;margin-top:8px"><input class="inp" id="mp1" type="number" placeholder="Página inicial" value="${f.p1 || ''}"><input class="inp" id="mp2" type="number" placeholder="Página final" value="${f.p2 || ''}"></div><input class="inp mt" id="mcap" placeholder="Capítulo (opcional)" value="${esc(f.cap || '')}"></div>
+    <textarea class="inp mt" id="mnota" placeholder="Reflexão (privada)">${esc(f.nota || '')}</textarea><textarea class="inp mt" id="mtrecho" placeholder="Trecho favorito, como está no livro (opcional)">${esc(f.trecho || '')}</textarea>` : `<div class="empty"><b>Nenhum livro em leitura</b><p class="sm">Cadastre o livro na sua estante e volte aqui.</p><button class="btn b-ghost b-sm mt" data-go="estante">Abrir Minha Estante</button></div>`; }
+  if (x.m === 'escrita') return `<textarea class="inp" id="mnota" rows="8" placeholder="Escreva o que está no seu coração. Vai só para o seu diário.">${esc(f.nota || '')}</textarea>`;
+  if (x.m === 'intercessao') return `<div class="glass card"><div class="xs mb">Por quem você está rezando?</div><input class="inp" id="mint" placeholder="Nome ou intenção (opcional)" value="${esc(f.int || '')}"><button class="lnk mt" id="mints">Ver minhas intenções</button></div>`;
+  return `<p class="ital" style="text-align:center;font-size:18px;opacity:.9;margin:16px 0">${x.m === 'silencio' ? 'Aquietai-vos e sabei que eu sou Deus. (Sl 46,11)' : 'Vinde, Espírito Santo, enchei os corações dos vossos fiéis.'}</p>`; };
+const ler = (v, x) => { const f = x.f; const g = (id) => { const e = $('#' + id, v); return e ? (e.type === 'checkbox' ? e.checked : e.value.trim()) : undefined; };
+  if (x.m === 'leitura_biblica') Object.assign(f, { l: g('ml'), c1: +g('mc1') || 0, c2: +g('mc2') || 0, ref: g('mref'), nota: g('mnota'), mark: g('mmark') });
+  else if (x.m === 'estudo_biblico' || x.m === 'estudo') Object.assign(f, { t: g('mt'), tema: g('mtema'), fontes: g('mfont'), refs: g('mrefs'), txt: g('mnota') });
+  else if (x.m === 'leitura') Object.assign(f, { livro: g('mlv'), p1: +g('mp1') || 0, p2: +g('mp2') || 0, cap: g('mcap'), nota: g('mnota'), trecho: g('mtrecho') });
+  else if (x.m === 'escrita') f.nota = g('mnota'); else if (x.m === 'intercessao') f.int = g('mint'); };
+const decorrido = (x) => x.acc + (x.run ? Date.now() - x.since : 0);
+route('momento', { amb: '#1a140c',
+  r: (p) => { const x = novo(p || {}); const [n, i, d] = MOD[x.m] || MOD.livre; let cena = ''; try { cena = A.cantinhoCena().replace('viewBox="0 0 360 480" width="100%"', 'viewBox="0 120 360 200" preserveAspectRatio="xMidYMid slice"'); } catch (e) {}
+    return `<div class="mo-topo"><span class="mo-cena">${cena}</span><span class="mo-veu"></span><button class="ib mo-back" data-back aria-label="Voltar">${ic('back')}</button><div class="mo-tt"><span class="xs">No meu cantinho</span><b>${n}</b><small>${d}</small></div></div>
+    <div class="mo-timer"><div><span class="xs">Temporizador (opcional)</span><b id="mtm">${fmt(decorrido(x))}</b></div><button class="btn ${x.run ? 'b-ghost' : 'b-cream'} b-sm" id="mtg">${ic(x.run ? 'pause' : 'play', 14, 2, 'currentColor')}${x.run ? 'Pausar' : decorrido(x) ? 'Continuar' : 'Iniciar'}</button></div>
+    ${campos(x)}
+    <div class="stack mt"><button class="btn b-gold w" id="mfim">${ic('check', 16, 2.4)}Concluir</button><button class="btn b-ghost w" id="mpausa">Pausar e continuar depois</button>${ORACAO.includes(x.m) ? `<button class="btn b-ghost w" id="mcont">${ic('eye', 15)}Modo contemplativo</button>` : ''}<button class="lnk" id="mdesc" style="margin:6px auto 0;display:block">Descartar este momento</button></div>
+    <p class="dep">${ic('shield', 14)} Anotações, estudos e intenções ficam só neste aparelho. Não é preciso escrever nem cronometrar para concluir.</p>`; },
+  m: (v, p) => { const s = S0(); const x = s.atual; if (!x) return;
+    const tm = $('#mtm', v); const iv = setInterval(() => { if (!tm.isConnected) return clearInterval(iv); tm.textContent = fmt(decorrido(x)); }, 500); FE.S.anims.push(() => clearInterval(iv));
+    $('#mtg', v).onclick = () => { ler(v, x); if (x.run) { x.acc += Date.now() - x.since; x.run = false; } else { x.run = true; x.since = Date.now(); } A.save(); render(''); };
+    const ph = $('#mph', v); if (ph) ph.onchange = () => { const f = ph.files[0]; if (!f) return; const r = new FileReader(); r.onload = async () => { const id = 'est_' + A.uid(); try { await A.phPut(id, r.result); ler(v, x); x.f.ph = id; A.save(); render(''); } catch (e) { toast('Não foi possível guardar a foto', 'x'); } }; r.readAsDataURL(f); };
+    const mi = $('#mints', v); if (mi) mi.onclick = () => A.intencoes();
+    const mc = $('#mcont', v); if (mc) mc.onclick = () => { ler(v, x); A.save(); go('cantcont'); };
+    $('#mpausa', v).onclick = () => { ler(v, x); if (x.run) { x.acc += Date.now() - x.since; x.run = false; } if (x.m.startsWith('estudo')) { salvaEstudo(x, false); s.atual = null; } A.save(); toast('Guardado. Retome pelo Cantinho quando quiser.', 'check'); back(); };
+    $('#mdesc', v).onclick = () => { s.atual = null; A.save(); back(); };
+    $('#mfim', v).onclick = () => { ler(v, x); if (x.run) { x.acc += Date.now() - x.since; x.run = false; } concluir(x); };
+  } });
+const salvaEstudo = (x, done) => { D.bib = D.bib || {}; D.bib.estudos = D.bib.estudos || []; const f = x.f; const min = Math.round(x.acc / 60000); let e = D.bib.estudos.find((q) => q.id === x.est);
+  if (!e) { e = { id: A.uid(), ts: Date.now(), tipo: x.m }; D.bib.estudos.unshift(e); x.est = e.id; }
+  Object.assign(e, { t: f.t || (x.m === 'estudo' ? 'Estudo espiritual' : 'Estudo bíblico'), tema: f.tema, fontes: f.fontes, refs: f.refs, txt: f.txt, ph: f.ph, done: !!done, min: (x.minBase || 0) + min, upd: Date.now() }); };
+// conclusão: atualiza cada sistema uma única vez por sessão (Tempo com Deus, Minha Bíblia, Estante, Diário, histórico)
+const concluir = (x) => { const s = S0(); const f = x.f; const min = Math.round(x.acc / 60000); let res = '';
+  if (x.m === 'leitura_biblica' && f.l && f.c1) { const a = Math.min(f.c1, f.c2 || f.c1), b = Math.max(f.c1, f.c2 || f.c1); const n = A.bibNCap(f.l); for (let c = a; c <= Math.min(b, n); c++) A.bibMarcar(f.l, c, 'Cantinho'); const bk = A.bibLivros.find((q) => q[0] === f.l); res = `${bk[1]} ${a}${b > a ? '-' + b : ''}`;
+    if (f.mark || f.nota) { D.bib.favs = D.bib.favs || []; D.bib.notas = D.bib.notas || []; if (f.mark) D.bib.favs.unshift({ id: A.uid(), ref: f.ref || res, txt: '', tag: 'Marcador', ts: Date.now() }); if (f.nota) D.bib.notas.unshift({ id: A.uid(), l: f.l, ref: f.ref || res, txt: f.nota, ts: Date.now() }); } }
+  if (x.m.startsWith('estudo')) { salvaEstudo(x, true); res = f.t || ''; }
+  if (x.m === 'leitura' && f.livro) { const l = (D.livros || []).find((q) => q.id === f.livro); if (l) { if (f.p2) l.pa = Math.max(l.pa || 0, f.p2); if (f.nota) l.refl = (l.refl ? l.refl + '\n\n' : '') + f.nota; if (f.trecho) { l.trechos = l.trechos || []; l.trechos.unshift({ t: f.trecho, p: f.p2 || '', ts: Date.now() }); if (!l.frase) l.frase = f.trecho; } l.tempo = (l.tempo || 0) + min; res = l.t; if (!A.doneToday('leitura')) A.registrar('leitura', { noToast: true }); } }
+  if (x.m === 'escrita' && f.nota) { D.diary.unshift({ id: A.uid(), ts: Date.now(), type: 'Cantinho', text: f.nota }); res = 'no diário'; }
+  if (x.m === 'intercessao' && f.int) res = f.int;
+  s.hist.unshift({ id: x.id, m: x.m, ts: Date.now(), min, res }); if (s.hist.length > 300) s.hist.length = 300; s.atual = null; A.save();
+  if (min >= 1 && !x.pontuado) { x.pontuado = 1; A.registrar('tempo', { min }); }
+  const pos = ORACAO.includes(x.m) || x.m === 'leitura_biblica';
+  if (pos) sheet(`<div class="h2">Obrigado por este momento</div><p class="sm">${min ? `${min} min · ` : ''}${esc((MOD[x.m] || MOD.livre)[0])}${res ? ' · ' + esc(res) : ''}</p><textarea class="inp" id="mrf" placeholder="Quer registrar uma reflexão? (opcional, vai para o diário)"></textarea><div class="stack mt"><button class="btn b-cream w" id="mrs">Guardar no diário</button><button class="btn b-ghost w" id="mrx">Só encerrar</button></div>`, (sh) => { $('#mrs', sh).onclick = () => { const t = $('#mrf', sh).value.trim(); if (t) { D.diary.unshift({ id: A.uid(), ts: Date.now(), type: (MOD[x.m] || MOD.livre)[0], text: t }); A.save(); } closeSheet(true); back(); }; $('#mrx', sh).onclick = () => { closeSheet(true); back(); }; });
+  else { toast('Momento concluído', 'check'); back(); } };
+const st = document.createElement('style'); st.textContent = `
+.mo-grade{display:grid;grid-template-columns:repeat(3,1fr);gap:7px}
+.mo-b{display:flex;flex-direction:column;align-items:center;gap:5px;padding:10px 4px 9px;border-radius:15px;text-align:center;color:var(--ink);cursor:pointer;border:1px solid rgba(243,219,152,.12);background:radial-gradient(circle at 50% 20%,rgba(255,214,140,.12),transparent 60%),linear-gradient(170deg,#2a2014,#120d07);transition:transform .25s cubic-bezier(.3,1.5,.4,1)}
+.mo-b:active{transform:scale(.94)}.mo-b span{width:32px;height:32px;border-radius:50%;display:grid;place-items:center;color:#f3db98;background:rgba(243,219,152,.1)}.mo-b b{font-size:11.5px;line-height:1.2}
+.mo-r{display:flex;align-items:center;gap:10px;width:100%;margin-bottom:6px;padding:9px 12px;border-radius:14px;text-align:left;color:var(--ink);cursor:pointer;border:1px solid rgba(243,219,152,.18);background:linear-gradient(100deg,rgba(243,219,152,.08),rgba(243,219,152,.02))}.mo-r .lx{flex:1;min-width:0}.mo-r .lx b{display:block;font-size:13.5px}.mo-r .lx span{display:block;font-size:11.5px;color:rgba(255,255,255,.62)}
+.mo-esp{display:grid;grid-template-columns:1fr 1fr;gap:6px}.mo-esp button{display:flex;align-items:center;gap:8px;padding:10px 12px;border-radius:13px;font-size:12.5px;text-align:left;color:var(--ink);cursor:pointer;border:1px solid rgba(255,255,255,.07);background:rgba(255,255,255,.03)}.mo-esp svg{color:#f3db98;flex:none}
+.mo-topo{position:relative;height:150px;margin:-6px -16px 12px;overflow:hidden}.mo-cena svg{position:absolute;inset:0;width:100%;height:100%}.mo-veu{position:absolute;inset:0;background:linear-gradient(180deg,rgba(14,9,4,.2),rgba(14,9,4,.92))}
+.mo-back{position:absolute!important;top:calc(var(--st,0px) + 8px);left:12px}.mo-tt{position:absolute;left:16px;bottom:12px}.mo-tt b{display:block;font:600 24px var(--ed);color:#f7e4ad}.mo-tt small{font-size:12px;color:rgba(255,255,255,.7)}
+.mo-timer{display:flex;align-items:center;justify-content:space-between;padding:10px 14px;margin-bottom:10px;border-radius:16px;border:1px solid rgba(255,255,255,.08);background:rgba(255,255,255,.03)}.mo-timer b{display:block;font:600 26px var(--ed);font-variant-numeric:tabular-nums}
+.mo-ck{display:flex;gap:8px;align-items:center;margin-top:8px;font-size:13px;color:rgba(255,255,255,.75)}`;
+document.head.appendChild(st);
+// integra as seções ao Cantinho existente, sem tirar nada do que ele já tinha
+{ const cr = FE.R.cantinho; if (cr && !cr._viver) { const r0 = cr.r, m0 = cr.m; cr.r = (p) => { let h = r0(p); const i = h.indexOf('<div class="between mt"><span class="sm" style="margin:0">Luz acompanha'); const j = h.indexOf('<p class="dep">');
+  if (i > -1) h = h.slice(0, i) + A.cantSecoes() + '<div class="sec"><b>Meu ambiente</b><span class="xs">luz, som e efeitos</span></div>' + h.slice(i); else h += A.cantSecoes();
+  const j2 = h.indexOf('<p class="dep">'); h = j2 > -1 ? h.slice(0, j2) + A.cantMeuEspaco() + h.slice(j2) : h + A.cantMeuEspaco(); return h; };
+  cr.m = (v, p) => { if (m0) m0(v, p); A.cantMount(v); }; cr._viver = 1; } }
+}
+
+/* ===== Novenas em 4 estados: em andamento, disponíveis agora, próximas e concluídas (+ devoção livre fora da data) ===== */
+{
+const A = FE.APP; const { D } = A; const { esc, ic, toast, $, $$, route, render, go } = FE;
+const COMUNIDADE = ['espirito', 'agostinho', 'catarina'];
+const N0 = () => { D.nov.dev = D.nov.dev || {}; D.nov.devDone = D.nov.devDone || []; D.novFav = D.novFav || []; D.novAviso = D.novAviso || []; };
+const premio = (n) => A.allSkins().find((s) => s.it[2] === 'nov:' + n[0]);
+const premioArte = (sk, s = 24) => (A.COMP[sk.id] ? A.svgSym(sk.id, s) : A.fogoMini(s, { cor: sk.id }));
+const COR = { star: ['#3a5a9a', '#0c1630'], heart: ['#9a2a3a', '#2a0a10'], leaf: ['#2a7a4a', '#08200f'], dove: ['#c9a54a', '#2a2008'], crown: ['#a07a2a', '#241806'], shield: ['#4a5a8a', '#0e1224'], book: ['#7a4a2a', '#1e0f06'], anchor: ['#2a5a7a', '#081620'], sun: ['#c08a2a', '#2a1a06'] };
+// emblema da novena: nove contas em volta do símbolo, acesas conforme os dias rezados
+const emblema = (n, dias = 0, s = 54) => { const [c1, c2] = COR[n[2]] || COR.star; return `<span class="nv-em" style="width:${s}px;height:${s}px;background:radial-gradient(circle at 35% 30%,${c1},${c2})"><svg viewBox="0 0 54 54" width="${s}" height="${s}">${Array.from({ length: 9 }, (_, i) => { const a = -Math.PI / 2 + i * 2 * Math.PI / 9; return `<circle cx="${(27 + Math.cos(a) * 21).toFixed(1)}" cy="${(27 + Math.sin(a) * 21).toFixed(1)}" r="2.6" fill="${i < dias ? '#f7e4ad' : 'rgba(247,228,173,.25)'}"/>`; }).join('')}</svg><span class="nv-ic">${ic(n[2], s * 0.36)}</span></span>`; };
+const data = (d) => d.toLocaleDateString('pt-BR', { day: 'numeric', month: 'long' });
+const estado = () => { N0(); const L = A.NOV.map((n) => ({ n, w: A.novWin(n) })).filter((x) => x.w);
+  const and = [], disp = [], prox = [];
+  L.forEach((x) => { if (x.w.open) { const pr = D.nov.prog[x.w.key]; if (pr && pr.day >= 9) return; (pr && pr.day > 0 ? and : disp).push(x); } else prox.push(x); });
+  Object.entries(D.nov.dev).forEach(([id, pr]) => { const n = A.NOVM[id]; if (n && pr.day > 0 && pr.day < 9) and.push({ n, dev: pr }); });
+  prox.sort((a, b) => a.w.start - b.w.start); return { and, disp, prox }; };
+A.novEstado = estado;
+route('novenas', { amb: '#2a2008',
+  r: (p) => { const { and, disp, prox } = estado(); const fav = new Set(D.novFav); const sec = (p && p.sec) || 'agora';
+    const conc = [...D.nov.done.map((d) => ({ ...d, dev: false })), ...D.nov.devDone.map((d) => ({ ...d, dev: true }))].sort((a, b) => b.ts - a.ts);
+    const avisoAberto = disp.filter((x) => D.novAviso.includes(x.n[0]));
+    const cAnd = (x) => { const pr = x.dev || D.nov.prog[x.w.key]; const hoje = pr.last === A.dkey(); return `<div class="nv-card nv-and">${emblema(x.n, pr.day)}<div class="nv-tx"><span class="xs">${x.dev ? 'Por devoção' : `Festa ${data(x.w.feast)}`}</span><b>${esc(x.n[1])}</b><div class="bar" style="margin:6px 0"><i style="width:${pr.day / 9 * 100}%"></i></div><span class="xs">${pr.day} de 9 dias${hoje ? ' · hoje já rezado' : ''}</span></div><button class="btn ${hoje ? 'b-ghost' : 'b-gold'} b-sm" data-go="novena" data-p='${JSON.stringify(x.dev ? { id: x.n[0], dev: 1 } : { id: x.n[0] })}'>${hoje ? 'Ver' : `Dia ${pr.day + 1}`}</button></div>`; };
+    const cDisp = (x) => { const sk = premio(x.n); return `<div class="nv-card nv-disp">${emblema(x.n)}<div class="nv-tx"><span class="xs">Aberta até ${data(x.w.feast)}${COMUNIDADE.includes(x.n[0]) ? ' · da Comunidade' : ''}</span><b>${esc(x.n[1])}</b><small>${esc(x.n[5])}</small>${sk ? `<span class="nv-pr">${premioArte(sk, 16)} Prêmio: ${esc(sk.n)}</span>` : ''}${x.w.day > 1 ? `<span class="xs">Começou há ${x.w.day - 1} dia(s): você pode rezar um dia por vez até a festa.</span>` : ''}</div><button class="btn b-gold b-sm" data-go="novena" data-p='${JSON.stringify({ id: x.n[0] })}'>Começar</button></div>`; };
+    const cProx = (x) => { const sk = premio(x.n); const f = fav.has(x.n[0]), av = D.novAviso.includes(x.n[0]); return `<div class="nv-card nv-prox">${emblema(x.n)}<div class="nv-tx"><span class="xs">Abre em ${x.w.start.toLocaleDateString('pt-BR', { day: 'numeric', month: 'short' })} · festa ${data(x.w.feast)}</span><b>${esc(x.n[1])}</b><small>${esc(x.n[5])}</small>${sk ? `<span class="nv-pr">${premioArte(sk, 16)} Prêmio: ${esc(sk.n)}</span>` : ''}<span class="nv-acts"><button data-fav="${x.n[0]}" class="${f ? 'on' : ''}">${ic('heart', 13, 2, f ? 'currentColor' : 'none')}${f ? 'Favorita' : 'Favoritar'}</button><button data-av="${x.n[0]}" class="${av ? 'on' : ''}">${ic('bell', 13)}${av ? 'Vou lembrar' : 'Lembrar'}</button><button data-dev="${x.n[0]}">${ic('hands', 13)}Rezar por devoção</button></span></div><span class="nv-cd"><b>${x.w.inDays}</b><small>${x.w.inDays === 1 ? 'dia' : 'dias'}</small></span></div>`; };
+    const ab = [['agora', `Agora${and.length + disp.length ? ` · ${and.length + disp.length}` : ''}`], ['prox', `Próximas · ${prox.length}`], ['conc', `Concluídas · ${conc.length}`], ['sug', 'Sugerir']];
+    let corpo = '';
+    if (sec === 'agora') corpo = `${avisoAberto.length ? `<div class="nv-aviso">${ic('bell', 15)}<span>Abriu a novena que você pediu para lembrar: <b>${avisoAberto.map((x) => esc(x.n[1])).join(', ')}</b></span></div>` : ''}
+      <div class="sec"><b>Em andamento</b></div>${and.map(cAnd).join('') || '<p class="sm">Nenhuma novena em andamento. Comece uma das disponíveis.</p>'}
+      <div class="sec"><b>Disponíveis agora</b><span class="xs">você escolhe começar</span></div>${disp.map(cDisp).join('') || `<div class="glass card" style="text-align:center"><b>Nenhuma novena aberta hoje</b><div class="sm">A próxima abre em ${prox[0] ? `${prox[0].w.inDays} dia(s): ${esc(prox[0].n[1])}` : '...'}.</div></div>`}`;
+    else if (sec === 'prox') corpo = `<p class="sm">As novenas seguem o calendário: abrem nos 9 dias antes da festa. Elas não somem daqui: no tempo certo passam para “Disponíveis”.</p>${prox.filter((x) => fav.has(x.n[0])).length ? `<div class="sec"><b>Minhas favoritas</b></div>${prox.filter((x) => fav.has(x.n[0])).map(cProx).join('')}<div class="sec"><b>Todas</b></div>` : ''}${prox.filter((x) => !fav.has(x.n[0])).map(cProx).join('')}<p class="xs mt">“Lembrar” mostra um aviso aqui no app quando a novena abrir. Notificações no celular ainda não são suportadas nesta versão.</p>`;
+    else if (sec === 'conc') corpo = conc.length ? conc.map((c) => { const n = A.NOVM[c.id]; if (!n) return ''; const sk = !c.dev && premio(n); return `<div class="nv-card nv-conc">${emblema(n, 9)}<div class="nv-tx"><span class="xs">${c.dev ? 'Por devoção' : 'No tempo da festa'} · concluída em ${new Date(c.ts).toLocaleDateString('pt-BR')}</span><b>${esc(n[1])}</b>${sk ? `<span class="nv-pr">${premioArte(sk, 16)} ${esc(sk.n)} conquistado</span>` : ''}</div>${ic('check', 18, 2.4)}</div>`; }).join('') : '<div class="empty"><b>Nenhuma novena concluída ainda</b><p class="sm">Quando você terminar os 9 dias, ela aparece aqui com a data e o prêmio.</p></div>';
+    else corpo = `<div class="glass card"><p class="sm" style="margin-top:0">É devoto de algum santo que não está aqui? Sugira, e o grupo pode adicionar.</p><input class="inp" id="sgs" placeholder="Santo ou devoção"><textarea class="inp mt" id="sgw" placeholder="Por que você é devoto? (opcional)"></textarea><div class="stack mt"><button class="btn b-cream w" id="sgsv">Guardar sugestão</button><button class="btn b-ghost w" id="sgwa">Enviar pelo WhatsApp</button></div></div>${(D.sugs || []).length ? `<div class="sec"><b>Minhas sugestões</b></div>${D.sugs.map((s) => `<div class="li" style="cursor:default"><span class="ico">${ic('star', 15)}</span><span class="lx"><b>${esc(s.s)}</b><span>${esc(s.w || '')}</span></span></div>`).join('')}` : ''}`;
+    return `${A.hd('Novenas', 'Nove dias de oração perseverante')}<div class="hs mb">${ab.map(([k, n]) => `<button class="ac ${sec === k ? 'on' : ''}" data-sec="${k}">${n}</button>`).join('')}</div>${corpo}`; },
+  m: (v) => { N0();
+    $$('[data-sec]', v).forEach((b) => b.onclick = () => A.setP({ sec: b.dataset.sec }));
+    $$('[data-fav]', v).forEach((b) => b.onclick = () => { const k = b.dataset.fav; D.novFav = D.novFav.includes(k) ? D.novFav.filter((x) => x !== k) : [...D.novFav, k]; A.save(); render(''); });
+    $$('[data-av]', v).forEach((b) => b.onclick = () => { const k = b.dataset.av; const on = D.novAviso.includes(k); D.novAviso = on ? D.novAviso.filter((x) => x !== k) : [...D.novAviso, k]; A.save(); if (!on) toast('Vou mostrar um aviso aqui quando abrir', 'bell'); render(''); });
+    $$('[data-dev]', v).forEach((b) => b.onclick = () => go('novena', { id: b.dataset.dev, dev: 1 }));
+    const sv = $('#sgsv', v); if (sv) { const get = () => ({ s: $('#sgs', v).value.trim(), w: $('#sgw', v).value.trim() }); sv.onclick = () => { const g = get(); if (!g.s) return; D.sugs.push({ ...g, ts: Date.now() }); A.save(); toast('Sugestão guardada'); render(''); }; $('#sgwa', v).onclick = () => { const g = get(); if (!g.s) { toast('Escreva o santo primeiro', 'pen'); return; } window.open('https://wa.me/?text=' + encodeURIComponent(`Sugestão de novena para o app Filhos da Esperança: ${g.s}${g.w ? ' — ' + g.w : ''}`), '_blank'); }; }
+  } });
+// novena por devoção: qualquer novena, fora da data, sem prêmio de calendário (que continua só no tempo da festa)
+{ const nr = FE.R.novena; const r0 = nr.r, m0 = nr.m;
+  nr.r = (p) => { N0(); if (!p || !p.dev) { const n = A.NOVM[p && p.id]; const w = n && A.novWin(n); if (n && w && !w.open) return `${A.hd(n[1])}<div class="empty">${emblema(n, 0, 72)}<b style="margin-top:10px">Esta novena abre em ${w.inDays} dia(s)</b><p class="sm">No calendário, ela acontece nos 9 dias antes da festa (${data(w.feast)}). Se quiser, você pode rezá-la agora por devoção.</p><button class="btn b-gold b-sm mt" data-go="novena" data-p='${JSON.stringify({ id: n[0], dev: 1 })}'>Rezar por devoção</button></div>`; return r0(p); }
+    const N = A.NOVM[p.id]; if (!N) return r0({}); const pr = D.nov.dev[N[0]] || { day: 0, last: null }; const hoje = pr.last === A.dkey(); const day = pr.day;
+    return `${A.hd(N[1], `Por devoção · dia ${Math.min(9, day + (hoje ? 0 : 1))} de 9`)}
+    <div style="display:flex;gap:5px;margin-bottom:16px">${Array.from({ length: 9 }, (_, k) => `<span style="flex:1;height:6px;border-radius:3px;background:${k < day ? '#2FA36F' : k === day && !hoje ? 'var(--gold2)' : 'rgba(246,238,223,.15)'}"></span>`).join('')}</div>
+    ${hoje ? `<div class="empty"><div class="eo">${ic('check', 26, 2.4)}</div><b>Dia ${day} rezado</b><p class="sm">Volte amanhã para o dia ${day + 1}.</p></div>` : `<div class="glass card" style="text-align:center"><div class="xs">Dia ${day + 1}</div><div class="ital" style="font-size:22px;line-height:1.3;margin:10px 0">${esc(A.novDay(N, day))}</div></div>
+    <div class="glass card mt"><div class="xs">Reze</div><p class="ital" style="margin:6px 0">${esc(N[6])}</p><p class="sm" style="margin:0">Pai-Nosso, Ave-Maria e Glória, com a sua intenção.</p></div>
+    <textarea class="inp mt" id="nint" placeholder="Sua intenção (opcional, fica no diário)"></textarea><button class="btn b-gold w mt" id="ndev">${ic('check', 16, 2.4)}Rezei o dia ${day + 1} · +10</button>
+    <p class="xs mt" style="text-align:center">Os prêmios exclusivos ficam para a novena rezada no tempo da festa.</p>`}`; };
+  nr.m = (v, p) => { if (!p || !p.dev) return m0 && m0(v, p); const b = $('#ndev', v); if (!b) return; const t0 = Date.now();
+    b.onclick = () => { if (Date.now() - t0 < 40000) { toast('Reze com calma antes de marcar 🙏', 'hands'); return; } const N = A.NOVM[p.id]; const pr = D.nov.dev[N[0]] || (D.nov.dev[N[0]] = { day: 0, last: null });
+      const tx = $('#nint', v).value.trim(); if (tx) D.diary.unshift({ id: A.uid(), ts: Date.now(), type: 'Novena', text: `${N[1]} (devoção) · dia ${pr.day + 1}: ${tx}` });
+      pr.day++; pr.last = A.dkey(); if (pr.day >= 9) { D.nov.devDone.push({ id: N[0], ts: Date.now() }); delete D.nov.dev[N[0]]; } A.save(); A.registrar('novena', { noToast: pr.day >= 9 }); if (pr.day >= 9) toast('Novena concluída!', 'star'); render('v-fade'); }; }; }
+const st = document.createElement('style'); st.textContent = `
+.nv-card{display:flex;align-items:center;gap:10px;margin-bottom:8px;padding:10px 12px;border-radius:18px;border:1px solid rgba(255,255,255,.08);background:linear-gradient(150deg,#2a2414,#100d07)}
+.nv-tx{flex:1;min-width:0}.nv-tx b{display:block;font:600 15px var(--ed)}.nv-tx small{display:block;font-size:11.5px;line-height:1.35;color:rgba(255,255,255,.65);margin-top:2px}
+.nv-em{position:relative;flex:none;display:grid;place-items:center;border-radius:50%;box-shadow:inset 0 1px 0 rgba(255,255,255,.2),0 4px 10px rgba(0,0,0,.4)}.nv-em svg{position:absolute;inset:0}.nv-ic{position:relative;color:#f7e4ad;display:grid}
+.nv-and{border-color:rgba(127,224,168,.3);background:linear-gradient(150deg,#163a2a,#07150e)}.nv-disp{border-color:rgba(243,219,152,.3)}
+.nv-prox{opacity:.92;background:linear-gradient(150deg,#1e1e24,#0b0b10)}.nv-prox .nv-em{filter:grayscale(.55) brightness(.85)}
+.nv-cd{flex:none;display:flex;flex-direction:column;align-items:center;min-width:44px;padding:6px 4px;border-radius:12px;background:rgba(255,255,255,.05)}.nv-cd b{font:600 20px var(--ed);color:#f3db98}.nv-cd small{font-size:10px;color:rgba(255,255,255,.6)}
+.nv-pr{display:inline-flex;align-items:center;gap:5px;margin-top:5px;font-size:11px;color:var(--gold2)}
+.nv-acts{display:flex;flex-wrap:wrap;gap:5px;margin-top:7px}.nv-acts button{display:inline-flex;align-items:center;gap:4px;padding:4px 9px;border-radius:999px;font-size:11px;color:rgba(255,255,255,.8);cursor:pointer;border:1px solid rgba(255,255,255,.12);background:rgba(255,255,255,.04)}.nv-acts button.on{color:#f3db98;border-color:rgba(243,219,152,.45)}
+.nv-conc{border-color:rgba(127,224,168,.2)}.nv-conc>svg{color:#7fe0a8;flex:none}
+.nv-aviso{display:flex;gap:8px;align-items:center;margin-bottom:6px;padding:10px 12px;border-radius:14px;font-size:13px;color:#1b1305;background:linear-gradient(135deg,#f7e4ad,#c9a54a)}`;
+document.head.appendChild(st);
+}
+
+/* ===== Minha rotina espiritual: hábitos do próprio integrante, com marcas reais (substitui a versão de demonstração) ===== */
+{
+const A = FE.APP; const { D } = A; const { esc, ic, sheet, closeSheet, toast, $, $$, route, render } = FE;
+// hábitos sugeridos: cada um pode reconhecer sozinho um registro feito no app (k = chave do registro)
+const SUG = [['Oração da manhã', 'sun', ''], ['Santo Terço', 'rosary', 'terco'], ['Leitura bíblica', 'bible', '@bib'], ['Evangelho do dia', 'book', 'evangelho'], ['Santa Missa', 'church', 'missa'], ['Tempo com Deus', 'timer', 'tempo'], ['Lectio Divina', 'bible', 'lectio'], ['Leitura espiritual', 'book', 'leitura'], ['Adoração', 'sun', 'adoracao'], ['Exame da noite', 'moon', ''], ['Jejum', 'leaf', 'jejum'], ['Obra de caridade', 'heart', 'caridade']];
+const R = () => { D.rot = D.rot || { habs: null, marks: {} }; if (!D.rot.habs) D.rot.habs = [0, 1, 2, 5, 9].map((i) => ({ id: A.uid(), n: SUG[i][0], i: SUG[i][1], k: SUG[i][2], dias: [0, 1, 2, 3, 4, 5, 6] })); return D.rot; };
+const dk = (d) => A.dkey(d); const DAY = 864e5;
+const auto = (h, d) => { if (!h.k) return false; const key = dk(d); if (h.k === '@bib') return ((D.bib && D.bib.hist) || []).some((x) => dk(new Date(x.ts)) === key); return D.log.some((l) => l.k === h.k && l.d === key); };
+const feito = (h, d) => !!(R().marks[dk(d)] || {})[h.id] || auto(h, d);
+const previsto = (h, d) => h.dias.includes(new Date(d).getDay());
+// semana corrente (domingo a sábado) com o que foi realmente vivido em cada dia
+A.rotSemana = () => { const r = R(); const hoje = new Date(); hoje.setHours(12, 0, 0, 0); const ini = new Date(hoje - hoje.getDay() * DAY);
+  return Array.from({ length: 7 }, (_, i) => { const d = new Date(+ini + i * DAY); const pv = r.habs.filter((h) => previsto(h, d)); const ok = pv.filter((h) => feito(h, d)).length; return { d, hoje: i === hoje.getDay(), fut: d > hoje, pv: pv.length, ok }; }); };
+A.rotHoje = () => { const r = R(); const d = new Date(); const pv = r.habs.filter((h) => previsto(h, d)); return { pv: pv.length, ok: pv.filter((h) => feito(h, d)).length }; };
+const DS = ['D', 'S', 'T', 'Q', 'Q', 'S', 'S'];
+route('rotina', { amb: '#163a2a',
+  r: (p) => { const r = R(); const mode = (p && p.mode) || 'semana'; const sem = A.rotSemana(); const hoje = new Date();
+    const linhaSem = (h) => `<div class="ro-h"><span class="ico" style="width:30px;height:30px">${ic(h.i, 14)}</span><b>${esc(h.n)}</b><span class="ro-d">${sem.map((s, di) => { const pv = previsto(h, s.d); const ok = pv && feito(h, s.d); const au = ok && auto(h, s.d) && !(r.marks[dk(s.d)] || {})[h.id]; return `<button data-mk="${h.id}|${dk(s.d)}" class="${ok ? 'on' : ''} ${pv ? '' : 'off'} ${s.hoje ? 'hj' : ''}" ${s.fut || !pv ? 'disabled' : ''} aria-label="${esc(h.n)} ${DS[di]}">${ok ? (au ? '•' : '✓') : ''}</button>`; }).join('')}</span></div>`;
+    const mes = () => { const y = hoje.getFullYear(), m = hoje.getMonth(); const n = new Date(y, m + 1, 0).getDate(); const off = new Date(y, m, 1).getDay();
+      return `<div class="xs mb" style="text-align:center">${hoje.toLocaleDateString('pt-BR', { month: 'long', year: 'numeric' })}</div><div class="ro-mes">${DS.map((d) => `<span class="xs">${d}</span>`).join('')}${'<i></i>'.repeat(off)}${Array.from({ length: n }, (_, i) => { const d = new Date(y, m, i + 1, 12); const pv = r.habs.filter((h) => previsto(h, d)); const ok = d <= hoje ? pv.filter((h) => feito(h, d)).length : 0; const lv = pv.length ? ok / pv.length : 0; return `<i style="background:rgba(47,163,111,${d > hoje ? 0.03 : 0.08 + lv * 0.82})" title="${ok}/${pv.length}">${i + 1}</i>`; }).join('')}</div><div class="between xs mt"><span>Menos</span><span>Mais hábitos vividos</span></div>`; };
+    const lista = r.habs.map((h) => `<button class="li" data-ed="${h.id}"><span class="ico">${ic(h.i, 16)}</span><span class="lx"><b>${esc(h.n)}</b><span>${h.dias.length === 7 ? 'Todos os dias' : h.dias.map((d) => DS[d]).join(' ')}${h.k ? ' · reconhece o registro no app' : ''}</span></span>${ic('pen', 14)}</button>`).join('');
+    const hj = A.rotHoje();
+    return `${A.hd('Minha rotina', 'Hábitos escolhidos por você, sem culpa')}
+    <div class="seg mb" id="rseg">${[['lista', 'Hábitos'], ['semana', 'Semana'], ['mes', 'Mês']].map(([k, l]) => `<button class="${mode === k ? 'on' : ''}" data-m="${k}">${l}</button>`).join('')}</div>
+    ${mode !== 'lista' ? `<div class="glass card mb between"><span class="sm" style="margin:0">Hoje</span><b>${hj.ok} de ${hj.pv} ${hj.pv === 1 ? 'hábito' : 'hábitos'}</b></div>` : ''}
+    <div class="glass card">${mode === 'semana' ? `<div class="ro-h ro-top"><span></span><span></span><span class="ro-d">${sem.map((s, i) => `<span class="${s.hoje ? 'hj' : ''}">${DS[i]}</span>`).join('')}</span></div>${r.habs.map(linhaSem).join('') || '<p class="sm">Nenhum hábito ainda.</p>'}<p class="xs mt">✓ marcado por você · • reconhecido de um registro feito no app</p>` : mode === 'mes' ? mes() : lista || '<p class="sm">Nenhum hábito ainda.</p>'}</div>
+    <button class="btn b-gold w mt" id="radd">${ic('plus', 15)}Novo hábito</button>
+    <div class="glass card mt" style="display:flex;gap:12px;align-items:center"><span class="ico">${ic('seed', 18)}</span><div><b>Recomeçar faz parte</b><div class="sm">Dias em branco não apagam nada. Escolha um hábito pequeno para hoje.</div></div></div>`; },
+  m: (v, p) => { const r = R();
+    $$('#rseg button', v).forEach((b) => b.onclick = () => A.setP({ mode: b.dataset.m }));
+    $$('[data-mk]', v).forEach((b) => b.onclick = () => { const [id, d] = b.dataset.mk.split('|'); r.marks[d] = r.marks[d] || {}; const h = r.habs.find((x) => x.id === id); const dt = new Date(d + 'T12:00');
+      if (r.marks[d][id]) delete r.marks[d][id]; else if (auto(h, dt)) { toast('Este dia já vem do registro feito no app', 'check'); return; } else r.marks[d][id] = 1; A.save(); FE.buzz(8); render(''); });
+    const form = (h) => { const novo = !h; h = h || { id: A.uid(), n: '', i: 'sparkle', k: '', dias: [0, 1, 2, 3, 4, 5, 6] }; const dias = new Set(h.dias);
+      sheet(`<div class="h2">${novo ? 'Novo hábito' : 'Editar hábito'}</div><div class="wrap mb">${SUG.map((s, i) => `<button class="ac" data-sg="${i}">${s[0]}</button>`).join('')}</div><input class="inp" id="hn" placeholder="Nome do hábito" value="${esc(h.n)}"><div class="xs mt mb">Em quais dias</div><div class="wrap">${DS.map((d, i) => `<button class="ac ${dias.has(i) ? 'on' : ''}" data-dia="${i}">${['Dom', 'Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb'][i]}</button>`).join('')}</div><button class="btn b-gold w mt" id="hs">Salvar</button>${novo ? '' : '<button class="btn b-ghost w mt" id="hx">Remover hábito</button>'}`, (s) => {
+        let k = h.k, ico = h.i; $$('[data-sg]', s).forEach((b) => b.onclick = () => { const g = SUG[+b.dataset.sg]; $('#hn', s).value = g[0]; ico = g[1]; k = g[2]; });
+        $$('[data-dia]', s).forEach((b) => b.onclick = () => { const d = +b.dataset.dia; dias.has(d) ? dias.delete(d) : dias.add(d); b.classList.toggle('on'); });
+        $('#hs', s).onclick = () => { const n = $('#hn', s).value.trim(); if (!n || !dias.size) { toast('Dê um nome e escolha os dias', 'pen'); return; } const g = SUG.find((x) => x[0] === n); Object.assign(h, { n, i: g ? g[1] : ico, k: g ? g[2] : (n === h.n ? k : ''), dias: [...dias].sort() }); if (novo) r.habs.push(h); A.save(); closeSheet(true); render(''); };
+        const x = $('#hx', s); if (x) x.onclick = () => { r.habs = r.habs.filter((y) => y.id !== h.id); A.save(); closeSheet(true); render(''); }; }); };
+    $('#radd', v).onclick = () => form(null); $$('[data-ed]', v).forEach((b) => b.onclick = () => form(r.habs.find((x) => x.id === b.dataset.ed)));
+  } });
+const st = document.createElement('style'); st.textContent = `
+.ro-h{display:grid;grid-template-columns:30px 1fr auto;align-items:center;gap:8px;padding:7px 0;border-bottom:1px solid var(--line)}.ro-h>b{font-size:13px}.ro-top{border:0;padding:0 0 2px}
+.ro-d{display:flex;gap:4px}.ro-d>*{width:24px;text-align:center}.ro-d span{font-size:10.5px;color:rgba(255,255,255,.55)}.ro-d span.hj{color:#f3db98;font-weight:700}
+.ro-d button{height:24px;border-radius:7px;font-size:11px;font-weight:700;color:#06140e;cursor:pointer;border:1px solid rgba(255,255,255,.12);background:rgba(255,255,255,.04)}.ro-d button.on{border-color:transparent;background:linear-gradient(150deg,#7fe0a8,#2FA36F)}.ro-d button.off{opacity:.25}.ro-d button.hj{box-shadow:0 0 0 1.5px #f3db98}.ro-d button:disabled{cursor:default}
+.ro-mes{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;text-align:center}.ro-mes i{display:grid;place-items:center;aspect-ratio:1;border-radius:7px;font-size:10.5px;font-style:normal;color:rgba(255,255,255,.75)}`;
+document.head.appendChild(st);
+}
+
 /* ===== Universo Espiritual reorganizado: "Vida Espiritual — Seu espaço com Deus." ===== */
 {
 const { $, $$, esc, ic, route, render, go } = FE;
@@ -8131,45 +8649,76 @@ const tercoMini = () => { try { const b = A.TB.bead; return `<span style="positi
 const capaDiario = () => { try { const c = (D.cads || [])[0]; return c ? A.DIARIO.capaHTML(c.c || c, 40, '') : ''; } catch (e) { return ''; } };
 const livroArte = (l) => { const c = A.lcor ? A.lcor(l.lc) : '#7a1f2b'; return `<svg viewBox="0 0 40 52" width="34" height="46"><rect x="8" y="3" width="26" height="46" rx="2" fill="${c}"/><rect x="8" y="3" width="5" height="46" fill="rgba(0,0,0,.28)"/><rect x="34" y="6" width="3" height="40" rx="1" fill="#f1e8d2"/><path d="M15 12h15M15 40h15" stroke="#e0bc5a" stroke-width="1.2"/><rect x="8" y="3" width="26" height="46" rx="2" fill="url(#veBk)"/><defs><linearGradient id="veBk" x1="0" x2="1"><stop offset="0" stop-color="#fff" stop-opacity=".18"/><stop offset=".4" stop-color="#fff" stop-opacity="0"/></linearGradient></defs></svg>`; };
 
-// ---------- seções ----------
-const s01 = () => { const sc = cantinhoPrev(); const acesas = Object.keys((D.cant || {}).acesas || {}).length > 0;
-  return `<button class="ve-cant" data-go="cantinho" aria-label="Abrir o Cantinho de Oração"><span class="ve-cant-cena">${sc}</span><span class="ve-cant-veu"></span>
-    <span class="ve-cant-tx"><span class="xs">Seu cantinho</span><b>Cantinho de Oração</b><small>${acesas ? 'Velas acesas · entre e reze' : 'Entre, acenda as velas e reze'}</small></span><span class="ve-cant-go">${ic('next', 16)}</span></button>`; };
+// ---------- renders reais das personalizações ----------
+const cenaInteira = () => { try { return A.cantinhoCena().replace('aria-label="Cantinho de Oração"', 'aria-label="Seu Cantinho de Oração"'); } catch (e) { return ''; } };
+const estanteMini = (w = 120) => { const L = (D.livros || []).slice(-9); const cores = L.length ? L.map((l) => (A.lcor ? A.lcor(l.lc) : '#7a1f2b')) : []; let x = 6; const lombos = cores.map((c, i) => { const lw = 9 + (i * 7) % 5; const h = 30 + (i * 13) % 12; const r = `<rect x="${x}" y="${44 - h}" width="${lw}" height="${h}" rx="1.2" fill="${c}"/><rect x="${x}" y="${44 - h}" width="2" height="${h}" fill="rgba(0,0,0,.25)"/><path d="M${x + 2} ${48 - h}h${lw - 3}M${x + 2} ${40}h${lw - 3}" stroke="#e0bc5a" stroke-width=".7" opacity=".8"/>`; x += lw + 1; return r; }).join('');
+  return `<svg viewBox="0 0 120 56" width="${w}" height="${w * 56 / 120}" aria-hidden="true"><rect x="0" y="0" width="120" height="56" rx="4" fill="#2a180c"/><rect x="2" y="2" width="116" height="42" fill="#1a0f06"/>${lombos || '<text x="60" y="28" text-anchor="middle" font-size="8" fill="rgba(255,255,255,.4)">estante vazia</text>'}<rect x="0" y="44" width="120" height="6" fill="#6b4a2b"/><rect x="0" y="44" width="120" height="1.5" fill="#8a6238"/><rect x="0" y="50" width="120" height="6" fill="#3a2414"/></svg>`; };
+const diarioMini = () => { try { const C = (D.cads || []).slice(0, 3); return `<span class="ve-cads">${C.map((c, i) => `<span style="transform:translateX(${i * 13}px) rotate(${(i - 1) * 5}deg);z-index:${3 - i}">${A.DIARIO.capaHTML(c.c || c, 40, '')}</span>`).join('')}</span>`; } catch (e) { return ic('pen', 22); } };
+A.tercoMini = tercoMini; A.estanteMini = estanteMini; A.diarioMini = diarioMini;
 
-const s02 = () => { const hoje = A.tempoHoje ? A.tempoHoje() : 0; const nv = novAtiva(); const nab = novAberta(); const nT = A.count('terco'); const nL = A.count('lectio'); const nO = A.count('oracao');
+// ---------- seções ----------
+const sCant = () => { const sc = cenaInteira(); const a = A.cantinhoAtual ? A.cantinhoAtual() : null; const acesas = a && ((D.cant || {}).acesas || {})[a.id]; const nm = (D.sess && D.sess.hist || []).length; const pausa = D.sess && D.sess.atual;
+  return `<div class="ve-cant2"><span class="ve-cant2-fundo">${sc}</span><span class="ve-cant2-veu"></span>
+    <button class="ve-cant2-cena" data-go="cantinho" aria-label="Entrar no Cantinho de Oração">${sc}</button>
+    <span class="ve-cant2-tx"><span class="xs">${a ? esc(a.n) : 'Seu cantinho'}${acesas ? ' · velas acesas' : ''}</span><b>Meu Cantinho de Oração</b><small>Um espaço reservado para você e Deus.</small>${pausa ? `<span class="ve-pill">${ic('pause', 11, 2, 'currentColor')}Um momento pausado</span>` : nm ? `<span class="ve-pill">${nm} ${nm === 1 ? 'momento vivido' : 'momentos vividos'}</span>` : ''}
+    <span class="ve-cant2-bt"><button class="btn b-gold b-sm" data-go="cantinho">${ic('fire2', 14)}Entrar</button><button class="btn b-ghost b-sm" data-go="cantedit">${ic('sparkle', 14)}Personalizar</button></span></span></div>`; };
+
+const sMomentos = () => { const hoje = A.tempoHoje ? A.tempoHoje() : 0; const ne = A.novEstado ? A.novEstado() : { and: [], disp: [], prox: [] }; const nv = ne.and[0]; const nT = A.count('terco'); const nL = A.count('lectio'); const nO = A.count('oracao'); const dias = nv ? (nv.dev || D.nov.prog[nv.w.key]).day : 0;
   return `<div class="sec"><b>Momentos com Deus</b></div>
   <button class="ve-tempo" data-go="tempo"><svg class="ve-relogio" viewBox="0 0 60 60" width="54" height="54" aria-hidden="true"><circle cx="30" cy="32" r="22" fill="rgba(160,255,200,.08)" stroke="#8fe0b0" stroke-width="1.6"/><circle class="ve-resp" cx="30" cy="32" r="13" fill="rgba(160,255,200,.28)"/><path class="ve-ponteiro" d="M30 32V17" stroke="#e8fff2" stroke-width="2.2" stroke-linecap="round"/><path d="M30 32l7 5" stroke="#e8fff2" stroke-width="2" stroke-linecap="round"/><path d="M25 7h10" stroke="#8fe0b0" stroke-width="2.4" stroke-linecap="round"/></svg>
     <span class="ve-tx"><b>Tempo com Deus</b><small>${hoje ? `${hoje} min hoje` : 'Oração, silêncio e intercessão'} · 1 pt por minuto</small></span><span class="ve-play">${ic('play', 14, 2, 'currentColor')}Começar</span></button>
   <div class="ve-g2">
-    <button class="ve-c ve-terco-c" data-go="terco"><span class="ve-art">${tercoMini()}</span><span class="ve-tx"><b>Terços</b><small>${nT ? plur(nT, 'terço rezado', 'terços rezados') : 'Seu terço equipado'}</small></span></button>
+    <button class="ve-c ve-terco-c" data-go="terco"><span class="ve-art">${tercoMini()}</span><span class="ve-tx"><b>Meus Terços</b><small>${nT ? plur(nT, 'terço rezado', 'terços rezados') : 'Seu terço equipado'}</small></span></button>
     <button class="ve-c ve-lectio" data-go="lectio"><span class="ve-art"><svg viewBox="0 0 44 44" width="40" height="40"><path d="M5 14q8.5-4 17 0v22q-8.5-4-17 0z" fill="#e8f4f2"/><path d="M39 14q-8.5-4-17 0v22q8.5-4 17 0z" fill="#d4ebe8"/><path d="M9 19h9M9 23h9M26 19h9M26 23h9M9 27h7M26 27h7" stroke="#3a7a80" stroke-width="1"/><circle class="ve-resp" cx="22" cy="9" r="3.2" fill="#bff3f6"/></svg></span><span class="ve-tx"><b>Lectio Divina</b><small>${nL ? plur(nL, 'Lectio feita', 'Lectios feitas') : 'Guiada em 6 passos'}</small></span></button>
-    <button class="ve-c ve-nov" data-go="novenas"><span class="ve-art"><svg viewBox="0 0 44 44" width="40" height="40">${Array.from({ length: 9 }, (_, i) => { const a = -Math.PI / 2 + i * 2 * Math.PI / 9; const on = nv && i < nv.dia; return `<circle cx="${(22 + Math.cos(a) * 15).toFixed(1)}" cy="${(22 + Math.sin(a) * 15).toFixed(1)}" r="3.1" fill="${on ? '#f3db98' : 'rgba(243,219,152,.22)'}"${on ? ' class="ve-acesa"' : ''}/>`; }).join('')}<path d="M22 15l2 5 5 .4-4 3.3 1.4 5-4.4-2.8-4.4 2.8 1.4-5-4-3.3 5-.4z" fill="#f3db98"/></svg></span><span class="ve-tx"><b>Novenas</b><small>${nv ? `${esc(nv.n[1])} · dia ${nv.dia} de 9` : nab.length ? `Aberta agora: ${esc(nab[0][1])}` : 'Calendário das novenas'}</small></span></button>
+    <button class="ve-c ve-nov" data-go="novenas"><span class="ve-art"><svg viewBox="0 0 44 44" width="40" height="40">${Array.from({ length: 9 }, (_, i) => { const a = -Math.PI / 2 + i * 2 * Math.PI / 9; const on = i < dias; return `<circle cx="${(22 + Math.cos(a) * 15).toFixed(1)}" cy="${(22 + Math.sin(a) * 15).toFixed(1)}" r="3.1" fill="${on ? '#f3db98' : 'rgba(243,219,152,.22)'}"${on ? ' class="ve-acesa"' : ''}/>`; }).join('')}<path d="M22 15l2 5 5 .4-4 3.3 1.4 5-4.4-2.8-4.4 2.8 1.4-5-4-3.3 5-.4z" fill="#f3db98"/></svg></span><span class="ve-tx"><b>Novenas</b><small>${nv ? `${esc(nv.n[1])} · dia ${dias} de 9` : ne.disp.length ? `${ne.disp.length} disponível agora` : ne.prox[0] ? `Próxima em ${ne.prox[0].w.inDays} dias` : 'Nove dias de oração'}</small></span></button>
     <button class="ve-c ve-orac" data-go="oracoes"><span class="ve-art"><svg viewBox="0 0 44 44" width="40" height="40"><rect x="10" y="6" width="24" height="32" rx="2" fill="#5a3a1a"/><rect x="12" y="8" width="20" height="28" rx="1" fill="none" stroke="#e0bc5a" stroke-width=".8"/><path d="M22 13v13M17 18h10" stroke="#e0bc5a" stroke-width="2"/><path d="M28 6v10l2-1.6 2 1.6V6" fill="#8a1f2b"/></svg></span><span class="ve-tx"><b>Orações</b><small>${nO ? plur(nO, 'rezada do livro', 'rezadas do livro') : 'Acervo de orações'}</small></span></button>
   </div>`; };
 
-const s03 = () => { const l = livroLendo(); let J = null; try { J = A.jornadaAtual(); } catch (e) {} const jf = J ? Object.keys((D.jorn || {})[J.id] || {}).length : 0; const nDi = (D.diary || []).length; const nPl = (D.plano || []).length;
+const sVida = () => { const l = livroLendo(); let J = null; try { J = A.jornadaAtual(); } catch (e) {} const jf = J ? Object.keys((D.jorn || {})[J.id] || {}).length : 0; const nDi = (D.diary || []).length; const nPl = (D.plano || []).length; const nL = (D.livros || []).length;
+  const sem = A.rotSemana ? A.rotSemana() : []; const hj = A.rotHoje ? A.rotHoje() : { ok: 0, pv: 0 }; const DS = ['D', 'S', 'T', 'Q', 'Q', 'S', 'S'];
   return `<div class="sec"><b>Minha vida espiritual</b></div>
-  <button class="ve-rot" data-go="rotina"><span class="ve-rot-dias">${['D', 'S', 'T', 'Q', 'Q', 'S', 'S'].map((d, i) => `<i class="${i === new Date().getDay() ? 'hoje' : ''}">${d}</i>`).join('')}</span><span class="ve-tx"><b>Minha Rotina</b><small>Organize seus hábitos do seu jeito, sem culpa</small></span>${ic('next', 15)}</button>
+  <button class="ve-rot2" data-go="rotina"><span class="ve-tx"><b>Minha rotina espiritual</b><small>${hj.pv ? `Hoje: ${hj.ok} de ${hj.pv} ${hj.pv === 1 ? 'hábito' : 'hábitos'}` : 'Monte seus hábitos do seu jeito'}</small></span>
+    <span class="ve-sem">${sem.map((s, i) => { const p = s.pv ? s.ok / s.pv : 0; const C = 2 * Math.PI * 8; return `<span class="${s.hoje ? 'hj' : ''} ${s.fut ? 'fut' : ''}"><svg viewBox="0 0 20 20" width="20" height="20"><circle cx="10" cy="10" r="8" fill="none" stroke="rgba(255,255,255,.12)" stroke-width="2.4"/>${!s.fut && p ? `<circle cx="10" cy="10" r="8" fill="none" stroke="${p >= 1 ? '#7fe0a8' : '#f3db98'}" stroke-width="2.4" stroke-linecap="round" stroke-dasharray="${(C * p).toFixed(1)} ${C.toFixed(1)}" transform="rotate(-90 10 10)"/>` : ''}${p >= 1 && !s.fut ? '<path d="M6.5 10.2l2.3 2.3 4.6-4.8" stroke="#7fe0a8" stroke-width="1.8" fill="none" stroke-linecap="round"/>' : ''}</svg><i>${DS[i]}</i></span>`; }).join('')}</span></button>
   <div class="ve-g2">
+    <button class="ve-c2 ve-diario" data-go="diario"><span class="ve-art2">${diarioMini()}</span><span class="ve-tx"><b>Meu Diário</b><small>${plur(nDi, 'registro', 'registros')} · ${plur((D.cads || []).length, 'caderno', 'cadernos')} · privado</small></span></button>
+    <button class="ve-c2 ve-estante" data-go="estante"><span class="ve-art2">${estanteMini(118)}</span><span class="ve-tx"><b>Minha Estante</b><small>${l ? `Lendo: ${esc(l.t)}${l.pt ? ` · ${Math.round(((l.pa || 0) / l.pt) * 100)}%` : ''}` : `${plur(nL, 'livro', 'livros')} na estante`}</small></span></button>
     <button class="ve-c ve-plano" data-go="plano"><span class="ve-art"><svg viewBox="0 0 44 44" width="40" height="40"><rect x="9" y="6" width="26" height="32" rx="3" fill="#e8f2ea"/><path d="M14 14l2 2 4-4M14 22l2 2 4-4M14 30l2 2 4-4" stroke="#2FA36F" stroke-width="1.8" fill="none"/><path d="M23 15h8M23 23h8M23 31h6" stroke="#6b8a74" stroke-width="1.4"/></svg></span><span class="ve-tx"><b>Plano de Vida</b><small>${nPl ? plur(nPl, 'propósito', 'propósitos') : 'Sua organização espiritual'}</small></span></button>
-    <button class="ve-c ve-diario" data-go="diario"><span class="ve-art ve-capa">${capaDiario() || ic('pen', 22)}</span><span class="ve-tx"><b>Meu Diário</b><small>${plur(nDi, 'registro', 'registros')} · privado</small></span></button>
-    <button class="ve-c ve-estante" data-go="estante"><span class="ve-art">${l ? livroArte(l) : `<svg viewBox="0 0 44 44" width="40" height="40"><path d="M4 38h36" stroke="#6b4a2b" stroke-width="3"/><rect x="8" y="12" width="7" height="26" rx="1" fill="#8a1f2b"/><rect x="16" y="9" width="8" height="29" rx="1" fill="#1E6E48"/><rect x="25" y="15" width="6" height="23" rx="1" fill="#2a4a8a"/><path d="M32 17l6 2-6 19" fill="#c9a54a"/></svg>`}</span><span class="ve-tx"><b>Minha Estante</b><small>${l ? `Lendo: ${esc(l.t)}${l.pt ? ` · ${Math.round(((l.pa || 0) / l.pt) * 100)}%` : ''}` : `${(D.livros || []).filter((x) => x.st === 'lido').length} lidos · leituras e metas`}</small></span></button>
-    <button class="ve-c ve-jorn" data-go="jornada"><span class="ve-art"><svg viewBox="0 0 44 44" width="40" height="40"><path d="M8 36C14 30 10 22 18 20s14 4 18-6" stroke="#c9a54a" stroke-width="2.4" stroke-dasharray="1 4.5" stroke-linecap="round" fill="none"/><circle cx="8" cy="36" r="3" fill="#8fe0b0"/><path d="M34 8v10M34 8l7 3-7 3" fill="#f3db98" stroke="#f3db98" stroke-width="1.6"/></svg></span><span class="ve-tx"><b>Jornadas</b><small>${J ? `${esc(J.n)} · ${jf}/${J.total}` : 'Caminhos de vários dias'}</small>${J ? `<span class="ve-bar"><i style="width:${Math.min(100, (jf / J.total) * 100).toFixed(0)}%"></i></span>` : ''}</span></button>
+    <button class="ve-c ve-jorn" data-go="jornada"><span class="ve-art"><svg viewBox="0 0 44 44" width="40" height="40"><path d="M8 36C14 30 10 22 18 20s14 4 18-6" stroke="#c9a54a" stroke-width="2.4" stroke-dasharray="1 4.5" stroke-linecap="round" fill="none"/><circle cx="8" cy="36" r="3" fill="#8fe0b0"/><path d="M34 8v10M34 8l7 3-7 3" fill="#f3db98" stroke="#f3db98" stroke-width="1.6"/></svg></span><span class="ve-tx"><b>Jornadas</b><small>${J ? `${esc(J.n)} · ${jf}/${J.total}` : 'Caminhos de vários dias'}</small>${J ? `<span class="ve-bar"><i style="width:${Math.min(100, (jf / J.total) * 100)}%"></i></span>` : ''}</span></button>
   </div>`; };
 
-const s04 = () => { const L = FE.lit(); const st = A.santoHoje ? A.santoHoje() : null; const b = st && A.santoBio ? A.santoBio(st) : null; const evOk = A.doneToday('evangelho'); const evPend = D.pendEv === A.dkey() && !evOk;
+const sConhecer = () => { const L = FE.lit(); const st = A.santoHoje ? A.santoHoje() : null; const b = st && A.santoBio ? A.santoBio(st) : null; const evOk = A.doneToday('evangelho'); const evPend = D.pendEv === A.dkey() && !evOk; const br = A.bibResumo ? A.bibResumo() : { pct: 0, lidos: 0, tot: 1328 }; const C = 2 * Math.PI * 20;
   return `<div class="sec"><b>Conhecer e viver a fé</b></div>
-  <div class="ve-ev"><button class="ve-ev-main" id="veev"><span class="ve-ev-livro"><svg viewBox="0 0 70 46" width="64" height="42"><path d="M4 40q15-6 31 0V12Q19 6 4 12z" fill="#f4ecd8"/><path d="M66 40q-15-6-31 0V12q16-6 31 0z" fill="#fbf6e8"/><path d="M35 12v28" stroke="#b9a57a"/><path class="ve-folha" d="M35 12q16-6 31 0v28q-15-6-31 0z" fill="#fffaf0"/><path d="M33 38v9l2-1.6 2 1.6v-9" fill="#8a1f2b"/></svg></span><span class="ve-tx"><span class="xs">Evangelho de hoje</span><b>${evOk ? 'Meditação feita hoje' : evPend ? 'Continue sua meditação' : 'Ler e meditar'}</b><small>Liturgia diária · escreva o que tocou você</small></span>${evOk ? `<i class="ve-ok">${ic('check', 11, 3)}</i>` : '<span class="pill">+10</span>'}</button><button class="ve-ev-vid" id="vevid">${ic('play', 13, 2, 'currentColor')}Vídeos e reflexões</button></div>
+  <button class="ve-bib" data-go="minhabiblia"><span class="ve-bib-livro"><svg viewBox="0 0 60 64" width="56" height="60" aria-hidden="true"><rect x="8" y="4" width="40" height="56" rx="3" fill="#1E4E38"/><rect x="8" y="4" width="7" height="56" fill="#123426"/><rect x="48" y="7" width="4" height="50" rx="1" fill="#f1e8d2"/><path d="M31 18v20M24 25h14" stroke="#e0bc5a" stroke-width="2.6"/><path d="M40 60v6l2.5-2 2.5 2v-6" fill="#c9a54a"/><rect x="8" y="4" width="40" height="56" rx="3" fill="url(#veBb)"/><defs><linearGradient id="veBb" x1="0" x2="1"><stop offset="0" stop-color="#fff" stop-opacity=".16"/><stop offset=".45" stop-color="#fff" stop-opacity="0"/></linearGradient></defs></svg></span>
+    <span class="ve-tx"><span class="xs">Minha caminhada bíblica</span><b>Minha Bíblia</b><small>${br.ult ? `Última leitura: ${esc(br.livro[1])} ${br.ult.c}` : 'Acompanhe a leitura da sua Bíblia, capítulo por capítulo'}</small><small>${br.lidos} de ${br.tot} capítulos</small></span>
+    <span class="ve-bib-anel"><svg viewBox="0 0 48 48" width="48" height="48"><circle cx="24" cy="24" r="20" fill="none" stroke="rgba(255,255,255,.12)" stroke-width="4"/><circle cx="24" cy="24" r="20" fill="none" stroke="#f3db98" stroke-width="4" stroke-linecap="round" stroke-dasharray="${(C * br.pct / 100).toFixed(1)} ${C.toFixed(1)}" transform="rotate(-90 24 24)"/><text x="24" y="28" text-anchor="middle" font-size="11" font-weight="700" fill="#f3db98">${Math.round(br.pct)}%</text></svg></span></button>
+  <div class="ve-ev mt8"><button class="ve-ev-main" id="veev"><span class="ve-ev-livro"><svg viewBox="0 0 70 46" width="64" height="42"><path d="M4 40q15-6 31 0V12Q19 6 4 12z" fill="#f4ecd8"/><path d="M66 40q-15-6-31 0V12q16-6 31 0z" fill="#fbf6e8"/><path d="M35 12v28" stroke="#b9a57a"/><path class="ve-folha" d="M35 12q16-6 31 0v28q-15-6-31 0z" fill="#fffaf0"/><path d="M33 38v9l2-1.6 2 1.6v-9" fill="#8a1f2b"/></svg></span><span class="ve-tx"><span class="xs">Evangelho do dia</span><b>${evOk ? 'Meditação feita hoje' : evPend ? 'Continue sua meditação' : 'Ler e meditar'}</b><small>Liturgia diária · +10 uma vez por dia</small></span>${evOk ? `<span class="ve-ok">${ic('check', 12, 2.6)}</span>` : ''}</button><button class="ve-ev-vid" id="vevid">${ic('play', 12, 2, 'currentColor')}Vídeos de reflexão do Evangelho</button></div>
   <div class="ve-g2">
     <button class="ve-c ve-santo" data-go="santos"><span class="ve-art ve-santo-img">${b && A.santoSVG ? A.santoSVG(b[0], 40, false) : ic('crown', 20)}</span><span class="ve-tx"><b>Vida dos Santos</b><small>${st ? `Hoje: ${esc(st)}` : 'Biografias para se inspirar'}</small></span></button>
-    <button class="ve-c ve-biblia" data-go="biblioteca"><span class="ve-art"><svg viewBox="0 0 44 44" width="40" height="40"><rect x="10" y="5" width="24" height="34" rx="2.5" fill="#1E4E38"/><rect x="10" y="5" width="5" height="34" fill="#123426"/><path d="M24 13v12M19 18h10" stroke="#e0bc5a" stroke-width="2"/><rect x="34" y="8" width="2.5" height="28" fill="#f1e8d2"/><path d="M28 39v4l2-1.4 2 1.4v-4" fill="#c9a54a"/></svg></span><span class="ve-tx"><b>Bíblia</b><small>Leitura e biblioteca</small></span></button>
+    <button class="ve-c ve-sac" data-go="sacramentos"><span class="ve-art">${ic('cross', 22)}</span><span class="ve-tx"><b>Sacramentos</b><small>e exame de consciência</small></span></button>
   </div>
-  <div class="ve-g3">
-    <button class="ve-m ve-sac" data-go="sacramentos">${ic('cross', 17)}<b>Sacramentos</b><small>e exame de consciência</small></button>
-    <button class="ve-m ve-lit" data-go="liturgia" style="--lc:${L.hx}"><i class="ve-lit-cor"></i><b>Calendário</b><small>${esc(L.n)}</small></button>
+  <div class="ve-g2">
+    <button class="ve-m ve-lit" data-go="liturgia" style="--lc:${L.hx}"><i class="ve-lit-cor"></i><b>Calendário litúrgico</b><small>${esc(L.n)}</small></button>
     <button class="ve-m ve-esc" data-go="formacao">${ic('bulb', 17)}<b>Escola da Fé</b><small>formação breve</small></button>
   </div>
   <button class="ve-onde" data-go="mapa">${ic('map', 16)}<span><b>Onde encontrar</b><small>Missas, confissões e adoração</small></span>${ic('next', 14)}</button>`; };
+
+route('spirit', { tabroot: true, amb: '#163a2a',
+  r: () => `<div class="ve-cab"><div class="h1" style="margin:0">Vida Espiritual</div></div>${A.inspBloco ? A.inspBloco() : ''}${sCant()}${sMomentos()}${sVida()}${sConhecer()}${s05()}<div style="height:90px"></div>`,
+  m: (v) => { if (A.inspMount) A.inspMount(v); const e = $('#veev', v); if (e) e.onclick = () => A.evangelhoSheet(); const vd = $('#vevid', v); if (vd) vd.onclick = () => A.videoSheet(); }
+});
+
+// Baluartes saem do Espiritual e ficam na Comunidade
+{ const cr = FE.R.comm; if (cr && !cr._bal) { const r0 = cr.r; cr.r = (p) => { const h = r0(p); const card = `<button class="glass card li mb" data-go="baluartes" style="width:100%;border-radius:18px"><span class="ico">${ic('crown', 17)}</span><span class="lx"><b>Baluartes e o Paráclito</b><span>Os patronos que guardam a Comunidade</span></span>${ic('next', 15)}</button>`; const i = h.indexOf('<div class="bento">'); return i > -1 ? h.slice(0, i) + card + h.slice(i) : h + card; }; cr._bal = 1; } }
+
+// Caminhada > Minha Chama: personalização da chama, coleções e o inventário geral (antes nos Ateliês)
+const AREAS = [['fogo', 'Minha Chama', 'atelie', () => `<span style="display:grid;place-items:center;width:44px;height:50px">${A.fogo(40, D.skin, 0.9)}</span>`], ['terco', 'Meus Terços', 'tercoskin', () => tercoMini()], ['cantinho', 'Meu Cantinho', 'cantedit', () => `<span class="ve-invc">${cenaInteira()}</span>`], ['diario', 'Diário', 'diario', () => { try { const c = (D.cads || [])[0]; return A.DIARIO.capaHTML(c.c || c, 34, ''); } catch (e) { return ic('pen', 20); } }], ['estante', 'Estante', 'estedit', () => estanteMini(64)], ['perfil', 'Perfil', 'perfilvisual', () => (A.avatarHTML ? A.avatarHTML(40) : ic('user', 20))]];
+const inventario = () => { const I = Object.values(A.INV.items); FE.sheet(`<div class="h2">Meu inventário</div><p class="sm">Tudo o que você já liberou, em cada espaço. Toque para personalizar.</p>${AREAS.map(([k, n, g, art]) => { const L = I.filter((x) => x.area === k); const ok = L.filter((x) => A.INV.ok(x.id)).length; let a = ''; try { a = art(); } catch (e) {} return `<button class="ve-inv" data-g="${g}"><span class="ve-inv-art">${a}</span><span class="ve-tx"><b>${n}</b><small>${ok} de ${L.length} itens liberados</small><span class="ve-bar"><i style="width:${L.length ? ok / L.length * 100 : 0}%"></i></span></span>${ic('next', 14)}</button>`; }).join('')}<button class="btn b-ghost w mt" id="vcol">${ic('grid', 15)}Ver coleções</button>`, (s) => { FE.$$('[data-g]', s).forEach((b) => b.onclick = () => { FE.closeSheet(true); go(b.dataset.g); }); FE.$('#vcol', s).onclick = () => { FE.closeSheet(true); go('colecoes'); }; }); };
+A.inventario = inventario;
+{ const ch = FE.R.chama; if (ch && !ch._cam) { const r0 = ch.r, m0 = ch.m; ch.r = (p) => { let h = r0(p).replace(`<button class="btn b-gold b-sm" data-go="atelie">${ic('sparkle', 14)}Ateliê</button>`, `<button class="btn b-gold b-sm" data-go="atelie">${ic('sparkle', 14)}Personalizar</button>`).replace('<div class="h1" style="text-align:center">Minha chama</div>', '<div class="h1" style="text-align:center">Minha Chama</div>');
+    let col = { done: 0, tot: 0 }; try { const C = A.INV.COL; col = { tot: C.length, done: C.filter((c) => A.INV.prog && A.INV.prog(c).done).length }; } catch (e) {}
+    const bloco = `<div class="sec"><b>Minhas personalizações</b></div><div class="ve-g3c"><button class="ve-pz" data-go="atelie">${ic('sparkle', 18)}<b>Personalizar</b><small>chama, órbitas, aura</small></button><button class="ve-pz" data-go="colecoes">${ic('grid', 18)}<b>Coleções</b><small>${col.tot ? `${col.done} de ${col.tot}` : 'conjuntos'}</small></button><button class="ve-pz" id="vinv">${ic('layers', 18)}<b>Inventário</b><small>todos os espaços</small></button></div>`;
+    const i = h.indexOf('<div class="sec"><b>Fogueira do grupo</b>'); return i > -1 ? h.slice(0, i) + bloco + h.slice(i) : h + bloco; };
+  ch.m = (v, p) => { if (m0) m0(v, p); const b = $('#vinv', v); if (b) b.onclick = inventario; }; ch._cam = 1; } }
 
 const s05 = () => { const np = (D.pedras || []).length; const nc = (D.caps || []).length; const nr = (D.prom || []).length;
   return `<div class="sec"><b>Memórias com Deus</b></div>
@@ -8180,23 +8729,33 @@ const s05 = () => { const np = (D.pedras || []).length; const nc = (D.caps || []
   </div>
   <p class="ve-priv">${ic('lock', 12)} Um espaço reservado entre você e Deus.</p>`; };
 
-route('spirit', { tabroot: true, amb: '#163a2a',
-  r: () => `<div class="ve-cab"><div class="h1" style="margin:0">Vida Espiritual</div><p class="lede" style="margin:2px 0 0">Seu espaço com Deus.</p></div>${s01()}${s02()}${s03()}${s04()}${s05()}<div style="height:90px"></div>`,
-  m: (v) => { const e = $('#veev', v); if (e) e.onclick = () => A.evangelhoSheet(); const vd = $('#vevid', v); if (vd) vd.onclick = () => A.videoSheet(); }
-});
-
-// Baluartes saem do Espiritual e ficam na Comunidade
-{ const cr = FE.R.comm; if (cr && !cr._bal) { const r0 = cr.r; cr.r = (p) => { const h = r0(p); const card = `<button class="glass card li mb" data-go="baluartes" style="width:100%;border-radius:18px"><span class="ico">${ic('crown', 17)}</span><span class="lx"><b>Baluartes e o Paráclito</b><span>Os patronos que guardam a Comunidade</span></span>${ic('next', 15)}</button>`; const i = h.indexOf('<div class="bento">'); return i > -1 ? h.slice(0, i) + card + h.slice(i) : h + card; }; cr._bal = 1; } }
 
 const st = document.createElement('style'); st.id = 'vecss'; st.textContent = `
 .ve-cab{margin:2px 0 12px}
 /* 01 cantinho */
-.ve-cant{position:relative;display:block;width:100%;height:150px;padding:0;border-radius:22px;overflow:hidden;cursor:pointer;border:1px solid rgba(243,219,152,.3);box-shadow:0 12px 28px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.08);clip-path:inset(0 round 22px);background:#140e06;text-align:left;color:var(--ink)}
-.ve-cant-cena{position:absolute;inset:0}.ve-cant-cena svg{position:absolute;inset:0;width:100%;height:100%;animation:veKen 22s ease-in-out infinite alternate}
-@keyframes veKen{from{transform:scale(1.05)}to{transform:scale(1.14) translateY(-3%)}}
-.ve-cant-veu{position:absolute;inset:0;background:linear-gradient(90deg,rgba(14,9,4,.88),rgba(14,9,4,.35) 55%,rgba(14,9,4,0) 80%)}
-.ve-cant-tx{position:absolute;left:16px;bottom:14px;top:14px;display:flex;flex-direction:column;justify-content:flex-end;max-width:62%}.ve-cant-tx b{font:600 22px/1.1 var(--ed);color:#f7e4ad}.ve-cant-tx small{font-size:12px;color:rgba(255,255,255,.75);margin-top:3px}
-.ve-cant-go{position:absolute;right:12px;bottom:12px;width:32px;height:32px;border-radius:50%;display:grid;place-items:center;color:#1b1305;background:linear-gradient(135deg,#f7e4ad,#c9a54a)}
+
+/* cantinho inteiro */
+.ve-cant2{position:relative;display:grid;grid-template-columns:132px 1fr;gap:12px;align-items:center;padding:12px;margin-top:12px;border-radius:22px;overflow:hidden;isolation:isolate;clip-path:inset(0 round 22px);border:1px solid rgba(243,219,152,.28);box-shadow:0 12px 28px rgba(0,0,0,.45);background:#140e06}
+.ve-cant2-fundo{position:absolute;inset:-20px;z-index:-2;filter:blur(18px) saturate(1.2);opacity:.75}.ve-cant2-fundo svg{width:100%;height:100%}
+.ve-cant2-veu{position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,rgba(14,9,4,.35),rgba(14,9,4,.82) 55%)}
+.ve-cant2-cena{display:block;width:132px;aspect-ratio:3/4;padding:0;border-radius:14px;overflow:hidden;cursor:pointer;border:1.5px solid rgba(243,219,152,.5);box-shadow:0 8px 18px rgba(0,0,0,.55);background:#000}.ve-cant2-cena svg{display:block;width:100%;height:100%}
+.ve-cant2-tx{display:flex;flex-direction:column;min-width:0}.ve-cant2-tx b{font:600 20px/1.12 var(--ed);color:#f7e4ad;margin-top:2px}.ve-cant2-tx small{font-size:12px;color:rgba(255,255,255,.78);margin-top:4px}
+.ve-pill{align-self:flex-start;display:inline-flex;align-items:center;gap:4px;margin-top:6px;padding:3px 8px;border-radius:999px;font-size:10.5px;color:#f3db98;background:rgba(243,219,152,.12);border:1px solid rgba(243,219,152,.25)}
+.ve-cant2-bt{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+/* rotina real */
+.ve-rot2{display:flex;align-items:center;gap:10px;width:100%;padding:10px 12px;border-radius:18px;text-align:left;color:var(--ink);cursor:pointer;border:1px solid rgba(255,255,255,.08);background:linear-gradient(150deg,#1f3a2a,#09160f)}
+.ve-sem{display:flex;gap:2px}.ve-sem>span{display:flex;flex-direction:column;align-items:center;gap:1px}.ve-sem i{font:600 9px var(--ui);font-style:normal;color:rgba(255,255,255,.5)}.ve-sem .hj i{color:#f3db98}.ve-sem .hj svg{filter:drop-shadow(0 0 3px rgba(243,219,152,.6))}.ve-sem .fut{opacity:.45}
+/* diário e estante em destaque */
+.ve-c2{display:flex;flex-direction:column;align-items:flex-start;gap:8px;padding:10px;border-radius:18px;overflow:hidden;text-align:left;color:var(--ink);cursor:pointer;border:1px solid rgba(255,255,255,.08);box-shadow:inset 0 1px 0 rgba(255,255,255,.07),0 6px 16px rgba(0,0,0,.28);transition:transform .3s cubic-bezier(.3,1.5,.4,1)}.ve-c2:active{transform:scale(.96)}
+.ve-art2{display:grid;place-items:center;width:100%;height:62px;filter:drop-shadow(0 4px 6px rgba(0,0,0,.45))}
+.ve-cads{position:relative;display:block;width:70px;height:58px}.ve-cads>span{position:absolute;left:4px;top:2px;transform-origin:50% 100%}
+/* minha bíblia */
+.ve-bib{display:flex;align-items:center;gap:10px;width:100%;padding:10px 12px;border-radius:20px;text-align:left;color:var(--ink);cursor:pointer;border:1px solid rgba(243,219,152,.22);background:radial-gradient(circle at 12% 40%,rgba(255,236,180,.18),transparent 45%),linear-gradient(150deg,#1d4a36,#07190f);box-shadow:0 8px 20px rgba(0,0,0,.3)}.ve-bib .ve-tx b{font:600 18px var(--ed)}
+.ve-bib-livro{flex:none;filter:drop-shadow(0 4px 6px rgba(0,0,0,.5))}.ve-bib-anel{flex:none}.mt8{margin-top:8px}
+/* caminhada */
+.ve-g3c{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.ve-pz{display:flex;flex-direction:column;align-items:center;gap:3px;padding:12px 6px;border-radius:16px;text-align:center;color:var(--ink);cursor:pointer;border:1px solid rgba(243,219,152,.18);background:linear-gradient(160deg,#3a2410,#140a04)}.ve-pz svg{color:#f3db98}.ve-pz b{font-size:12.5px}.ve-pz small{font-size:10.5px;color:rgba(255,255,255,.6)}
+.ve-inv{display:flex;align-items:center;gap:10px;width:100%;margin-bottom:6px;padding:8px 10px;border-radius:14px;text-align:left;color:var(--ink);cursor:pointer;border:1px solid rgba(255,255,255,.08);background:rgba(255,255,255,.03)}
+.ve-inv-art{flex:none;width:66px;height:52px;display:grid;place-items:center;overflow:hidden}.ve-invc{display:block;width:39px;height:52px;border-radius:6px;overflow:hidden}.ve-invc svg{width:100%;height:100%}
 /* 02 */
 .ve-tempo{display:flex;align-items:center;gap:10px;width:100%;min-height:78px;padding:10px 12px;border-radius:20px;text-align:left;color:var(--ink);cursor:pointer;border:1px solid rgba(143,224,176,.22);background:radial-gradient(circle at 12% 50%,rgba(160,255,200,.2),transparent 40%),linear-gradient(150deg,#0f4a32,#05180f);box-shadow:inset 0 1px 0 rgba(255,255,255,.08),0 8px 20px rgba(0,0,0,.3)}
 .ve-tempo .ve-tx b{font:600 17px var(--ed)}
@@ -8215,8 +8774,6 @@ const st = document.createElement('style'); st.id = 'vecss'; st.textContent = `
 .ve-acesa{animation:veResp 3s ease-in-out infinite;transform-box:fill-box;transform-origin:center}
 .ve-orac{background:radial-gradient(circle at 20% 50%,rgba(255,200,150,.18),transparent 55%),linear-gradient(150deg,#3a2414,#140a05)}
 /* 03 */
-.ve-rot{display:flex;align-items:center;gap:12px;width:100%;min-height:66px;padding:10px 12px;border-radius:18px;text-align:left;color:var(--ink);cursor:pointer;border:1px solid rgba(255,255,255,.08);background:linear-gradient(150deg,#1f3a2a,#09160f)}
-.ve-rot-dias{display:flex;gap:3px}.ve-rot-dias i{width:17px;height:24px;border-radius:6px;display:grid;place-items:center;font:600 9.5px var(--ui);font-style:normal;color:rgba(255,255,255,.55);background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.06)}.ve-rot-dias i.hoje{color:#1b1305;background:linear-gradient(180deg,#f7e4ad,#c9a54a)}
 .ve-plano{background:linear-gradient(150deg,#1f3a2a,#09160f)}
 .ve-diario{background:radial-gradient(circle at 20% 50%,rgba(255,170,190,.16),transparent 55%),linear-gradient(150deg,#4a1f2b,#180a0e)}
 .ve-capa{width:40px;overflow:visible}.ve-capa>*{transform:scale(.98);transform-origin:center}
@@ -8261,16 +8818,15 @@ const NC = () => D.nav;
 /* universos e subdivisões: só rotas que já existem */
 const U = [
   ['inicio', 'Início', 'home', [['home', 'Início', 'home']]],
-  ['espiritual', 'Espiritual', 'spirit', [['spirit', 'Vida Espiritual', 'spirit'], ['cantinho', 'Cantinho', 'fire2'], ['terco', 'Terços', 'rosary'], ['oracoes', 'Orações', 'book'], ['tempo', 'Tempo com Deus', 'timer'], ['lectio', 'Lectio Divina', 'bible'], ['novenas', 'Novenas', 'star'], ['santos', 'Santos', 'crown'], ['diario', 'Diário', 'pen'], ['liturgia', 'Liturgia', 'cal']]],
+  ['espiritual', 'Espiritual', 'spirit', [['spirit', 'Vida Espiritual', 'spirit'], ['cantinho', 'Meu Cantinho', 'fire2'], ['terco', 'Meus Terços', 'rosary'], ['minhabiblia', 'Minha Bíblia', 'bible'], ['oracoes', 'Orações', 'book'], ['tempo', 'Tempo com Deus', 'timer'], ['lectio', 'Lectio Divina', 'bible'], ['novenas', 'Novenas', 'star'], ['santos', 'Santos', 'crown'], ['diario', 'Diário', 'pen'], ['liturgia', 'Liturgia', 'cal']]],
   ['jogos', 'Jogos', 'bulb', [['jogos', 'Central de Jogos', 'bulb'], ['jstats', 'Recordes', 'chart'], ['jrank', 'Ranking', 'trophy'], ['jdesafio', 'Desafiar', 'people'], ['jcamp', 'Campeonato', 'star']]],
-  ['atelies', 'Ateliês', 'sparkle', [['atelie', 'Chama', 'fire2'], ['tercoskin', 'Terço', 'rosary'], ['cantedit', 'Cantinho', 'home'], ['perfilvisual', 'Perfil', 'user'], ['estedit', 'Estante', 'book'], ['colecoes', 'Coleções', 'grid']]],
   ['feed', 'Feed', 'grid', [['feed', 'Feed', 'grid'], ['meusposts', 'Minhas publicações', 'grid']]],
   ['comunidade', 'Comunidade', 'people', [['comm', 'Comunidade', 'people'], ['avisos', 'Avisos', 'bell'], ['chamas', 'Passar a Chama', 'fire2'], ['interc', 'Intercessão', 'hands'], ['aniversarios', 'Aniversários', 'gift'], ['sos', 'SOS Esperança', 'heart'], ['ranking', 'Ranking', 'chart'], ['ministerios', 'Ministérios', 'music']]],
-  ['caminhada', 'Caminhada', 'route', [['chama', 'Minha chama', 'fire2'], ['conquistas', 'Troféus', 'trophy'], ['temporada', 'Temporada', 'sun'], ['jornada', 'Jornada', 'route'], ['atividades', 'Atividades', 'check'], ['memorial', 'Memorial', 'star'], ['progresso', 'Progresso', 'chart']]],
+  ['caminhada', 'Caminhada', 'route', [['chama', 'Minha Chama', 'fire2'], ['colecoes', 'Coleções', 'grid'], ['conquistas', 'Troféus', 'trophy'], ['temporada', 'Temporada', 'sun'], ['jornada', 'Jornada', 'route'], ['atividades', 'Atividades', 'check'], ['memorial', 'Memorial', 'star'], ['progresso', 'Progresso', 'chart']]],
   ['registrar', 'Registrar', 'plus', [['@quick', 'Registrar o que vivi', 'plus'], ['checkin', 'Check-in', 'qr'], ['servi', 'Servir', 'hands'], ['nota', 'Nota da formação', 'pen']]],
   ['perfil', 'Perfil', 'user', [['pessoa', 'Meu perfil', 'user', { me: 1 }], ['me', 'Meu espaço', 'home'], ['perfiledit', 'Editar dados', 'pen'], ['perfilvisual', 'Aparência', 'sparkle'], ['navcfg', 'Navegação', 'compass'], ['config', 'Configurações', 'gear']]]
 ].map((u) => [u[0], u[1], u[2], u[3].filter((x) => x[0] === '@quick' || FE.R[x[0]])]);
-const HUB = { inicio: 'home', espiritual: 'spirit', jogos: 'jogos', atelies: 'atelie', feed: 'feed', comunidade: 'comm', caminhada: 'chama', registrar: '@quick', perfil: 'me' };
+const HUB = { inicio: 'home', espiritual: 'spirit', jogos: 'jogos', feed: 'feed', comunidade: 'comm', caminhada: 'chama', registrar: '@quick', perfil: 'me' };
 const universoAtual = () => { const r = (S.stack[0] || {}).id || 'home'; const id = (S.stack[S.stack.length - 1] || {}).id; for (const u of U) if (u[3].some((x) => x[0] === id)) return u[0]; for (const u of U) if (u[3].some((x) => x[0] === r)) return u[0]; return 'inicio'; };
 /* geometria por posição */
 const GEO = { direita: { a0: 270, dir: -1, span: 180 }, esquerda: { a0: -90, dir: 1, span: 180 }, baixo: { a0: 180, dir: 1, span: 180 }, cima: { a0: 0, dir: 1, span: 180 }, cantoDir: { a0: 180, dir: 1, span: 90 }, cantoEsq: { a0: 270, dir: 1, span: 90 }, cantoSupDir: { a0: 90, dir: 1, span: 90 }, cantoSupEsq: { a0: 0, dir: 1, span: 90 } };
@@ -8417,7 +8973,7 @@ const itens = () => nivel ? U.find((u) => u[0] === nivel)[3].map((x) => ({ id: x
 const lim = (m, N) => { const sobra = N - m.vis; return sobra > 0 ? [-sobra * m.step, 0] : [(m.vis - N) * m.step / 2, (m.vis - N) * m.step / 2]; };
 const rad = (a) => a * Math.PI / 180;
 function wedge(cx, cy, r0, r1, a, b) { const p = (r, t) => `${(cx + r * Math.cos(rad(t))).toFixed(1)} ${(cy + r * Math.sin(rad(t))).toFixed(1)}`; const lg = Math.abs(b - a) > 180 ? 1 : 0; const sw = b > a ? 1 : 0; return `M${p(r1, a)}A${r1} ${r1} 0 ${lg} ${sw} ${p(r1, b)}L${p(r0, b)}A${r0} ${r0} 0 ${lg} ${1 - sw} ${p(r0, a)}Z`; }
-const COR = { inicio: ['#2FA36F', '#0c2a1c'], espiritual: ['#9a7ad6', '#1e1236'], jogos: ['#5a9ae6', '#0c1a30'], atelies: ['#f0a04a', '#2a1606'], feed: ['#e0705a', '#2a0c08'], comunidade: ['#e87a9a', '#2a0e18'], caminhada: ['#e0bc5a', '#241a06'], registrar: ['#f3db98', '#22200c'], perfil: ['#4ac0c0', '#072424'] };
+const COR = { inicio: ['#2FA36F', '#0c2a1c'], espiritual: ['#9a7ad6', '#1e1236'], jogos: ['#5a9ae6', '#0c1a30'], feed: ['#e0705a', '#2a0c08'], comunidade: ['#e87a9a', '#2a0e18'], caminhada: ['#e0bc5a', '#241a06'], registrar: ['#f3db98', '#22200c'], perfil: ['#4ac0c0', '#072424'] };
 const PD = {}; const pathOf = (n) => PD[n] || (PD[n] = ((ic(n, 24).match(/ d="([^"]+)"/) || [])[1] || ''));
 const quebra = (t) => { if (t.length <= 11 || !t.includes(' ')) return [t]; const w = t.split(' '); let a = '', b = ''; w.forEach((x) => { if ((a + ' ' + x).trim().length <= Math.ceil(t.length / 2) + 2 && !b) a = (a + ' ' + x).trim(); else b = (b + ' ' + x).trim(); }); return b ? [a, b] : [a]; };
 let foco = -1, tw = 0;
